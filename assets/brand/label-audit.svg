@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 164" width="210" height="164">
+  <title>ฐานข้อมูลและแว่นขยายสำหรับตรวจยอดรายการ</title>
+  <defs>
+    <linearGradient id="edge"><stop stop-color="#7cbfc3"/><stop offset=".5" stop-color="#a6dee0"/><stop offset=".51" stop-color="#7db8bf"/><stop offset="1" stop-color="#569ba5"/></linearGradient>
+    <linearGradient id="base" x2="0" y2="1"><stop stop-color="#bde9e7"/><stop offset="1" stop-color="#f8ffff"/></linearGradient>
+    <linearGradient id="navy" x2=".8" y2="1"><stop stop-color="#2f6077"/><stop offset="1" stop-color="#102f4b"/></linearGradient>
+    <linearGradient id="mint" x2=".9" y2=".6"><stop stop-color="#5cdbb0"/><stop offset="1" stop-color="#078478"/></linearGradient>
+    <linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#ffe097"/><stop offset="1" stop-color="#ffb329"/></linearGradient>
+    <linearGradient id="aqua"><stop stop-color="#169c90"/><stop offset=".32" stop-color="#50cdb2"/><stop offset=".9" stop-color="#077974"/></linearGradient>
+    <linearGradient id="storage"><stop stop-color="#174161"/><stop offset=".32" stop-color="#376b88"/><stop offset=".9" stop-color="#102f4b"/></linearGradient>
+  </defs>
+  <path d="M19 113 104 81 193 113Q201 117 192 122L113 156Q105 160 97 156L19 123Q10 118 19 113Z" fill="#17655f" opacity=".12"/>
+  <path d="M16 106H194V114Q194 117 188 120L113 151Q105 155 97 151L22 120Q16 117 16 114Z" fill="url(#edge)"/>
+  <path d="M21 102 97 71Q105 68 113 71L189 102Q200 106 189 111L113 143Q105 146 97 143L21 111Q10 106 21 102Z" fill="url(#base)" stroke="#efffff" stroke-width="1.7"/>
+  <path d="M34 105 106 83 173 105 106 133Z" fill="#1b7480" opacity=".11"/>
+  <!-- Three layers of the registry -->
+  <path d="M48 100Q44 117 111 117L166 96 116 77Z" fill="#216c78" opacity=".14"/>
+  <g transform="translate(0 80)">
+    <path d="M43 0V18A38 14 0 0 0 119 18V0Z" fill="url(#storage)"/>
+    <ellipse cx="81" rx="38" ry="14" fill="#3a7184" stroke="#6b9fa6" stroke-width="1.4"/>
+    <circle cx="55" cy="17.5" r="2.5" fill="#ffce53"/><path d="M64 20Q72 22 78 22" stroke="#d3fbf2" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(0 54)">
+    <path d="M43 0V18A38 14 0 0 0 119 18V0Z" fill="url(#mint)"/>
+    <ellipse cx="81" rx="38" ry="14" fill="#a7efdb" stroke="#dcfbf2" stroke-width="1.4"/>
+    <circle cx="55" cy="17.5" r="2.5" fill="#ffce53"/><path d="M64 20Q72 22 78 22" stroke="#d3fbf2" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(0 28)">
+    <path d="M43 0V18A38 14 0 0 0 119 18V0Z" fill="url(#aqua)"/>
+    <ellipse cx="81" rx="38" ry="14" fill="#a7efdb" stroke="#dcfbf2" stroke-width="1.4"/>
+    <circle cx="55" cy="17.5" r="2.5" fill="#ffce53"/><path d="M64 20Q72 22 78 22" stroke="#d3fbf2" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="81" cy="28" rx="27" ry="9.3" fill="#72cfbb"/>
+  <path d="M66 28Q80 18 96 28Q80 38 66 28Z" fill="#45af9c"/>
+  <path d="M142 90 171 119" stroke="#153e56" stroke-width="10" stroke-linecap="round"/>
+  <path d="M152 101 172 121" stroke="#cb7620" stroke-width="15" stroke-linecap="round"/>
+  <path d="M153 99 173 119" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M156 97 174 115" stroke="#ffecb7" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="125" cy="72" r="34" fill="#13374c"/>
+  <circle cx="129" cy="69" r="34" fill="url(#navy)"/>
+  <circle cx="129" cy="69" r="27.7" fill="#e8fcff" stroke="#85cacf" stroke-width="1.6"/>
+  <path d="M105 69Q124 51 149 57A23 23 0 0 0 105 69" fill="white"/>
+  <path d="m116 69 9 9 17-19" stroke="#0b8879" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

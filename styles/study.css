@@ -1,0 +1,499 @@
+/* Wave's optional card view reuses the programme controls and expandable skills. */
+.study-view {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 9px auto;
+  border-radius: 12px;
+  padding: 3px;
+  background: var(--wash);
+}
+.study-view button {
+  font-size: 14px;
+  min-height: 32px;
+  border-radius: 9px;
+  padding: 4px 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.study-view button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--sea);
+  box-shadow: 0 1px 5px #112c4d1a;
+}
+.study-view button:hover {
+  color: var(--sea);
+}
+.study-controls .study-add {
+  margin-inline-start: 0;
+}
+.study-flight,
+.study-globe,
+.card-only {
+  display: none;
+}
+.study-cards {
+  --study-width: min(1180px, 100% - 2 * var(--pad));
+}
+.study-cards .study-stage {
+  container: study / inline-size;
+  position: relative;
+  isolation: isolate;
+  --gutter: clamp(18px, 1.7vw, 26px);
+  margin: clamp(28px, 2.6vw, 42px) 0 0;
+  --flight-path: #2984b2;
+}
+[data-theme='dark'] .study-cards .study-stage {
+  --flight-path: #7dcfe8;
+}
+.study-cards .study-records {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-bottom: 10px;
+}
+.study-cards .study-stage:where([data-size='3']) .study-records {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.study-cards .study-stage:where([data-size='2']) .study-records {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.study-cards .study-stage[data-size='1'] .study-records {
+  grid-template-columns: 1fr;
+}
+.study-cards .course {
+  min-width: 0;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  --column: var(--wide-column);
+  --tilt: 0deg;
+  --card: #eef6ff;
+  --base: #e4f0fd;
+  --type: #0e3552;
+  --secondary: #345470;
+  --action: #0a6b9f;
+  --reverse: #fff;
+  --rule: #c6ddef;
+  --contours: #4590b407;
+}
+.study-cards .course:before,
+.study-cards .course:after {
+  display: none;
+}
+.study-cards .course:is([data-ink='2'], [data-ink='4'], [data-ink='5']) {
+  --type: #fff;
+  --secondary: #f0faff;
+  --action: #fff;
+  --reverse: #0b5279;
+  --card: #086aaf;
+  --base: #0b5997;
+  --contours: #ffffff08;
+  --rule: transparent;
+}
+.study-cards .course[data-ink='4'] {
+  --card: #c34b10;
+  --base: #ad390c;
+  --reverse: #8f300c;
+  --secondary: #fff8f2;
+}
+.study-cards .course[data-ink='5'] {
+  --card: #037e8a;
+  --base: #03637b;
+  --reverse: #075669;
+}
+[data-theme='dark'] .study-cards .course:is([data-ink='1'], [data-ink='3']) {
+  --card: #1e384f;
+  --base: #193043;
+  --type: #f3fbff;
+  --secondary: #c4dce9;
+  --rule: #36596c;
+  --action: #b4e7fa;
+  --reverse: #0e3552;
+  --contours: #52b5ec08;
+}
+.study-cards .has-flight .course[data-order='3'] {
+  grid-column: 2;
+}
+.study-cards .has-flight .course[data-order='2'] {
+  --tilt: 3.2deg;
+}
+.study-cards .has-flight .course[data-order='5'] {
+  --tilt: -3.2deg;
+}
+.study-cards .course h2 {
+  display: flex;
+  min-width: 0;
+  padding-bottom: var(--gutter);
+}
+.study-cards .course-button {
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 256px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto 1fr auto auto;
+  grid-template-areas: 'number degree date' 'name name name' 'campus campus campus' 'focus focus focus' 'status status status' 'link link link';
+  align-items: center;
+  gap: 0 9px;
+  background: linear-gradient(142deg, var(--card) 24%, var(--base));
+  color: var(--type);
+  border: 1px solid var(--rule);
+  border-radius: 21px;
+  padding: clamp(15px, 1.45vw, 22px);
+  rotate: var(--tilt);
+  box-shadow:
+    0 4px 7px #0b325509,
+    0 10px 26px #0e54840a;
+}
+.study-cards .course-button:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse 106% 95% at -43% 118%,
+    transparent 0 8%,
+    var(--contours) 8.3% 16%
+  );
+}
+.study-cards .course-button:is(:focus-visible, [aria-expanded='true']) {
+  rotate: 0deg;
+  outline: 3px solid var(--sea);
+  outline-offset: 3px;
+}
+.study-cards .course-button:is(:focus-visible, [aria-expanded='true']) .course-arrow {
+  box-shadow: 0 4px 9px #09254925;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .study-cards .course-button:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+    box-shadow: 0 13px 25px #17385520;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-cards .course-button {
+    transition:
+      rotate 0.23s ease,
+      translate 0.23s ease,
+      box-shadow 0.23s ease;
+  }
+  .study-cards .course-arrow svg {
+    transition: rotate 0.18s;
+  }
+}
+.study-cards .course-copy {
+  display: contents;
+}
+.study-cards .card-only {
+  display: inline;
+}
+.study-cards .course .course-button .course-node {
+  grid-area: number;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: 34px;
+  height: 34px;
+  color: var(--reverse);
+  border: 0;
+  background: var(--action);
+  box-shadow: none;
+  font: 600 14px/1 var(--typeface);
+}
+.study-cards .course-date,
+.study-cards .course-date b,
+.study-cards .course-level {
+  margin: 0;
+  padding: 0;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--type);
+  line-height: 1.4;
+}
+.study-cards .course-level {
+  grid-area: degree;
+}
+.study-cards .course-date {
+  grid-area: date;
+  text-align: right;
+}
+.study-cards .course-date.repeat-date {
+  display: none;
+}
+.study-cards .course-copy strong {
+  grid-area: name;
+  margin-top: 15px;
+  line-height: 1.37;
+  color: var(--type);
+  font-weight: 600;
+  font-size: clamp(19px, 1.49vw, 23px);
+  text-wrap: balance;
+  letter-spacing: -0.012em;
+}
+.study-cards .course-campus {
+  grid-area: campus;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.study-cards .course-focus {
+  grid-area: focus;
+  align-self: start;
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.48;
+  font-weight: 400;
+  color: var(--type);
+  text-wrap: pretty;
+}
+.study-cards .course-status {
+  grid-area: status;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary);
+  margin: 10px 0 0;
+}
+.study-cards .course-status:empty,
+.study-cards .course-level ~ .course-status:before {
+  display: none;
+}
+.study-cards .course-status svg {
+  margin: 0;
+}
+.study-cards .course .course-button .course-arrow {
+  grid-area: link;
+  transform: none;
+  border-radius: 35px;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  margin: 13px 0 0;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--reverse);
+  background: var(--action);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.study-cards .course-button[aria-expanded='false'] .card-collapse,
+.study-cards .course-button[aria-expanded='true'] .card-expand {
+  display: none;
+}
+.study-cards .course-arrow svg {
+  width: 16px;
+  height: 16px;
+  rotate: 90deg;
+}
+.study-cards .course-button[aria-expanded='true'] .course-arrow svg {
+  rotate: -90deg;
+}
+.study-cards .course-button[aria-expanded='true'] .course-arrow {
+  transition: none;
+}
+.study-cards .course-info {
+  grid-row: 2;
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  width: 100cqi;
+  margin-left: calc((-100% - var(--gutter)) * var(--column));
+  margin-bottom: var(--gutter);
+  background: var(--wash);
+  border-radius: 18px;
+  padding: clamp(16px, 2.15vw, 32px);
+  font-size: 16px;
+}
+.study-cards .course-info .study-skills dd {
+  max-width: none;
+}
+.study-cards .study-links {
+  padding: 22px 0 10px;
+}
+.study-cards .study-more {
+  background: var(--sea);
+  color: var(--page);
+  border-radius: 40px;
+  padding: 11px 21px;
+}
+.study-cards .has-flight .study-flight {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(50% - var(--gutter) / 2);
+  color: var(--flight-path);
+  border-radius: 22px;
+}
+.study-flight svg {
+  width: 100%;
+  overflow: visible;
+}
+.study-trail {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.study-jet {
+  filter: drop-shadow(0 4px 4px #074e7938);
+}
+.study-cards .has-flight .study-globe {
+  display: block;
+  position: absolute;
+  bottom: calc(var(--gutter) + 24px);
+  left: 0;
+  color: var(--flight-path);
+  width: calc(25% - var(--gutter));
+  pointer-events: none;
+}
+.study-cards
+  .has-flight:has(
+    .course:nth-child(n + 3 of .course:not([hidden])) .course-button[aria-expanded='true']
+  )
+  .study-globe {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-cards .has-flight .study-flight:is(:active, :focus-visible) .study-trail {
+    opacity: 1;
+    stroke-width: 4;
+  }
+  .study-cards .course-button {
+    rotate: 0deg;
+  }
+}
+@container study (max-width:1055px) {
+  .study-cards .study-records {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .study-cards .course {
+    --column: var(--mid-column);
+  }
+  .study-cards .has-flight .course[data-order='3'] {
+    grid-column: 1;
+  }
+  .study-cards .has-flight .study-flight {
+    width: calc(33.333% - var(--gutter));
+    top: 54px;
+  }
+  .study-cards .has-flight .study-globe {
+    display: none;
+  }
+}
+@container study (max-width:765px) {
+  .study-cards .study-stage .study-records {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-cards .study-stage[data-size='1'] .study-records {
+    grid-template-columns: 1fr;
+  }
+  .study-cards .course {
+    --column: var(--small-column);
+  }
+  .study-cards .has-flight .course[data-order='2'] {
+    grid-column: 1;
+    --tilt: 1.6deg;
+  }
+  .study-cards .has-flight .course[data-order='3'] {
+    grid-column: auto;
+  }
+  .study-cards .has-flight .course[data-order='5'] {
+    --tilt: -1.6deg;
+  }
+  .study-cards .has-flight .study-flight {
+    width: calc(50% - var(--gutter));
+    top: 52px;
+  }
+}
+@container study (max-width:496px) {
+  .study-cards .study-stage .study-records {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 2px;
+  }
+  .study-cards .course {
+    --column: 0;
+    --gutter: 17px;
+  }
+  .study-cards .course-button {
+    min-height: 0;
+    padding: 15px 18px 16px;
+    border-radius: 17px;
+  }
+  .study-cards .course-copy strong {
+    margin-top: 9px;
+  }
+  .study-cards .course-focus {
+    margin-top: 5px;
+  }
+  .study-cards .course-node {
+    width: 30px;
+    height: 30px;
+  }
+  .study-cards .course-status {
+    margin-top: 7px;
+  }
+  .study-cards .course-arrow {
+    margin-top: 9px;
+    min-height: 38px;
+  }
+  .study-cards .has-flight .study-flight {
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 89px;
+  }
+  .study-cards .has-flight .study-flight svg {
+    height: 100%;
+    width: 100%;
+  }
+  .study-cards .study-jet > g {
+    transform: scale(1.48);
+  }
+  .study-cards .study-trail {
+    stroke-width: 3.6;
+  }
+  .study-cards .has-flight .study-records {
+    padding-top: 100px;
+  }
+  .study-cards .has-flight .course[data-order='2'] {
+    --tilt: 1deg;
+  }
+  .study-cards .has-flight .course[data-order='5'] {
+    --tilt: -1deg;
+  }
+  .study-cards .course-info {
+    font-size: 15px;
+  }
+}
+@media (max-width: 700px) {
+  .study-timeline .study-controls {
+    gap: 8px 12px;
+  }
+  .study-view button {
+    padding-inline: 12px;
+  }
+  .study-cards .study-links {
+    gap: 17px;
+  }
+}
+@media (max-width: 550px) {
+  .study-controls .study-view {
+    order: -2;
+    margin: 0 auto 2px 0;
+  }
+  .study-cards .study-stage {
+    margin-top: 12px;
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48">
+  <title>Makorntawat N.</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .m { fill: #f1f6ff }
+      .n { fill: #61d3bf }
+      .leaf { fill: #a5e4ce }
+    }
+  </style>
+  <path class="m" fill="#102f49" d="M2 43V15Q2 8 9 8H10L21 24 32 8H40V43H32V22L21 38 10 22V43Z"/>
+  <path class="n" fill="#087d75" d="M32 8h8l14 21V20l8-3v26h-8Z"/>
+  <path class="leaf" fill="#3da58f" d="M52 17C51.5 8 56 4 64 3c0 8-4 13-12 14Z"/>
+</svg>

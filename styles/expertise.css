@@ -1,0 +1,300 @@
+/* The selected example sits beside its heading, or immediately below it on small screens. */
+#expertise {
+  --focus-bg: #11645e;
+  --focus-ink: #fff;
+  --focus-icon: #99f1dc;
+  margin-block: clamp(32px, 3.4vw, 50px) 8px;
+  scroll-margin-top: calc(var(--head) + 26px);
+}
+[data-theme='dark'] #expertise {
+  --focus-bg: #174d50;
+  --focus-icon: #96e9d9;
+}
+.expertise-heading,
+.expertise-heading a,
+.topic-work a,
+.expertise-grid h3,
+.expertise-grid button {
+  display: flex;
+  align-items: center;
+}
+.expertise-heading {
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.expertise-heading h2 {
+  font-size: var(--type-section);
+  letter-spacing: -0.35px;
+}
+.expertise-heading a {
+  font-size: 15px;
+  gap: 7px;
+  font-weight: 500;
+  color: var(--blue);
+}
+.expertise-heading a:hover,
+.topic-work a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.expertise-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 35%) minmax(0, 1fr);
+  column-gap: clamp(36px, 5vw, 82px);
+}
+.expertise-grid :is(h3, h4) {
+  grid-column: 1;
+  margin: 0;
+  min-width: 0;
+}
+.expertise-grid h3 {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 500;
+  gap: 14px;
+  padding: 18px 0 9px;
+}
+.expertise-grid h3:first-child {
+  padding-top: 0;
+}
+.expertise-grid h3:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.expertise-grid button {
+  width: 100%;
+  height: 100%;
+  min-height: 51px;
+  padding: 11px 16px;
+  text-align: left;
+  gap: 14px;
+  border-radius: 9px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 500;
+  line-height: 1.45;
+  scroll-margin-top: calc(var(--head) + 12px);
+}
+.expertise-grid button .icon:first-child {
+  color: var(--blue);
+}
+.expertise-grid button .i-arrow-right {
+  margin-left: auto;
+  color: var(--subtle);
+  width: 17px;
+}
+.expertise-grid button[aria-expanded='false']:hover {
+  background: var(--tint);
+}
+.expertise-grid button[aria-expanded='true'] {
+  background: var(--focus-bg);
+  color: var(--focus-ink);
+  cursor: default;
+}
+.expertise-grid button[aria-expanded='true'] .icon {
+  color: var(--focus-icon);
+}
+.topic-view {
+  grid-column: 2;
+  grid-row: 1 / span var(--topic-rows);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.topic-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #11374a;
+  min-height: clamp(220px, 19vw, 290px);
+  display: flex;
+  align-items: end;
+  flex: 1;
+  padding: clamp(18px, 2.1vw, 32px);
+}
+.topic-visual img,
+.topic-visual:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.topic-visual img {
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+.topic-visual img[data-scene='job-guidance'] {
+  object-position: 50% 4%;
+}
+.topic-visual img[data-scene='consulting'] {
+  object-position: 50% 28%;
+}
+.topic-visual:after {
+  content: '';
+  background: linear-gradient(
+    0deg,
+    rgba(5, 28, 46, 0.9),
+    rgba(6, 33, 48, 0.5) 28%,
+    rgba(8, 51, 64, 0.04) 74%
+  );
+}
+.topic-visual strong {
+  font-size: clamp(22px, 2vw, 30px);
+  color: white;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.topic-view > p {
+  color: var(--text);
+  margin: 17px 0 0;
+  font-size: 16px;
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+.topic-work {
+  margin-top: 17px;
+}
+.topic-work h5 {
+  font-weight: 400;
+  font-size: 14px;
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.topic-work a {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  gap: 14px;
+  min-height: 44px;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .expertise-grid button {
+    transition:
+      background-color 0.17s,
+      color 0.17s,
+      transform 0.17s;
+  }
+  .topic-view:not([hidden]) {
+    animation: topic-entry 0.2s ease-out;
+  }
+  @keyframes topic-entry {
+    from {
+      opacity: 0.52;
+      transform: translateY(3px);
+    }
+  }
+}
+@media (max-width: 980px) {
+  .expertise-grid {
+    column-gap: 26px;
+  }
+  .expertise-grid button {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .topic-visual {
+    min-height: 190px;
+  }
+  .topic-view > p,
+  .topic-work a {
+    font-size: 15px;
+  }
+}
+@media (max-width: 780px) {
+  .expertise-grid {
+    display: block;
+  }
+  .expertise-heading {
+    margin-bottom: 20px;
+  }
+  .expertise-grid h3 {
+    padding-top: 23px;
+  }
+  .expertise-grid button .i-arrow-right {
+    transform: rotate(90deg);
+  }
+  .expertise-grid button[aria-expanded='true'] {
+    cursor: pointer;
+  }
+  .expertise-grid button[aria-expanded='true'] .i-arrow-right {
+    transform: rotate(-90deg);
+  }
+  .topic-view {
+    margin: 12px 0 14px;
+  }
+  .topic-visual {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 2.35;
+    border-radius: 10px;
+  }
+  .topic-view > p {
+    margin-top: 12px;
+  }
+  .topic-work {
+    margin-top: 13px;
+  }
+  .topic-work a {
+    gap: 10px;
+  }
+}
+@media (max-width: 540px) {
+  .expertise-heading h2 {
+    font-size: 21px;
+  }
+  .expertise-heading a {
+    font-size: 14px;
+    gap: 5px;
+    min-height: 36px;
+  }
+  .expertise-heading a .i-medal {
+    display: none;
+  }
+  .expertise-heading {
+    gap: 3px 12px;
+    margin-bottom: 15px;
+  }
+  .expertise-grid button {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  .topic-visual {
+    aspect-ratio: 1.95;
+    min-height: 156px;
+    padding: 15px;
+  }
+  .topic-visual strong {
+    font-size: clamp(18px, 4.9vw, 21px);
+  }
+}
+@media print {
+  .expertise-grid {
+    display: block;
+  }
+  .expertise-grid button {
+    color: var(--ink) !important;
+    padding: 0;
+    background: none !important;
+  }
+  .expertise-grid button .icon,
+  .topic-visual,
+  .topic-work,
+  .expertise-heading a {
+    display: none;
+  }
+  .topic-view[hidden] {
+    display: block !important;
+  }
+  .topic-view > p {
+    margin: 0;
+  }
+}

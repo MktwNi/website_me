@@ -1,0 +1,570 @@
+// หน้าแรกและแถบเลื่อนผลงาน
+// The wave edition uses the same records and detail pages as the original.
+let disposeWave;
+const twoDigits = (n) => String(n).padStart(2, '0');
+const waveHeading = (title, count) =>
+  count ? `${title}<span class="wave-count">${twoDigits(count)}</span>` : title;
+// A work area spans several project types (for example, safety and VR research).
+// Only use the public rows and their current cover photographs, including after export.
+function waveAreas(projects) {
+  const areas = [
+    {
+      slug: 'carbon',
+      title: 'งานที่ปรึกษาและทวนสอบก๊าซเรือนกระจก',
+      label: 'งานด้านคาร์บอน',
+      line: 'ให้คำปรึกษาและทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร',
+      tags: ['คาร์บอน', 'งานที่ปรึกษา'],
+      examples: [
+        'p3',
+        'solar-roof',
+        'solar-pond',
+        'biomass',
+        'quality',
+        'p4',
+        'p6',
+        'net-zero',
+        'cfo-build',
+        'cfo-factory',
+        'cfp-roof',
+        'cfo',
+        'cfp',
+        'tver',
+        'p0',
+        'green-skills',
+        'nakhon-nayok',
+        'sa-kaeo',
+        'gcc-four',
+        'gcc-verification',
+        'fti-seminar',
+        'carbonform',
+        'ghg-lessons',
+      ],
+      scene: 'energy',
+      action: 'ให้กังหันลมหมุนและรถไฟฟ้าขยับ',
+      art: cleanEnergy,
+    },
+    {
+      slug: 'safety',
+      title: 'งานอาชีวอนามัยและความปลอดภัย',
+      label: 'ความปลอดภัย',
+      line: 'วิเคราะห์ความเสี่ยง วางระบบความปลอดภัย และฝึกอบรมทีมงาน',
+      tags: ['ความปลอดภัย', 'อาชีวอนามัยและความปลอดภัย'],
+      examples: ['p2', 'p7', 'gulf-safety'],
+      scene: 'safety',
+      action: 'ให้หมวกนิรภัยขยับและทำเครื่องหมายในใบตรวจ',
+      art: safetyKit,
+    },
+    {
+      slug: 'digital',
+      title: 'งานพัฒนาระบบและวิเคราะห์ข้อมูล',
+      label: 'ระบบและข้อมูล',
+      line: 'พัฒนาระบบอัตโนมัติและแดชบอร์ดเพื่อติดตามผลการดำเนินงาน',
+      tags: ['พัฒนาระบบ', 'ระบบอัตโนมัติ', 'วิเคราะห์ข้อมูล'],
+      examples: [
+        'p1',
+        'cases',
+        'gcc-operations',
+        'set-carbon',
+        'tourism',
+        'sustainchem',
+        'sme-cluster',
+        'p5',
+        'ghg-platform',
+        'report-uat',
+        'erp',
+      ],
+      scene: 'data',
+      action: 'ให้กราฟเติบโตและเครื่องบินออกเดินทาง',
+      art: tourismChart,
+    },
+  ];
+  return areas
+    .map((area) => {
+      const rows = area.examples.map((id) => projects.find((r) => r.id === id)).filter(Boolean);
+      rows.push(...projects.filter((r) => !rows.includes(r) && area.tags.includes(r.tag)));
+      return { ...area, rows, cover: rows[0], href: '#projects/area/' + area.slug };
+    })
+    .filter((area) => area.rows.length);
+}
+
+function waveAreaPage(area) {
+  // In a subject area, show practical work first and related talks together below.
+  const groups = projectGroups(area.rows).sort(
+    (a, b) => Number(a.slug === 'speaking') - Number(b.slug === 'speaking'),
+  );
+  const heading = area.title
+    .split(/(?=และ)/)
+    .map((part) => `<span class="area-phrase">${e(part)}</span>`)
+    .join('');
+  return `<div class="page-head work-area"><div>
+    <a class="back" href="#projects">${icon('arrow-left', 18)} ผลงานทั้งหมด</a>
+    <h1>${heading}<span class="cert-count" role="status">${area.rows.length} รายการ</span></h1>
+  </div></div>
+  ${area.slug === 'carbon' ? goalBand() : ''}
+  <div class="gallery catalogue">${groups.map((g) => projectCluster(g.rows, g.slug === 'speaking' || (area.slug === 'carbon' && g.slug !== 'verification') ? g.title : '', area.href)).join('')}</div>`;
+}
+
+function waveHome() {
+  const projects = published('projects');
+  const areas = waveAreas(projects);
+  const slides = [
+    {
+      src: assets.city,
+      alt: '',
+      href: '#about',
+      title: 'ผู้เชี่ยวชาญด้านก๊าซเรือนกระจก\nและหัวหน้าผู้ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร',
+    },
+  ];
+  for (const { title, href, cover } of areas) {
+    slides.push({
+      src: projectArt(cover),
+      alt: '',
+      href,
+      title,
+      photo: cover.poster?.startsWith('poster-') ? cover.poster.slice(7) : 'custom',
+    });
+  }
+  // Each chapter has its own destination, independent of the featured projects.
+  const degree = published('education').find((r) => r.id === 'r5');
+  const stops = [
+    {
+      row: degree,
+      place: 'campus',
+      title: 'การศึกษาด้านสาธารณสุข',
+      photo: 'fieldwork',
+      caption: 'ชุมชนบางกะพี้',
+      story:
+        degree &&
+        `${degree.date ? 'ปี ' + degree.date.replace(/\s*–\s*/g, '–') + ' ' : ''}ศึกษา${courseInfo(degree).field}ที่${degree.tag} และลงพื้นที่ทำงานอนามัยในชุมชนบางกะพี้`,
+      link: 'ดูประวัติการศึกษา',
+    },
+    {
+      row: projects.find((r) => r.id === 'p2'),
+      place: 'power',
+      title: 'ความปลอดภัยในงานสายส่ง',
+      photo: 'classroom',
+      caption: 'อบรมทีมหน้างาน',
+      story: 'จัดตั้งแผนกความปลอดภัย วิเคราะห์ความเสี่ยงและวางแผนอบรมทีมก่อสร้างสายส่งไฟฟ้า 115 kV',
+      link: 'ดูงานความปลอดภัย',
+    },
+    {
+      row: projects.find((r) => r.id === 'p3'),
+      place: 'factory',
+      title: 'การทวนสอบคาร์บอนขององค์กร',
+      photo: 'site-walkthrough',
+      caption: 'ลงพื้นที่ทวนสอบ CFO',
+      story:
+        'นำทีมทวนสอบ CFO ลงพื้นที่ตรวจหลักฐาน เทียบข้อมูลกับรายงานการปล่อยก๊าซ และติดตามการแก้ไข',
+      link: 'ดูตารางทวนสอบ 13 สาขา',
+    },
+    {
+      row: projects.find((r) => r.id === 'tourism'),
+      place: 'office',
+      title: 'ระบบข้อมูลและแดชบอร์ด',
+      photo: 'tourism-desk',
+      caption: 'แดชบอร์ดคาร์บอน',
+      story: 'จัดทำแดชบอร์ดเพื่อเปรียบเทียบการปล่อยก๊าซเรือนกระจกในแต่ละปีและแยกดูตามกิจกรรม',
+      link: 'ดูตัวอย่างแดชบอร์ด',
+    },
+  ].filter((stop) => stop.row);
+  const groups = projectGroups(projects);
+  const showcase = groups.flatMap((g) => g.rows);
+  const landscape = windFarm();
+  const notes = fieldNotes(areas);
+  const marker = (
+    stop,
+    i,
+  ) => `<button type="button" data-stop="${i}" class="island-pin ${stop.place}"
+      aria-label="${twoDigits(i + 1)} ${e(stop.title)}" aria-controls="chapter-${i}" aria-pressed="${i === 0}">
+      <span>${twoDigits(i + 1)}</span></button>`;
+  const storyPhoto = ({ row, photo, caption }) => {
+    const campus = row === degree;
+    if (!assets[photo] || (!campus && !row.gallery?.some(([id]) => id === photo))) return '';
+    const action = campus ? 'data-community-photo' : `data-item="${row.id}" data-file="${photo}"`;
+    return `<button class="journey-print" type="button" ${action} aria-label="ขยายภาพ${caption}">
+      <img src="${assets[photo]}" alt=""><span aria-hidden="true">${icon('search', 15)}</span></button>`;
+  };
+  return `<div class="seaside${notes ? ' with-grove' : ''}">
+    <section class="hero vista introducing" role="region" aria-label="แนะนำตัวและผลงาน" aria-roledescription="สไลด์">
+      <div class="views">${slides.map((s, i) => `<img class="scene" data-photo="${e(s.photo || 'city')}" src="${s.src}" alt="${e(s.alt)}" aria-hidden="${i !== 0}" fetchpriority="${i ? 'low' : 'high'}">`).join('')}</div>
+      ${landscape.horizon}
+      <div class="vista-portrait${profile.photo ? ' custom' : ''}">
+        <img src="${profile.photo || assets.portrait}" fetchpriority="high" alt="มกรธวัช นิธิวริศวรกุล">
+      </div>
+      <div class="vista-copy">
+        <h1>มกรธวัช นิธิวริศวรกุล</h1>
+        <p class="signature" lang="en">Makorntawat Nithiwaritworakun</p>
+        <div class="captions" aria-live="off" aria-atomic="true">${slides
+          .map(
+            (s, i) => `
+          <a href="${s.href}" ${i ? 'hidden' : ''}>${e(s.title)}</a>`,
+          )
+          .join('')}</div>
+        <div class="intro-links">
+          <a class="primary" href="#projects">ดูผลงาน ${icon('arrow-right', 20)}</a>
+          <button class="secondary" data-action="cv" aria-haspopup="dialog">${icon('open-book', 21)} ประวัติย่อ</button>
+        </div>
+        ${
+          slides.length > 1
+            ? `<div class="slide-tools" role="group" aria-label="ควบคุมสไลด์">
+          <strong class="slide-index">01</strong><span class="slide-line"><i></i></span><span>${twoDigits(slides.length)}</span>
+          <button class="prev" aria-label="ภาพก่อนหน้า">${icon('chevron', 23)}</button>
+          <button class="play-toggle" aria-label="หยุดสไลด์"><i></i></button>
+          <button class="next" aria-label="ภาพถัดไป">${icon('chevron', 23)}</button>
+        </div>`
+            : ''
+        }
+      </div>
+      ${landscape.foreground}
+      <button class="welcome" data-action="guide" aria-haspopup="dialog" aria-label="ให้มกรพาชมเว็บไซต์" ${compactGuide ? 'hidden' : ''}>
+        ${guideArt('wave')}
+        <svg class="hello-rays" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-width="4" aria-hidden="true">
+          <path stroke="#eda21a" d="M6 26l11 2M13 10l9 9M30 4l1 11"/>
+        </svg>
+        <span class="greeting"><b>สวัสดีครับ</b><span>พาชมเว็บไซต์ ${icon('arrow-right', 17)}</span></span>
+      </button>
+    </section>
+    ${notes ? `<div class="grove">${notes}</div>` : ''}
+    <section class="journey" aria-label="เส้นทางการศึกษาและการทำงาน">
+      <div class="map-copy">
+        <h2>เส้นทาง<span>อาชีพ</span></h2>
+        ${
+          stops.length
+            ? `<div id="stop-story" class="stops" role="group" aria-label="เลือกช่วงการศึกษาและการทำงาน">
+          ${stops
+            .map(
+              (stop, i) => `<div class="chapter">
+            <h3><button type="button" class="stop-name" data-stop="${i}" id="chapter-name-${i}"
+              aria-controls="chapter-${i}" aria-expanded="${i === 0}">
+              <span>${twoDigits(i + 1)}</span>${e(stop.title)}${icon('chevron', 19)}
+            </button></h3>
+            <div class="journey-entry" role="region" id="chapter-${i}" aria-labelledby="chapter-name-${i}" aria-hidden="${i !== 0}">
+              <div class="chapter-body">
+                ${storyPhoto(stop)}
+                <p>${e(stop.story).replace('ชุมชนบางกะพี้', '<span class="journey-place">ชุมชนบางกะพี้</span>').replace('115 kV', '115&nbsp;kV')}</p>
+                <a href="#${stop.row.kind}/${stop.row.id}">${e(stop.link)} ${icon('arrow-right', 17)}</a>
+              </div>
+            </div>
+          </div>`,
+            )
+            .join('')}</div>`
+            : `<a href="#work">ประสบการณ์ทำงาน ${icon('arrow-right')}</a>`
+        }
+      </div>
+      <div class="island" role="group" aria-label="เมืองจำลองเส้นทางชีวิตของมกร">
+        <img src="${assets.waveIsland}" alt="เมืองจำลองริมแม่น้ำ มีมหาวิทยาลัย คลินิก ไซต์ก่อสร้างสายส่งไฟฟ้า โรงงาน และอาคารสำนักงาน" width="1536" height="1024">
+        <canvas class="island-motion" width="1536" height="1024" aria-hidden="true"></canvas>
+        <button type="button" class="motion-toggle" aria-label="หยุดภาพเคลื่อนไหวในเมือง" hidden></button>
+        ${stops.map(marker).join('')}
+      </div>
+    </section>
+    ${goalBand()}
+    ${
+      showcase.length
+        ? `<section class="coast" aria-labelledby="work-picks">
+      <svg class="tide" viewBox="0 0 1440 210" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 145 C250 218 526 40 770 70 S1130 103 1440 5 V211 H0Z"/></svg>
+      <div class="album-strip">
+        <div class="strip-heading">
+          <h2 id="work-picks">${waveHeading('ผลงาน', showcase.length)}</h2>
+          <a href="#projects">ดูผลงานทั้งหมด</a>
+        </div>
+        <div class="project-jumps" role="group" aria-label="เลือกหมวดผลงาน">
+          ${groups.map((g, i) => `<button data-jump="${g.slug}" aria-controls="work-slides" aria-pressed="${i === 0}">${e(g.label)}</button>`).join('')}
+          ${publicLink()}
+        </div>
+        <div class="strip" id="work-slides" aria-label="ผลงานแยกตามประเภท">
+          ${groups.map((g) => g.rows.map((r) => projectSpotlight(r, '#projects/' + r.id, g)).join('')).join('')}
+        </div>
+        <div class="strip-controls" ${showcase.length < 2 ? 'hidden' : ''}>
+            <button class="back-card" aria-label="ผลงานก่อนหน้า">${icon('arrow-left')}</button>
+            <span aria-live="polite" aria-atomic="true"><b>01</b> / ${twoDigits(showcase.length)}</span>
+            <button class="next-card" aria-label="ผลงานถัดไป">${icon('arrow-right')}</button>
+        </div>
+      </div>
+    </section>`
+        : ''
+    }
+  </div>`;
+}
+// Only animate artwork when a visitor reaches it. Links and hit areas stay
+// where they are, even if the visitor scrolls quickly or skips a section.
+function revealWaveArt(signal, motion) {
+  if (motion.matches || !('IntersectionObserver' in window)) return;
+  const targets = main.querySelectorAll(
+    page === 'projects'
+      ? '.project .plate, .reader .full-image, .originals .plate-link'
+      : '.field-art, .island, .strip .plate',
+  );
+  if (!targets.length) return;
+  function arrive(group) {
+    group.forEach((node, index) => {
+      if (node.matches('.playing,:focus-visible')) return;
+      node.style.setProperty('--pop-delay', Math.min(index, 3) * 95 + 'ms');
+      node.classList.add('wave-pop');
+    });
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (signal.aborted || motion.matches) return;
+      const entered = [];
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
+        if (!isIntersecting) continue;
+        // Wait until the top of the illustration reaches the viewport.
+        if (target.matches('.island') && intersectionRatio < 0.22) continue;
+        if (target.matches('.field-art') && intersectionRatio < 0.08) continue;
+        entered.push(target);
+      }
+      for (const node of entered) observer.unobserve(node);
+      arrive(entered);
+    },
+    { threshold: [0, 0.08, 0.22] },
+  );
+  for (const target of targets) observer.observe(target);
+  const stop = () => observer.disconnect();
+  signal.addEventListener('abort', stop, { once: true });
+  motion.addEventListener('change', stop, { signal, once: true });
+}
+function mountWave() {
+  disposeWave?.();
+  document.body.classList.toggle('wave-home', page === 'home');
+  if (!['home', 'projects'].includes(page)) return;
+  const events = new AbortController();
+  const { signal } = events;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let tick;
+  disposeWave = () => {
+    events.abort();
+    clearInterval(tick);
+  };
+  revealWaveArt(signal, motion);
+  if (page !== 'home') return;
+  const hero = $('.vista');
+  const portrait = $('.vista-portrait', hero);
+  const pictures = [...hero.querySelectorAll('.scene')],
+    captions = $('.captions');
+  mountWindFarm(hero, motion, signal);
+  mountFieldNotes(motion, signal);
+  animateIsland($('.island'), motion, signal);
+  let slide = 0,
+    playing = !motion.matches,
+    start;
+  if (pictures.length > 1) {
+    const toggle = $('.play-toggle');
+    function show(index) {
+      slide = (index + pictures.length) % pictures.length;
+      hero.classList.toggle('introducing', slide === 0);
+      portrait.setAttribute('aria-hidden', slide !== 0);
+      pictures.forEach((pic, i) => {
+        pic.setAttribute('aria-hidden', i !== slide);
+        captions.children[i].hidden = i !== slide;
+      });
+      $('.slide-index').textContent = twoDigits(slide + 1);
+      $('.intro-links .primary', hero).href = slide ? captions.children[slide].hash : '#projects';
+      $('.slide-line i').style.width = (100 * (slide + 1)) / pictures.length + '%';
+    }
+    function autoplay(on) {
+      playing = on;
+      clearInterval(tick);
+      toggle.classList.toggle('paused', !playing);
+      toggle.setAttribute('aria-label', playing ? 'หยุดสไลด์' : 'เล่นสไลด์');
+      captions.setAttribute('aria-live', playing ? 'off' : 'polite');
+      if (playing)
+        tick = setInterval(() => {
+          if (
+            !document.hidden &&
+            !panel.open &&
+            !captions.matches(':hover') &&
+            hero.getBoundingClientRect().bottom > 100
+          )
+            show(slide + 1);
+        }, 9000);
+    }
+    function step(by) {
+      autoplay(false);
+      show(slide + by);
+    }
+    show(0);
+    autoplay(playing);
+    motion.addEventListener(
+      'change',
+      (ev) => {
+        if (ev.matches) autoplay(false);
+      },
+      { signal },
+    );
+    toggle.onclick = () => autoplay(!playing);
+    $('.prev').onclick = () => step(-1);
+    $('.next').onclick = () => step(1);
+    hero.onfocusin = (ev) => {
+      if (
+        captions.contains(ev.target) ||
+        (ev.target.matches(':focus-visible') && ev.target !== toggle)
+      )
+        autoplay(false);
+    };
+    hero.onkeydown = (ev) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+      ev.preventDefault();
+      step(ev.key === 'ArrowRight' ? 1 : -1);
+      if (captions.contains(ev.target)) captions.children[slide].focus({ preventScroll: true });
+    };
+    hero.addEventListener(
+      'touchstart',
+      (ev) => {
+        start = ev.touches.length === 1 ? ev.touches[0] : null;
+      },
+      { passive: true },
+    );
+    hero.addEventListener(
+      'touchend',
+      (ev) => {
+        if (!start) return;
+        const dx = ev.changedTouches[0].clientX - start.clientX;
+        const dy = ev.changedTouches[0].clientY - start.clientY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+        start = null;
+      },
+      { passive: true },
+    );
+  }
+  const chapters = [...main.querySelectorAll('.stop-name')];
+  const entries = [...main.querySelectorAll('.journey-entry')];
+  const pins = [...main.querySelectorAll('.island-pin')];
+  const stories = [...main.querySelectorAll('#stop-story a')];
+  // The same space moves between chapters. Measure the natural content, not
+  // the animated panels, so switching stories never displaces the city.
+  const timeline = $('#stop-story');
+  if (timeline && 'ResizeObserver' in window) {
+    const bodies = [...timeline.querySelectorAll('.chapter-body')];
+    const measure = () =>
+      timeline.style.setProperty(
+        '--story-height',
+        Math.max(...bodies.map((el) => el.offsetHeight)) + 'px',
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    bodies.forEach((el) => observer.observe(el));
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  }
+  function selectStop(index, animate = false) {
+    // Start every panel at its current height, even during a quick reversal.
+    // Equal durations keep the sum constant while the open chapter changes.
+    const from =
+      animate && allowEntry.matches && timeline?.animate
+        ? entries.map((el) => el.getBoundingClientRect().height)
+        : null;
+    chapters.forEach((button, i) => {
+      const active = i === index;
+      button.setAttribute('aria-expanded', active);
+      pins[i].setAttribute('aria-pressed', active);
+      entries[i].setAttribute('aria-hidden', !active);
+      for (const a of entries[i].getAnimations?.() ?? []) if (a.id === 'chapter-slide') a.cancel();
+    });
+    if (!from) return;
+    const to = entries.map((el) => el.getBoundingClientRect().height);
+    entries.forEach((el, i) => {
+      if (from[i] !== to[i])
+        el.animate(
+          { height: [from[i] + 'px', to[i] + 'px'] },
+          { id: 'chapter-slide', duration: 340, easing: 'cubic-bezier(.25,.75,.25,1)' },
+        );
+    });
+  }
+  for (const group of [chapters, pins])
+    group.forEach((button, index) => {
+      button.onclick = () => {
+        const open = chapters[index].getAttribute('aria-expanded') !== 'true';
+        selectStop(open ? index : -1, true);
+        if (open) revealContent(stories[index].parentElement);
+      };
+      button.onkeydown = (ev) => {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        const count = group.length,
+          forward = (index + 1) % count,
+          back = (index + count - 1) % count;
+        const next = {
+          ArrowRight: forward,
+          ArrowDown: forward,
+          ArrowLeft: back,
+          ArrowUp: back,
+          Home: 0,
+          End: count - 1,
+        };
+        if (!Object.hasOwn(next, ev.key)) return;
+        ev.preventDefault();
+        const target = group[next[ev.key]];
+        target.focus({ preventScroll: true });
+        if (chapters[next[ev.key]].getAttribute('aria-expanded') !== 'true') target.click();
+      };
+    });
+  const community = $('[data-community-photo]', main);
+  if (community)
+    community.onclick = () => {
+      modal(
+        'ลงพื้นที่ชุมชนบางกะพี้',
+        `<figure class="expanded"><div class="picture-frame">
+      <button data-action="zoom" aria-pressed="false" aria-label="ขยายหรือย่อภาพ">
+      <img src="${assets.fieldwork}" alt="ลงพื้นที่ทำงานอนามัยกับชุมชนบางกะพี้"></button>
+      </div><figcaption>สาธารณสุขชุมชน | มหาวิทยาลัยราชภัฏสวนสุนันทา</figcaption></figure>`,
+        'viewer',
+      );
+      $('[data-action=close]', panel).focus({ preventScroll: true });
+    };
+  // Store the destination in the current browser history entry only. A new
+  // visitor always starts at the first published chapter.
+  for (const link of stories)
+    link.onclick = (ev) => {
+      if (ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey)
+        history.replaceState({ ...history.state, waveChapter: link.hash, waveNote: null }, '');
+    };
+  const returning = stories.findIndex((link) => link.hash === history.state?.waveChapter);
+  if (returning >= 0) selectStop(returning);
+  if (returning >= 0 || location.hash === '#journey') {
+    requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      const section = $('.journey');
+      const fits = section.offsetHeight + $('#bar').offsetHeight <= innerHeight;
+      section.scrollIntoView({ block: fits ? 'center' : 'start', behavior: 'instant' });
+      if (returning >= 0) stories[returning].focus({ preventScroll: true });
+    });
+  }
+  const strip = $('.strip'),
+    buttons = $('.strip-controls');
+  if (strip && strip.children.length > 1) {
+    const slides = [...strip.children],
+      jumps = [...main.querySelectorAll('[data-jump]')];
+    const counter = $('b', buttons);
+    let current = -1;
+    const sync = () => {
+      if (signal.aborted || !strip.isConnected) return;
+      const step = slides[1].offsetLeft - slides[0].offsetLeft;
+      if (step <= 0) return;
+      const index = Math.max(0, Math.min(slides.length - 1, Math.round(strip.scrollLeft / step)));
+      if (current === index) return;
+      current = index;
+      counter.textContent = twoDigits(index + 1);
+      for (const jump of jumps)
+        jump.setAttribute('aria-pressed', jump.dataset.jump === slides[index].dataset.group);
+      $('.back-card').disabled = index === 0;
+      $('.next-card').disabled = index === slides.length - 1;
+    };
+    sync();
+    window.addEventListener('resize', sync, { signal });
+    strip.addEventListener('scroll', sync, { signal, passive: true });
+    function show(index) {
+      if (!slides[index]) return;
+      const left = slides[index].offsetLeft - slides[0].offsetLeft;
+      strip.scrollTo({
+        left,
+        behavior: motion.matches || Math.abs(index - current) > 1 ? 'instant' : 'smooth',
+      });
+      if (Math.abs(index - current) > 1) revealContent(slides[index]);
+      sync();
+    }
+    for (const jump of jumps)
+      jump.onclick = () => show(slides.findIndex((s) => s.dataset.group === jump.dataset.jump));
+    $('.back-card').onclick = () => show(current - 1);
+    $('.next-card').onclick = () => show(current + 1);
+  }
+}

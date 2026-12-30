@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 164" width="210" height="164">
+  <title>ส่งออกตาราง Excel และแจ้งเตือนทีม</title>
+  <defs>
+    <linearGradient id="edge"><stop stop-color="#7cbfc3"/><stop offset=".5" stop-color="#a6dee0"/><stop offset=".51" stop-color="#7db8bf"/><stop offset="1" stop-color="#569ba5"/></linearGradient>
+    <linearGradient id="base" x2="0" y2="1"><stop stop-color="#bde9e7"/><stop offset="1" stop-color="#f8ffff"/></linearGradient>
+    <linearGradient id="navy" x2=".8" y2="1"><stop stop-color="#2f6077"/><stop offset="1" stop-color="#102f4b"/></linearGradient>
+    <linearGradient id="mint" x2=".9" y2=".6"><stop stop-color="#5cdbb0"/><stop offset="1" stop-color="#078478"/></linearGradient>
+    <linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#ffe097"/><stop offset="1" stop-color="#ffb329"/></linearGradient>
+
+  </defs>
+  <path d="M19 113 104 81 193 113Q201 117 192 122L113 156Q105 160 97 156L19 123Q10 118 19 113Z" fill="#17655f" opacity=".12"/>
+  <path d="M16 106H194V114Q194 117 188 120L113 151Q105 155 97 151L22 120Q16 117 16 114Z" fill="url(#edge)"/>
+  <path d="M21 102 97 71Q105 68 113 71L189 102Q200 106 189 111L113 143Q105 146 97 143L21 111Q10 106 21 102Z" fill="url(#base)" stroke="#efffff" stroke-width="1.7"/>
+  <path d="M34 105 106 83 173 105 106 133Z" fill="#1b7480" opacity=".11"/>
+  <!-- A workbook with a folded corner -->
+  <g transform="matrix(1 -.305 0 1 57 36)">
+    <path d="M1 -3H59L80 18V93Q80 98 74 98H1Q-5 98 -5 92V3Q-5 -3 1 -3Z" fill="#07545a"/>
+    <path d="M6 0H64L85 21V96Q85 102 79 102H6Q0 102 0 96V6Q0 0 6 0Z" fill="url(#mint)"/>
+    <path d="M64 0 85 21H70Q64 21 64 15Z" fill="#b6f6e1"/>
+    <path d="M64 15Q64 21 70 21H85V34Z" fill="#0a706d" opacity=".6"/>
+    <rect x="14" y="26" width="58" height="62" rx="2" fill="#f5fffd"/>
+    <path d="M14 37H72M14 50H72M14 63H72M14 76H72M38 26V88M55 26V88" stroke="#74c9ba" stroke-width="2"/>
+    <rect x="14" y="26" width="58" height="10" fill="#abeada"/>
+    <rect x="-18" y="33" width="48" height="48" rx="5" fill="#075255"/>
+    <rect x="-14" y="35" width="48" height="48" rx="5" fill="#097067"/>
+    <path d="M1 47 19 71M19 47 1 71" stroke="#f6fffd" stroke-width="6.5"/>
+  </g>
+  <!-- Notification -->
+  <g transform="matrix(1 .23 0 1 118 44)">
+    <path d="M8 -4H62Q72 -4 72 6V46Q72 54 62 54H30L13 68V54H8Q-1 54 -1 44V5Q-1 -4 8 -4" fill="#497b8a"/>
+    <path d="M6 0H58Q68 0 68 10V48Q68 57 58 57H29L10 71V57H6Q-4 57 -4 47V9Q-4 0 6 0" fill="url(#navy)"/>
+    <circle cx="22" cy="39" r="4" fill="#ffcb5e"/>
+    <path d="M10 35Q14 31 14 23C14 12 30 12 30 23Q30 31 34 35Z" fill="url(#gold)" stroke="#ffcf67" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M22 16V13" stroke="#ffdc78" stroke-width="4" stroke-linecap="round"/>
+    <path d="M41 22H56M41 30H52" stroke="#e6f8f8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="60" cy="-1" r="10" fill="#ffbd42" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

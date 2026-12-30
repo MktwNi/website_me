@@ -1,0 +1,280 @@
+/* Short, one-shot entrances. The button boxes and text do not travel. */
+.hello-rays {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .vista .welcome .guide-actor {
+    animation: wave-spring 0.74s 0.08s backwards;
+    transform-origin: 50% 98%;
+  }
+  .vista .welcome:before {
+    animation: wave-shadow 0.74s 0.08s backwards;
+  }
+  .vista .greeting {
+    transform-origin: 55% 100%;
+    animation: wave-bubble 0.46s 0.39s backwards;
+  }
+  .vista .hello-rays {
+    position: absolute;
+    display: block;
+    width: clamp(24px, 2.15vw, 34px);
+    bottom: clamp(86px, 7.52vw, 121px);
+    left: calc(50% - clamp(41px, 3.6vw, 58px));
+    pointer-events: none;
+    transform-origin: 100% 100%;
+    animation: wave-rays 0.53s 0.35s backwards;
+    opacity: 0;
+  }
+  .vista .welcome:is(:hover, :focus-visible) .hello-rays {
+    opacity: 1;
+  }
+  .vista .welcome:is(:hover, :focus-visible) .guide-actor {
+    animation:
+      wave-spring 0.74s 0.08s backwards,
+      wave-hop 0.5s;
+  }
+  .tour[open] .tour-hello .guide-actor {
+    transform-origin: 50% 100%;
+    animation: wave-spring 0.62s 0.045s backwards;
+  }
+  #companion:not([hidden]) .guide-actor {
+    animation: wave-peek 0.48s ease-out backwards;
+  }
+  .field-art.wave-pop {
+    clip-path: inset(-28% -14% -11% -14%);
+  }
+  .field-art.wave-pop > svg {
+    transform-origin: 45% 93%;
+    animation: wave-spring 0.69s var(--pop-delay) backwards;
+  }
+  .field-art.playing > svg {
+    animation: wave-nudge 0.56s;
+    transform-origin: 45% 94%;
+  }
+  .field-note {
+    transition: box-shadow 0.28s ease;
+  }
+  .field-note:has(.playing) {
+    box-shadow: 0 11px 25px #0b4f6b26;
+  }
+  .island.wave-pop .island-pin:before,
+  .island.wave-pop .island-pin span {
+    animation: wave-pin 0.56s var(--pin-delay, 0ms) backwards;
+  }
+  .island.wave-pop .power {
+    --pin-delay: 85ms;
+  }
+  .island.wave-pop .factory {
+    --pin-delay: 170ms;
+  }
+  .island.wave-pop .office {
+    --pin-delay: 255ms;
+  }
+  .study-cards .course-node {
+    animation: wave-pin 0.47s 0.05s backwards;
+  }
+  .study-cards [data-order='2'] .course-node {
+    animation-delay: 0.12s;
+  }
+  .study-cards [data-order='3'] .course-node {
+    animation-delay: 0.19s;
+  }
+  .study-cards [data-order='4'] .course-node {
+    animation-delay: 0.26s;
+  }
+  .study-cards [data-order='5'] .course-node {
+    animation-delay: 0.33s;
+  }
+  .plate.wave-pop,
+  .plate-link.wave-pop img,
+  .full-image.wave-pop img {
+    animation: wave-picture 0.48s var(--pop-delay) backwards;
+    transform-origin: center 85%;
+  }
+  .full-image.wave-pop img {
+    animation-delay: 0.05s;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 940px) {
+  .vista .greeting {
+    transform-origin: 0 50%;
+  }
+  .vista .hello-rays {
+    left: -10px;
+    bottom: 69%;
+    width: 21px;
+  }
+}
+@keyframes wave-spring {
+  0% {
+    translate: 0 69%;
+    scale: 0.67;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.18, 0.65, 0.33, 1);
+  }
+  19% {
+    opacity: 1;
+  }
+  43% {
+    translate: 0 -7%;
+    scale: 1.045;
+    animation-timing-function: ease-in;
+  }
+  62% {
+    translate: 0 1.6%;
+    scale: 0.978;
+    animation-timing-function: ease-out;
+  }
+  79% {
+    translate: 0 -2%;
+    scale: 1.009;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    translate: none;
+    scale: 1;
+  }
+}
+@keyframes wave-bubble {
+  0% {
+    opacity: 0;
+    scale: 0.52;
+  }
+  54% {
+    opacity: 1;
+    scale: 1.06;
+  }
+  78% {
+    scale: 0.982;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes wave-rays {
+  0% {
+    opacity: 0;
+    scale: 0.28;
+  }
+  33%,
+  65% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.18;
+  }
+}
+@keyframes wave-shadow {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  43% {
+    opacity: 0.55;
+    scale: 0.76;
+  }
+  62% {
+    opacity: 1;
+    scale: 1.06;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes wave-hop {
+  0%,
+  100% {
+    translate: none;
+    rotate: 0deg;
+  }
+  35% {
+    translate: 0 -7%;
+    rotate: -5deg;
+  }
+  61% {
+    translate: none;
+    rotate: 3deg;
+  }
+  80% {
+    translate: 0 -2%;
+    rotate: -1.5deg;
+  }
+}
+@keyframes wave-peek {
+  from {
+    translate: 0 43%;
+    opacity: 0;
+  }
+  58% {
+    translate: 0 -4%;
+    opacity: 1;
+  }
+  78% {
+    translate: 0 1.5%;
+  }
+  to {
+    translate: none;
+  }
+}
+@keyframes wave-nudge {
+  0%,
+  100% {
+    translate: none;
+  }
+  32% {
+    translate: 0 -3%;
+  }
+  62% {
+    translate: 0 1.4%;
+  }
+  82% {
+    translate: 0 -1%;
+  }
+}
+@keyframes wave-pin {
+  0% {
+    scale: 0.25;
+    translate: 0 13px;
+    opacity: 0;
+  }
+  51% {
+    scale: 1.09;
+    translate: 0 -4px;
+    opacity: 1;
+  }
+  71% {
+    scale: 0.96;
+    translate: 0 1px;
+  }
+  86% {
+    scale: 1.02;
+    translate: 0 -1px;
+  }
+  100% {
+    scale: 1;
+    translate: none;
+  }
+}
+@keyframes wave-picture {
+  0% {
+    translate: 0 18px;
+    scale: 0.955;
+    opacity: 0.68;
+  }
+  56% {
+    translate: 0 -4px;
+    scale: 1.007;
+    opacity: 1;
+  }
+  79% {
+    translate: 0 1px;
+    scale: 0.998;
+  }
+  100% {
+    translate: none;
+    scale: 1;
+  }
+}

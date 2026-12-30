@@ -1,0 +1,458 @@
+/* The skyline, photograph and illustrated foothills share a single horizon. */
+.seaside {
+  --grove: var(--sky);
+}
+.seaside.with-grove {
+  --grove: #0a2a30;
+}
+.seaside .vista {
+  --extra: clamp(90px, 8.2vw, 138px);
+  --banner: clamp(455px, 36.5vw, 593px);
+  --scenery: clamp(780px, 100vw, 1810px);
+  --hero-bg: #e3f4fa;
+  height: calc(var(--banner) + var(--extra));
+  padding-bottom: calc(var(--curve) + var(--extra));
+  background: linear-gradient(104deg, #f1fafb 4%, #e5f5f8 30%, #b8e2ed 70%, #c6ecf2);
+}
+[data-theme='dark'] .seaside .vista {
+  --hero-bg: #122d40;
+  background: linear-gradient(109deg, #112938 7%, #12364a 43%, #376878);
+}
+.vista-copy {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.vista-copy :is(button, a, .slide-tools) {
+  pointer-events: auto;
+}
+.seaside .vista-portrait {
+  height: calc(var(--banner) + var(--extra) * 0.25);
+  bottom: auto;
+}
+.vista .views .scene:first-child {
+  filter: grayscale(0.7);
+  mix-blend-mode: multiply;
+}
+.vista .views .scene:first-child[aria-hidden='false'] {
+  opacity: 0.27;
+}
+.vista .views .scene:not(:first-child) {
+  width: 62%;
+}
+.vista .welcome {
+  bottom: 10.3%;
+}
+.wind-land {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: var(--scenery);
+  height: calc(var(--scenery) * 0.26389);
+  pointer-events: none;
+  overflow: visible;
+  transform: translateX(-50%);
+}
+.wind-horizon {
+  z-index: -1;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+.wind-touch {
+  position: absolute;
+  left: calc(50% - var(--scenery) * 0.016);
+  bottom: calc(var(--scenery) * 0.2028);
+  transform: translate(-50%, 50%);
+  width: calc(var(--scenery) * 0.127);
+  aspect-ratio: 1;
+  translate: 0 var(--ridge-shift, 0);
+  border-radius: 50%;
+  touch-action: pan-y pinch-zoom;
+}
+.wind-touch:disabled,
+.vista:not(.introducing) .wind-touch {
+  display: none;
+}
+.wind-touch:focus-visible {
+  outline: 2px dashed #0b626d;
+  outline-offset: 5px;
+}
+.vista:not(.introducing) .wind-horizon {
+  opacity: 0;
+}
+.wind-meadow,
+.wind-bank {
+  z-index: 0;
+}
+[data-theme='dark'] .wind-horizon,
+[data-theme='dark'] .wind-meadow {
+  filter: brightness(0.74) saturate(0.82);
+}
+.wind-leaves {
+  position: absolute;
+  bottom: calc(var(--scenery) * 0.146);
+  left: 38%;
+  width: 24%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.wind-leaves span {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: clamp(13px, 1.5vw, 26px);
+  scale: var(--size);
+  opacity: 0;
+  color: #419872;
+}
+.wind-leaves span:nth-child(2n + 1) {
+  color: #ecad37;
+}
+.wind-leaves span:nth-child(3n) {
+  color: #2a7163;
+}
+.wind-pause {
+  position: absolute;
+  right: clamp(14px, 3.2vw, 64px);
+  bottom: 4px;
+  z-index: 2;
+  color: #fff;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 35px;
+  width: 67px;
+  height: 36px;
+  background: #0d313bd9;
+  box-shadow: inset 0 0 0 1px #f0ffff4d;
+}
+.wind-pause i {
+  width: 9px;
+  height: 12px;
+  border-inline: 3px solid currentColor;
+}
+.wind-pause.paused i {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
+}
+.wind-pause:hover,
+.wind-pause:focus-visible {
+  background: #135557;
+  color: #ffe595;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .wind-horizon {
+    translate: 0 var(--ridge-shift, 0);
+  }
+  .wind-bank {
+    translate: 0 var(--bank-shift, 0);
+  }
+  .wind-rotor {
+    transform-origin: 0 0;
+    animation: wind-turn var(--revolution) linear infinite;
+  }
+  .wind-push .wind-boost {
+    animation: wind-accelerate 3.4s cubic-bezier(0.32, 0, 0.38, 1);
+  }
+  .wind-birds {
+    animation: wind-float 17s ease-in-out infinite alternate;
+  }
+  .wind-leaves.gust span {
+    animation: wind-drift 3.8s var(--lag) ease-in-out;
+  }
+  .wind-leaves.gust svg {
+    animation: wind-tumble 3.8s var(--lag) ease-in-out;
+  }
+  .wind-still
+    :is(.wind-boost, .wind-rotor, .wind-birds, .wind-leaves.gust span, .wind-leaves.gust svg),
+  .vista:not(.introducing) :is(.wind-boost, .wind-rotor, .wind-birds) {
+    animation-play-state: paused;
+  }
+}
+@keyframes wind-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wind-accelerate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wind-float {
+  to {
+    transform: translate(60px, -16px);
+  }
+}
+@keyframes wind-drift {
+  0% {
+    translate: -7vw 0;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  32% {
+    translate: 2vw -36px;
+  }
+  66% {
+    translate: 11vw 15px;
+  }
+  81% {
+    opacity: 0.88;
+  }
+  100% {
+    translate: 22vw -54px;
+    opacity: 0;
+  }
+}
+@keyframes wind-tumble {
+  0% {
+    transform: rotate(-25deg);
+  }
+  34% {
+    transform: rotate(15deg) scaleY(0.42);
+  }
+  58% {
+    transform: rotate(146deg);
+  }
+  87% {
+    transform: rotate(194deg) scaleY(0.7);
+  }
+  100% {
+    transform: rotate(150deg);
+  }
+}
+@media (min-width: 1811px) {
+  .seaside .vista {
+    --scenery: 100vw;
+  }
+  .wind-land {
+    height: 478px;
+  }
+  .wind-touch {
+    bottom: 367px;
+  }
+  .wind-leaves {
+    bottom: 265px;
+  }
+}
+@media (max-width: 1100px) {
+  .seaside .vista {
+    --extra: 90px;
+  }
+  .vista .welcome {
+    bottom: 11%;
+    right: 4.1%;
+  }
+}
+@media (max-width: 940px) {
+  .seaside .vista {
+    --banner: 420px;
+    --extra: 81px;
+  }
+  .vista .welcome {
+    right: 2.8%;
+    bottom: 9%;
+    flex-direction: column-reverse;
+    gap: 11px;
+  }
+  .vista .welcome .guide-actor {
+    height: 84px;
+  }
+  .vista .greeting {
+    padding: 6px 10px;
+  }
+  .vista .greeting:after {
+    top: 100%;
+    left: 55%;
+    right: auto;
+    border: 7px solid transparent;
+    border-top: 9px solid #fff;
+    transform: translateY(-2px);
+  }
+  .vista .hello-rays {
+    bottom: 64%;
+    left: 12%;
+  }
+  .vista .greeting {
+    transform-origin: 55% 100%;
+  }
+}
+@media (max-width: 760px) {
+  .seaside .vista {
+    --banner: 414px;
+    --extra: 83px;
+  }
+  .wind-pause {
+    height: 34px;
+    bottom: 2px;
+    right: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .seaside .vista {
+    --banner: clamp(492px, 112vw, 555px);
+    --extra: 144px;
+    --scenery: 840px;
+  }
+  .vista .welcome {
+    left: var(--pad);
+    right: auto;
+    flex-direction: row;
+    bottom: 33px;
+  }
+  .vista .greeting {
+    padding: 8px 11px;
+    transform-origin: 0 50%;
+  }
+  .vista .greeting:after {
+    top: 35%;
+    left: auto;
+    right: 100%;
+    border: 7px solid transparent;
+    border-right: 10px solid white;
+    transform: translateX(1px);
+  }
+  .vista .hello-rays {
+    left: -10px;
+    bottom: 69%;
+  }
+  .wind-leaves {
+    bottom: 170px;
+    left: 46%;
+    width: 42%;
+  }
+  .wind-horizon {
+    left: max(28%, 100% - 420px);
+  }
+  .wind-touch {
+    left: calc(max(28%, 100% - 420px) - var(--scenery) * 0.016);
+  }
+  .wind-pause {
+    bottom: 1px;
+    width: 60px;
+    height: 34px;
+    gap: 7px;
+  }
+  .vista .views .scene:not(:first-child) {
+    width: 100%;
+  }
+}
+@media (max-width: 365px) {
+  .seaside .vista {
+    --banner: 470px;
+    --scenery: 784px;
+  }
+  .vista .welcome {
+    gap: 8px;
+    left: 4%;
+    bottom: 35px;
+  }
+  .vista .welcome .guide-actor {
+    height: 74px;
+  }
+}
+
+/* The foreground becomes the background of the three project illustrations. */
+.grove {
+  position: relative;
+  isolation: isolate;
+  background: var(--grove);
+  color: #f6fcfa;
+  margin-top: -1px;
+  --accent: #f9dc81;
+  --text: #dfefef;
+}
+.grove:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.73;
+  mask-image: linear-gradient(transparent, #000 14% 80%, transparent);
+  background:
+    radial-gradient(ellipse 39% 44% at 14% 44%, #164543aa 5%, transparent 96%),
+    radial-gradient(ellipse 48% 67% at 100% 86%, #153e43 1%, transparent 91%);
+}
+.grove:after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  height: clamp(20px, 3.6vw, 56px);
+  width: 100%;
+  left: 0;
+  background: var(--grove);
+  clip-path: ellipse(66% 100% at 47% 0);
+}
+.grove + .journey {
+  margin-top: clamp(30px, 4vw, 67px);
+}
+.grove .fieldnotes {
+  padding-top: clamp(24px, 2vw, 34px);
+  padding-bottom: clamp(32px, 4vw, 62px);
+}
+.grove .field-heading h2 {
+  color: #f5fcf7;
+}
+.grove .field-heading h2 span {
+  color: #ffdf87;
+}
+.grove .field-note {
+  --label: #f6fffb;
+  --number: #aed7dc40;
+  --glow: #57898c42;
+  background: #16383e91;
+  box-shadow: inset 0 0 0 1px #d6ffff18;
+  transition:
+    background-color 0.27s ease,
+    box-shadow 0.27s ease;
+}
+.grove .field-note.in-light {
+  background: #205e53;
+  --number: #e2ffe740;
+  --glow: #94e8b960;
+  box-shadow:
+    0 12px 25px #01141633,
+    inset 0 0 0 1px #a6dfbd45;
+}
+.grove .field-link p {
+  color: #e4f1ee;
+}
+.grove .field-note.in-light h3 {
+  color: #ffe7a3;
+}
+.grove .field-link h3 {
+  transition:
+    color 0.21s,
+    background-color 0.21s;
+}
+@media (max-width: 600px) {
+  .grove .fieldnotes {
+    padding-top: 20px;
+  }
+}
+@media print {
+  .wind-pause {
+    display: none;
+  }
+}
+
+/* Keep the field team visible above the curved foreground. */
+.vista .views .scene[data-photo='p3'] {
+  object-position: 52% 85%;
+}
+.vista .views .scene[data-photo='p2'] {
+  object-position: 50% 58%;
+}
+.vista .views .scene[data-photo='city'] {
+  object-position: 50% 43%;
+}
+.vista .views .scene[data-photo='p1'] {
+  object-position: 60% 37%;
+}

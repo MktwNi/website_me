@@ -1,0 +1,1246 @@
+// การเคลื่อนไหวของเมืองในเส้นทางอาชีพ
+// A deterministic miniature scene, shared by the offline page and the movie export.
+// Coordinates are in the map's native 1536 × 1024 space. The artwork stays intact.
+function islandScene(ctx, sky = '#f0fbff') {
+  const cycle = 24,
+    TAU = 2 * Math.PI,
+    { sin, cos, abs, hypot, PI } = Math;
+  const night = sky === '#102632';
+  const slope = 0.49,
+    vertical = Math.sqrt(1 - slope * slope);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const wrap = (a, b) => ((a % b) + b) % b;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  function path(points) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (let j = 1; j < points.length; j++) ctx.lineTo(...points[j]);
+  }
+  function poly(points, color) {
+    path(points);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function line(points, color, width = 1) {
+    path(points);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  function dot(x, y, rx, ry, color, angle = 0) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, angle, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function draw(d, color, width = 0) {
+    const shape = typeof d === 'string' ? new Path2D(d) : d;
+    if (width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(shape);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fill(shape);
+    }
+  }
+  function gradient(x, y, x2, y2, ...colors) {
+    const g = ctx.createLinearGradient(x, y, x2, y2);
+    colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
+    return g;
+  }
+  // Curved lanes and bridge approaches. Arc length in the ground plane
+  // controls the wheels. Bends have a higher travel cost than the straight runs.
+  function route(start, segments) {
+    const samples = [start];
+    for (const [a, b, c, d, x2, y2] of segments) {
+      const [x1, y1] = samples.at(-1);
+      for (let j = 1; j <= 64; j++) {
+        const t = j / 64,
+          u = 1 - t;
+        samples.push([
+          u ** 3 * x1 + 3 * u * u * t * a + 3 * u * t * t * c + t ** 3 * x2,
+          u ** 3 * y1 + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * y2,
+        ]);
+      }
+    }
+    const distance = [0],
+      time = [0];
+    for (let j = 1; j < samples.length; j++) {
+      const [x, y] = samples[j],
+        [px, py] = samples[j - 1];
+      distance.push(distance[j - 1] + hypot(x - px, (y - py) / slope));
+    }
+    function between(scale, v) {
+      let a = 0,
+        b = scale.length - 1;
+      v = Math.max(0, Math.min(v, scale[b]));
+      while (a + 1 < b) {
+        const m = (a + b) >> 1;
+        if (scale[m] > v) b = m;
+        else a = m;
+      }
+      return [a, (v - scale[a]) / (scale[b] - scale[a])];
+    }
+    function at(d) {
+      const [a, t] = between(distance, d);
+      return [mix(samples[a][0], samples[a + 1][0], t), mix(samples[a][1], samples[a + 1][1], t)];
+    }
+    function direction(d) {
+      const [x, y] = at(d - 11),
+        [u, v] = at(d + 11);
+      return Math.atan2((v - y) / slope, u - x);
+    }
+    for (let i = 1; i < distance.length; i++) {
+      const d = distance[i],
+        bend = 1 - cos(direction(d - 16) - direction(d + 16));
+      time.push(time[i - 1] + (d - distance[i - 1]) * (1 + Math.min(2.7, 2.6 * bend)));
+    }
+    return (phase) => {
+      const [i, t] = between(time, time.at(-1) * phase),
+        d = mix(distance[i], distance[i + 1], t);
+      const [x, y] = at(d);
+      return {
+        x,
+        y,
+        yaw: direction(d),
+        roll: (d / distance.at(-1)) * TAU * Math.round(distance.at(-1) / (TAU * 6)),
+      };
+    };
+  }
+
+  // The two lanes separate at the landscaped roundabout. Each lane ends in
+  // trees, where the bus disappears before entering again at the other end.
+  const farLane = route(
+    [45, 714],
+    [
+      [88, 826, 285, 885, 475, 839],
+      [638, 797, 738, 789, 855, 782],
+      [907, 776, 909, 759, 961, 758],
+      [1015, 756, 1029, 776, 1094, 779],
+      [1293, 791, 1535, 729, 1484, 611],
+    ],
+  );
+  const nearLane = route(
+    [1501, 616],
+    [
+      [1550, 726, 1344, 814, 1094, 799],
+      [1026, 797, 1030, 815, 967, 815],
+      [915, 816, 917, 799, 859, 800],
+      [732, 806, 639, 819, 480, 857],
+      [246, 920, 58, 820, 30, 728],
+    ],
+  );
+  const bridge = route(
+    [426, 623],
+    [
+      [512, 581, 745, 472, 853, 442],
+      [933, 417, 994, 411, 986, 382],
+    ],
+  );
+  const bridgeBack = route(
+    [990, 380],
+    [
+      [1016, 414, 932, 430, 854, 453],
+      [745, 483, 520, 589, 424, 634],
+    ],
+  );
+  // Keep the traffic behind the foreground shrubs and bridge towers in city.svg.
+  const occlusion = new Path2D(
+    [
+      'M282 908q12-76 84-11v10Z M589 878q29-86 112-10v12Z M1299 839q29-63 90-4v10Z',
+      'M0 646H64L95 767 28 794H0Z M1459 565H1536V692L1491 688Z',
+      'M374 580H548L592 597 543 661H374Z M967 430Q1000 346 1047 391V440Z',
+      'M680 510l6-133h8l24 155-14 6-13-115-1 84Z M830 449l4-137h9l25 154-15 7-14-117 1 88Z',
+    ].join(' '),
+  );
+  function traffic(t) {
+    function run(road, phase, size, paint, truck = false) {
+      const f = wrap(phase, 1),
+        p = road(f);
+      ctx.save();
+      ctx.globalAlpha = ease(f * 16) * ease((1 - f) * 16);
+      vehicle(p, truck, size, paint);
+      ctx.restore();
+    }
+    const gold = ['#ffb619', '#de7408', '#ffed86'],
+      teal = ['#008298', '#066476', '#8fe5e6'];
+    const mint = ['#50b69e', '#126f77', '#c9ec98'],
+      navy = ['#23619e', '#113f6a', '#b8e3ff'];
+    const a = t / cycle;
+    run(bridge, a * 3 + 0.41, 0.56, gold);
+    run(bridgeBack, a * 3 + 0.13, 0.52, mint);
+    run(farLane, a * 2 + 0.17, 0.94, gold);
+    run(farLane, a * 2 + 0.67, 0.85, teal, true);
+    run(nearLane, a + 0.22, 1.02, mint);
+    run(nearLane, a + 0.54, 0.95, navy, true);
+    run(nearLane, a + 0.87, 0.85, teal);
+    ctx.save();
+    ctx.clip(occlusion);
+    ctx.clearRect(0, 0, 1536, 1024);
+    ctx.restore();
+  }
+  function light(x, y, r, color = '#ffe28b', strength = 1) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color + '00');
+    ctx.save();
+    ctx.globalAlpha *= strength;
+    dot(x, y, r, r, g);
+    dot(x, y, r * 0.18, r * 0.18, '#fffbe0');
+    ctx.restore();
+  }
+
+  // Orthographic vehicle model. All panels, glass and wheel faces are projected
+  // separately, including the ends revealed as each vehicle rounds a bend.
+  function vehicle(p, truck, scale, body) {
+    const { x, y, yaw, roll } = p,
+      cs = cos(yaw),
+      sn = sin(yaw);
+    const view = (a, b, z = 0) => [
+      x + scale * (cs * a - sn * b),
+      y + scale * (slope * (sn * a + cs * b) - vertical * z),
+    ];
+    const face = (points, color) =>
+      poly(
+        points.map((q) => view(...q)),
+        color,
+      );
+    const edge = (points, color, w) =>
+      line(
+        points.map((q) => view(...q)),
+        color,
+        w * scale,
+      );
+    const side = cs >= 0 ? 1 : -1,
+      end = sn >= 0 ? 1 : -1;
+    const panel = (l, h, w, base, top, short, tint, front, roof) => {
+      const r = l + short,
+        f = h - short,
+        z = base + Math.min(10, top - base);
+      face(
+        [
+          [l, w * side, base],
+          [h, w * side, base],
+          [h, w * side, z],
+          [f, w * side, top],
+          [r, w * side, top],
+          [l, w * side, z],
+        ],
+        tint,
+      );
+      const x0 = end === 1 ? h : l,
+        x1 = end === 1 ? f : r;
+      face(
+        [
+          [x0, -w, base],
+          [x0, w, base],
+          [x0, w, z],
+          [x1, w, top],
+          [x1, -w, top],
+          [x0, -w, z],
+        ],
+        front,
+      );
+      face(
+        [
+          [r, -w, top],
+          [f, -w, top],
+          [f, w, top],
+          [r, w, top],
+        ],
+        roof,
+      );
+      edge(
+        [
+          [r, w * side, top],
+          [f, w * side, top],
+          [f, -w * side, top],
+        ],
+        '#fff8cdd6',
+        1,
+      );
+    };
+    function wheel(a, b, near) {
+      const ring = (offset, r, color) => {
+        const arc = [];
+        for (let i = 0; i < 24; i++)
+          arc.push(view(a + r * cos((i * TAU) / 24), b + offset, 6.1 + r * sin((i * TAU) / 24)));
+        poly(arc, color);
+      };
+      const inside = b - Math.sign(b) * 4;
+      for (let j = 0; j < 5; j++) ring(mix(inside, b, j / 4) - b, 6.2, '#233347');
+      if (!near) return;
+      ring(0, 5.6, '#182537');
+      ring(0.2 * side, 3.5, '#aab8bb');
+      ring(0.3 * side, 2.4, '#647581');
+      edge(
+        [
+          [a - 2.4 * cos(roll), b, 6.1 - 2.4 * sin(roll)],
+          [a + 2.4 * cos(roll), b, 6.1 + 2.4 * sin(roll)],
+        ],
+        '#e5e4ce',
+        1.25,
+      );
+      ring(0.4 * side, 1.2, '#f8f2d9');
+    }
+    const axles = truck ? [-21, 21] : [-18.5, 18.5];
+    face(
+      [
+        [-30, -10, 0],
+        [27, -11, 0],
+        [35, -6, 0],
+        [36, 14, 0],
+        [-23, 15, 0],
+        [-30, 11, 0],
+      ],
+      '#35343b40',
+    );
+    for (const a of axles) wheel(a, -side * 10, false);
+    panel(-29, 29, 10, 5, 10, 0, '#243849', '#384c56', '#506069');
+    const glass = gradient(x, y - 31 * scale, x, y - 9 * scale, '#173c55', '#225a78', '#5c9bb4');
+    const l = truck ? 6 : -30,
+      h = 30,
+      top = truck ? 29 : 28;
+    const s = 12 * side;
+    if (truck && end > 0) cargo();
+    panel(l, h, 12, 8, top, 3.6, body[0], body[1], body[2]);
+    const windows = truck
+      ? [[10, 25]]
+      : [
+          [-26, -11],
+          [-9, 5],
+          [8, 25],
+        ];
+    for (const [a, b] of windows) {
+      face(
+        [
+          [a, s, 15],
+          [b, s, 15],
+          [b - 1.8, s, top - 2],
+          [a + 1.2, s, top - 2],
+        ],
+        glass,
+      );
+      edge(
+        [
+          [a + 3, s, top - 3],
+          [a + 1.5, s, 17],
+        ],
+        '#b9eafa80',
+        1.3,
+      );
+    }
+    edge(
+      [
+        [l + 1, s, 10],
+        [h - 1, s, 10],
+      ],
+      truck ? '#98eedd' : '#fff598',
+      1.8,
+    );
+    edge(
+      [
+        [6, s, 10],
+        [6, s, top - 1],
+      ],
+      '#6d473055',
+      1,
+    );
+    edge(
+      [
+        [10, s, 13],
+        [13, s, 13],
+      ],
+      '#485769',
+      1.5,
+    );
+    const nose = end > 0 ? h : l;
+    face(
+      [
+        [nose, -10, 17],
+        [nose, 10, 17],
+        [nose - end * 3, 9.6, top - 2.1],
+        [nose - end * 3, -9.6, top - 2.1],
+      ],
+      end > 0 ? glass : '#23526a',
+    );
+    edge(
+      [
+        [nose - end * 2, -9, top - 3],
+        [nose - end * 2, 3, top - 3],
+      ],
+      '#b6ecfe85',
+      1.5,
+    );
+    edge(
+      [
+        [nose, -11, 7.5],
+        [nose, 11, 7.5],
+      ],
+      '#354e5b',
+      3.6,
+    );
+    for (const b of [-8.7, 8.7])
+      edge(
+        [
+          [nose, b - 1.5, 12],
+          [nose, b + 1.5, 12],
+        ],
+        end > 0 ? '#fff9d0' : '#c94321',
+        3.2,
+      );
+    edge(
+      [
+        [nose, -4, 10.7],
+        [nose, 4, 10.7],
+      ],
+      end > 0 ? '#253e50' : '#fff6d6',
+      2.6,
+    );
+    if (truck && end < 0) cargo();
+    if (night) {
+      for (const b of [-8.7, 8.7]) {
+        if (end > 0 || !truck)
+          light(...view(nose, b, 12), scale * 8, end > 0 ? '#fff794' : '#ff5833');
+        const [bx, by] = view(43, b, 0);
+        const cone = ctx.createRadialGradient(bx, by, 0, bx, by, 17 * scale);
+        cone.addColorStop(0, '#ffeb92a6');
+        cone.addColorStop(1, '#ffeb9200');
+        dot(bx, by, 17 * scale, 7 * scale, cone, Math.atan2(sn * slope, cs));
+      }
+    }
+    function cargo() {
+      panel(-32, 4, 12, 9, 30, 0, '#eaf0e9', '#a5bec9', '#fffced');
+      for (let i = -27; i < 4; i += 6)
+        edge(
+          [
+            [i, s, 11],
+            [i, s, 28],
+          ],
+          '#b6cbd0',
+          1.1,
+        );
+      edge(
+        [
+          [-31, s, 14],
+          [3, s, 14],
+        ],
+        '#0c8d9f',
+        4.2,
+      );
+      if (end < 0) {
+        edge(
+          [
+            [-32, 0, 10],
+            [-32, 0, 30],
+          ],
+          '#658597',
+          1.5,
+        );
+        for (const a of [-8, 8])
+          edge(
+            [
+              [-32, a, 9],
+              [-32, a, 11],
+            ],
+            '#f56641',
+            3,
+          );
+      }
+    }
+    for (const a of axles) wheel(a, side * 12.4, true);
+  }
+
+  // The crane shuttles two loads between three landing spots. Each move ends
+  // with the blocks at rest; the unloaded hook then travels to the next sling.
+  const spots = [
+    [1157, 326],
+    [1190, 308],
+    [1224, 318],
+  ];
+  const lifts = [
+    [0, 0, 1, 2],
+    [1, 2, 0, 1],
+    [1, 0, 2, 1],
+    [0, 1, 0, 2],
+  ];
+  function loadAt(kind, left, bottom, z, tilt) {
+    const w = kind ? 18 : 14,
+      h = kind ? 15 : 22;
+    ctx.save();
+    ctx.translate(left, bottom - z);
+    ctx.rotate(tilt);
+    const dark = kind ? '#225372' : '#97461c',
+      mid = kind ? '#4782a1' : '#d67d34',
+      light = kind ? '#b7d4dd' : '#ffc774';
+    // Two cable legs meet at the eye above each bundle.
+    line(
+      [
+        [-w + 2, -h - 4],
+        [0, -h - 20],
+        [w - 2, -h - 2],
+      ],
+      '#283e45',
+      2.1,
+    );
+    dot(0, -h - 20, 3, 3, '#2a3e4e');
+    dot(0, -h - 20, 1.4, 1.4, '#f7c13a');
+    poly(
+      [
+        [-w, -6],
+        [-w, -h - 6],
+        [w - 7, -h - 3],
+        [w - 7, 0],
+      ],
+      mid,
+    );
+    poly(
+      [
+        [w - 7, 0],
+        [w, -5],
+        [w, -h - 8],
+        [w - 7, -h - 3],
+      ],
+      dark,
+    );
+    poly(
+      [
+        [-w, -h - 6],
+        [-w + 7, -h - 11],
+        [w, -h - 8],
+        [w - 7, -h - 3],
+      ],
+      light,
+    );
+    if (kind) {
+      for (const yy of [-15, -10, -5])
+        line(
+          [
+            [-w, yy - 4],
+            [w - 7, yy],
+            [w, yy - 5],
+          ],
+          '#163f58',
+          1.5,
+        );
+      for (const k of [-10, 4])
+        line(
+          [
+            [k, -3],
+            [k, -20],
+            [k + 8, -25],
+          ],
+          '#ffb53b',
+          2.1,
+        );
+    } else {
+      line(
+        [
+          [-13, -25],
+          [6, -4],
+          [-12, -8],
+          [-13, -26],
+          [6, -24],
+          [6, -4],
+        ],
+        '#8e411c',
+        1.9,
+      );
+      line(
+        [
+          [-12, -8],
+          [6, -24],
+        ],
+        '#f4b556',
+        2,
+      );
+      line(
+        [
+          [-14, -27],
+          [7, -25],
+          [13, -30],
+        ],
+        '#ffe29d',
+        2,
+      );
+    }
+    ctx.restore();
+  }
+  function crane(t) {
+    const n = Math.floor(t / 6),
+      u = t - 6 * n;
+    const [kind, a, b, idle] = lifts[n],
+      next = lifts[(n + 1) % 4][1];
+    const [x1, y1] = spots[a],
+      [x2, y2] = spots[b],
+      [x3, y3] = spots[next];
+    const h = kind ? 35 : 42,
+      nh = lifts[(n + 1) % 4][0] ? 35 : 42;
+    const up = ease((u - 0.22) / 1.23),
+      sweep = ease((u - 1.4) / 1.33),
+      down = ease((u - 2.72) / 1.24);
+    const fly = ease((u - 4.43) / 1.04);
+    const baseY = mix(y1, y2, sweep),
+      loadZ = (up - down) * (baseY - (kind ? 254 : 248));
+    const lateral = mix(x1, x2, sweep),
+      reach = mix(lateral, x3, fly);
+    const waitY =
+      mix(y2 - h, y3 - nh, fly) - 35 * (ease((u - 4.07) / 0.48) - ease((u - 5.42) / 0.52));
+    const hookY = u < 4 ? baseY - h - loadZ : waitY;
+    const sway = -sin(TAU * sweep) * Math.sign(x2 - x1) * 2.1 * up * (1 - down);
+    const loadX = lateral + sway,
+      hookX = reach + sway - sin(TAU * fly) * Math.sign(x3 - x2) * 2.1;
+    // Stable outriggers, a swivel, a hydraulic ram and a telescopic outer arm.
+    draw(
+      'M1144 312 L1167 292 L1224 295 L1243 311 L1225 325 L1189 331 L1145 326Z',
+      night ? '#27555d' : '#b4dfd5',
+    );
+    for (const [x, y] of spots)
+      line(
+        [
+          [x - 12, y - 3],
+          [x + 12, y - 1],
+        ],
+        '#68b2af',
+        3,
+      );
+    const boomY = 151 + (reach - 1153) * 0.31;
+    const pivot = [1068, 272];
+    const length = hypot(reach - pivot[0], boomY - pivot[1]);
+    const angle = Math.atan2(boomY - pivot[1], reach - pivot[0]);
+    const ram = [
+      pivot[0] + cos(angle) * 83 - 8 * sin(angle),
+      pivot[1] + sin(angle) * 83 + 8 * cos(angle),
+    ];
+    line([[1082, 267], ram], '#324756', 6);
+    line([[1082, 267], ram], '#bed2d2', 2.5);
+    line(
+      [
+        [1082, 267],
+        [mix(1082, ram[0], 0.52), mix(267, ram[1], 0.52)],
+      ],
+      '#455568',
+      7,
+    );
+    ctx.save();
+    ctx.translate(...pivot);
+    ctx.rotate(angle);
+    const section = (begin, end, r, top, wall, base) => {
+      poly(
+        [
+          [begin, -r],
+          [end, -r],
+          [end, r],
+          [begin, r],
+        ],
+        base,
+      );
+      poly(
+        [
+          [begin, -r],
+          [end, -r],
+          [end, r * 0.48],
+          [begin, r * 0.48],
+        ],
+        wall,
+      );
+      line(
+        [
+          [begin, -r],
+          [end, -r],
+        ],
+        top,
+        2.5,
+      );
+      line(
+        [
+          [end, -r - 1],
+          [end, r + 1],
+        ],
+        base,
+        4,
+      );
+    };
+    section(78, length, 5.3, '#dce7e6', '#466079', '#293849');
+    section(44, 135, 7.5, '#ffef8d', '#f3aa14', '#99562a');
+    section(-2, 92, 10, '#ffef89', '#ffca1c', '#bb7006');
+    for (const d of [21, 46, 71, 104, 123])
+      line(
+        [
+          [d, -6],
+          [d + 3, 2],
+        ],
+        '#dc8909',
+        1.6,
+      );
+    dot(0, 0, 9, 9, '#ffcd21');
+    dot(0, 0, 4, 4, '#9e6313');
+    ctx.restore();
+    // Crane carrier, hydraulic supports, driver's cabin and rotating deck.
+    dot(1078, 318, 68, 11, '#5d442448');
+    poly(
+      [
+        [1018, 311],
+        [1023, 284],
+        [1123, 290],
+        [1139, 303],
+        [1139, 312],
+        [1116, 322],
+      ],
+      '#28374a',
+    );
+    poly(
+      [
+        [1019, 292],
+        [1097, 301],
+        [1134, 295],
+        [1129, 284],
+        [1042, 276],
+        [1019, 281],
+      ],
+      '#ffcd35',
+    );
+    poly(
+      [
+        [1019, 283],
+        [1105, 291],
+        [1106, 306],
+        [1019, 299],
+      ],
+      '#e48a09',
+    );
+    for (const x of [1036, 1057, 1099, 1118]) {
+      const y = 308 + (x - 1036) * 0.09;
+      dot(x, y, 10, 10, '#1f2b35');
+      dot(x, y, 6, 6, '#8d9aa0');
+      dot(x, y, 3, 3, '#323f4b');
+    }
+    for (const x of [1018, 1079]) {
+      const y = x === 1018 ? 310 : 318;
+      line(
+        [
+          [x, 298],
+          [x, y],
+        ],
+        '#253544',
+        5,
+      );
+      line(
+        [
+          [x - 7, y],
+          [x + 6, y],
+        ],
+        '#27333d',
+        4,
+      );
+    }
+    poly(
+      [
+        [1022, 281],
+        [1023, 263],
+        [1057, 259],
+        [1086, 271],
+        [1085, 290],
+      ],
+      '#f7b007',
+    );
+    poly(
+      [
+        [1023, 264],
+        [1046, 259],
+        [1074, 264],
+        [1053, 268],
+      ],
+      '#ffe079',
+    );
+    for (let x = 1031; x < 1048; x += 5)
+      line(
+        [
+          [x, 270],
+          [x, 279],
+        ],
+        '#875116',
+        2,
+      );
+    poly(
+      [
+        [1091, 295],
+        [1093, 269],
+        [1110, 269],
+        [1118, 289],
+        [1119, 304],
+      ],
+      '#ffb608',
+    );
+    poly(
+      [
+        [1110, 269],
+        [1126, 266],
+        [1138, 286],
+        [1139, 300],
+        [1119, 304],
+      ],
+      '#ba7008',
+    );
+    poly(
+      [
+        [1092, 269],
+        [1109, 266],
+        [1126, 266],
+        [1110, 270],
+      ],
+      '#ffec8b',
+    );
+    poly(
+      [
+        [1097, 272],
+        [1108, 272],
+        [1114, 286],
+        [1096, 285],
+      ],
+      '#154968',
+    );
+    poly(
+      [
+        [1114, 272],
+        [1125, 270],
+        [1134, 284],
+        [1120, 286],
+      ],
+      '#245d7c',
+    );
+    line(
+      [
+        [1120, 295],
+        [1138, 292],
+      ],
+      '#ffe580',
+      3,
+    );
+    dot(1099, 264, 3.5, 3, '#ee5b1e');
+    if (night) light(1099, 264, 10, '#ff7e2c', 0.5 + 0.4 * cos(PI * t * 2));
+    const shade = (x, y, z) =>
+      dot(x + 4 + z * 0.12, y - 3, 20, 7, 'rgba(56,48,37,' + (0.27 - z * 0.0022) + ')');
+    shade(loadX, baseY, loadZ);
+    shade(...spots[idle], 0);
+    loadAt(1 - kind, ...spots[idle], 0, 0);
+    loadAt(kind, loadX, baseY, loadZ, -sway * 0.025);
+    for (const off of [-3, 3])
+      line(
+        [
+          [reach + off, boomY],
+          [hookX + off, hookY - 11],
+        ],
+        '#283842',
+        1.9,
+      );
+    dot(reach, boomY, 9.4, 9.4, '#ba770c');
+    dot(reach - 1, boomY - 1, 8.3, 8.3, '#ffcf1f');
+    dot(reach, boomY, 4, 4, '#60492d');
+    ctx.save();
+    ctx.translate(hookX, hookY);
+    draw('M-7 -18 L7 -18 L7 -10 L3 -6 L-3 -6 L-7 -10Z', '#263648');
+    line(
+      [
+        [-5, -12],
+        [-1, -16],
+      ],
+      '#ffcb21',
+      3,
+    );
+    line(
+      [
+        [0, -9],
+        [5, -14],
+      ],
+      '#ffcb21',
+      3,
+    );
+    draw('M0 -7 V-4 Q-5 0 0 1 Q4 1 4 -2', '#25333b', 2.6);
+    ctx.restore();
+  }
+  // Restore the near side of the bridge above the ferry, including its cables.
+  const crossing = new Path2D(
+    [
+      'M450 602 L541 551 L681 378 L688 355 L697 376 L741 419 L827 326 L844 321 L861 367 L930 415 L986 401 L986 416 L944 432 L846 465 L716 522 L711 548 L732 552 L731 564 L700 571 L651 559 L648 549 L449 638Z',
+      'M704 496 L851 438 L872 467 L872 483 L883 485 L881 495 L850 500 L802 488 L803 481 L716 524 Z',
+      'M1206 564Q1320 478 1415 505V710H1206Z M984 556Q1095 491 1200 526V712H984Z',
+    ].join(' '),
+  );
+  const riverEdge = new Path2D(
+    'M0 405 Q45 478 384 458 L677 451 L790 412 L963 444 Q1453 465 1535 397 L1535 499 L1404 503 Q1062 460 943 569 L807 623 L485 655 L0 553Z',
+  );
+  function ferry(t, express) {
+    const p = wrap(t / cycle + (express ? 0.87 : 0.292), 1);
+    const x = 7 + 1522 * (express ? 1 - p : p);
+    const y = express ? 466 + 9 * sin(x / 405) : 507 + 18 * sin(x / 297);
+    const step = t * TAU;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = ease(p * 12) * ease((1 - p) * 12);
+    ctx.scale(express ? -0.59 : 0.96, express ? 0.42 : 0.9);
+    for (let side of [-1, 1]) {
+      for (let j = 0; j < 3; j++) {
+        const u = wrap(t / 2 + j / 3, 1);
+        ctx.save();
+        ctx.globalAlpha *= 0.85 * sin(u * PI);
+        const a = -25 - 115 * u,
+          b = side * (3 + 11 * u);
+        draw('M' + a + ' ' + b + ' q23 ' + -side * 4 + ' 48 ' + -side * 4.6, '#e1fffb', 2.5);
+        dot(a + 18, b + 3, 11, 1.2, '#9af3f7');
+        ctx.restore();
+      }
+    }
+    draw('M-118 3 Q-50 -10 45 -4 L38 2 Q-14 0 -118 8Z', '#7bded999');
+    draw('M-55 8 Q-28 4 6 7 T50 4 Q17 17 -55 8Z', '#04517085');
+    for (let i = 0; i < 5; i++)
+      dot(-25 + i * 13, 9 + sin(step + i) * 3, 11, 1.8, i % 2 ? '#fff6cc8f' : '#2c73948a');
+    ctx.translate(0, 1.55 * sin(step / 2));
+    ctx.rotate(0.022 * sin(step));
+    const paint = express ? '#006b91' : '#137d82';
+    poly(
+      [
+        [-56, -12],
+        [30, -13],
+        [63, -18],
+        [47, -1],
+        [-42, 4],
+      ],
+      '#183048',
+    );
+    poly(
+      [
+        [-57, -14],
+        [31, -14],
+        [63, -18],
+        [50, -5],
+        [-50, 0],
+      ],
+      paint,
+    );
+    poly(
+      [
+        [-57, -14],
+        [-42, -21],
+        [46, -20],
+        [63, -18],
+        [32, -12],
+      ],
+      '#eef6dc',
+    );
+    line(
+      [
+        [-54, -10],
+        [31, -12],
+        [60, -16],
+      ],
+      '#fff7e6',
+      3,
+    );
+    poly(
+      [
+        [-41, -14],
+        [-38, -30],
+        [22, -31],
+        [34, -14],
+      ],
+      '#fdf9e9',
+    );
+    for (let j = 0; j < 6; j++) {
+      const v = -36 + 10 * j;
+      poly(
+        [
+          [v, -18],
+          [v + 8, -18],
+          [v + 7, -28],
+          [v, -28],
+        ],
+        night ? '#ffca76' : '#1c5468',
+      );
+    }
+    poly(
+      [
+        [24, -27],
+        [31, -17],
+        [26, -17],
+        [22, -27],
+      ],
+      '#296880',
+    );
+    poly(
+      [
+        [-44, -30],
+        [-34, -36],
+        [28, -36],
+        [36, -32],
+        [25, -29],
+      ],
+      express ? '#58cfde' : '#ffbc38',
+    );
+    line(
+      [
+        [-44, -30],
+        [25, -30],
+        [36, -32],
+      ],
+      paint,
+      3.2,
+    );
+    line(
+      [
+        [-13, -35],
+        [-13, -43],
+      ],
+      '#1d4253',
+      2,
+    );
+    line(
+      [
+        [-13, -43],
+        [-27, -41 + sin(step)],
+      ],
+      '#ffbd3b',
+      3.6,
+    );
+    if (night) {
+      light(49, -17, 9);
+      light(-13, -43, 7, '#ff8354');
+    }
+    draw('M-53 2 Q37 7 56 -3', '#e9ffff', 2.8);
+    ctx.restore();
+  }
+  function water(t) {
+    ctx.save();
+    ctx.clip(riverEdge);
+    for (let i = 0; i < 92; i++) {
+      const p = wrap(t / 3 + i * 0.081, 1),
+        x = 31 + ((i * 233) % 1455) + p * 27,
+        y = 456 + ((i * 47) % 122) + sin(t * PI + i) * 2;
+      ctx.save();
+      ctx.globalAlpha = 0.56 * sin(p * PI);
+      dot(x, y, 3 + (i % 10), 1.5, night && i % 3 ? '#ffde8a' : '#f6ffff');
+      dot(x + 7, y + 4, 3, 1, '#dafbff');
+      ctx.restore();
+    }
+    ctx.restore();
+    ferry(t, true);
+    ferry(t, false);
+    ctx.save();
+    ctx.clip(crossing);
+    ctx.clearRect(0, 0, 1536, 1024);
+    ctx.restore();
+  }
+
+  // The illustrated base includes the towers and the complete hillside.
+  // Draw only the blades and the hub at each tower's pivot.
+  const rotors = [
+    [1238, 155, 57, 1.38, 4],
+    [1345, 188, 50, 1.12, 5],
+  ];
+  function wind(t) {
+    for (const [x, y, r, a, turns] of rotors) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(0.96, 1);
+      ctx.rotate(a + (t * turns * TAU) / cycle);
+      for (let i = 0; i < 3; i++) {
+        ctx.rotate(TAU / 3);
+        poly(
+          [
+            [1, -2],
+            [r * 0.28, -5],
+            [r, -0.6],
+            [r, 0.9],
+            [r * 0.21, 3],
+            [1, 1],
+          ],
+          night ? '#84c1c9' : '#145164',
+        );
+        poly(
+          [
+            [1, -2],
+            [r * 0.28, -5],
+            [r, -0.6],
+            [r * 0.28, 1],
+            [1, 1],
+          ],
+          night ? '#eefffa' : '#40b5b6',
+        );
+      }
+      dot(0, 0, 8, 8, '#145164');
+      dot(-1, -1, 6.7, 6.7, '#fffef0');
+      dot(-1, -1, 2.9, 2.9, '#fdba48');
+      ctx.restore();
+    }
+  }
+  const glassRoofs = new Path2D(
+    'M1004 590Q1090 550 1130 565V700H1004Z M1266 601Q1346 544 1393 565V699H1266Z',
+  );
+  function skyline(t) {
+    ctx.save();
+    ctx.clip(glassRoofs);
+    const x = 799 + wrap(t / 8 + 0.41, 1) * 850;
+    ctx.fillStyle = gradient(x, 460, x + 116, 501, '#fff0', '#dcf9ff99', '#fff0');
+    ctx.fillRect(995, 545, 410, 165);
+    ctx.restore();
+    for (const [x0, y0, shift] of [
+      [1103, 176, 0],
+      [1137, 176, 0.43],
+    ]) {
+      for (let i = 0; i < 6; i++) {
+        const p = wrap(t / 4 + i / 6 + shift, 1),
+          r = 4 + 19 * p;
+        const x = x0 + p * p * 35 + sin(TAU * p + shift) * 3,
+          y = y0 - 4 - 81 * p;
+        const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+        g.addColorStop(0, 'rgba(255,255,255,' + (1 - p) * 0.54 + ')');
+        g.addColorStop(1, '#ffffff00');
+        dot(x, y, r, r, g);
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const p = wrap(t / 12 + i * 0.033 + 0.16, 1);
+      const x = 287 + 851 * p,
+        y = 112 - 81 * sin(p * PI) + (i === 1 ? 12 : -i * 4) + 7 * sin(4 * PI * p);
+      const wing = 3 + sin(36 * TAU * p + i) * 5 * (0.5 + 0.5 * cos(6 * TAU * p));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = 0.8 * ease(p * 8) * ease((1 - p) * 8);
+      draw('M-14 ' + -wing + ' Q-6 -5 0 2 Q6 -5 14 ' + -wing, night ? '#b5deea' : '#31687a', 2.7);
+      ctx.restore();
+    }
+  }
+  // Light the actual lamp heads, skylights and bridge tips on the vector map.
+  const lamps = [
+    [225, 780],
+    [483, 779],
+    [860, 715],
+    [1143, 725],
+    [690, 356],
+    [838, 291],
+  ];
+  function evening(t) {
+    for (const [x, y] of lamps) light(x, y, 15);
+    for (const [x, y] of [
+      [140, 165],
+      [423, 198],
+      [1103, 176],
+      [1137, 176],
+    ]) {
+      light(x, y, 10, '#ff915a', 0.25 + 0.72 * Math.pow(0.5 + 0.5 * cos(PI * t + x), 3));
+    }
+    for (const [x, y, cols, rows] of [
+      [497, 214, 3, 2],
+      [605, 199, 4, 6],
+      [705, 217, 3, 5],
+      [748, 101, 2, 4],
+      [765, 182, 2, 8],
+      [845, 226, 3, 4],
+      [932, 202, 3, 4],
+    ]) {
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++) {
+          const n = sin(72 * i + 31 * j + x);
+          if (n < 0.06) continue;
+          ctx.save();
+          ctx.globalAlpha = 0.72 + 0.16 * cos((t * PI) / 3 + x + n * 24);
+          ctx.fillStyle = n > 0.67 ? '#ffdb8f' : '#92e4e0';
+          ctx.fillRect(x + i * 11, y + j * 11, 5, 6);
+          ctx.restore();
+        }
+    }
+  }
+  return (seconds) => {
+    const t = wrap(seconds, cycle);
+    ctx.clearRect(0, 0, 1536, 1024);
+    water(t);
+    traffic(t);
+    ctx.save();
+    ctx.translate(206, 335);
+    ctx.scale(0.99, 0.99);
+    ctx.translate(-1068, -272);
+    crane(wrap(t + 1.76, cycle));
+    ctx.restore();
+    wind(t);
+    skyline(t);
+    if (night) evening(t);
+  };
+}
+
+// Suspend the independent scene clock when it is not visible. Resuming never
+// jumps through the time spent on another page or with the controls paused.
+function animateIsland(map, motion, signal) {
+  const canvas = $('.island-motion', map),
+    control = $('.motion-toggle', map);
+  const ctx = canvas.getContext('2d');
+  if (!ctx || typeof Path2D === 'undefined') return;
+  let renderFrame,
+    request = 0,
+    last = null,
+    elapsed = 0,
+    visible = false;
+  let playing = !motion.matches && !read('islandPaused', false);
+  const canPlay = () => playing && visible && !document.hidden && !signal.aborted;
+  function frame(now) {
+    if (!canPlay()) return;
+    if (last === null) last = now;
+    if (now - last >= 1000 / 30 - 1) {
+      elapsed += Math.min(100, now - last) * 0.001;
+      renderFrame(elapsed);
+      last = now;
+    }
+    request = requestAnimationFrame(frame);
+  }
+  function sync() {
+    cancelAnimationFrame(request);
+    last = null;
+    if (canPlay()) request = requestAnimationFrame(frame);
+    control.title = playing ? 'หยุดภาพเคลื่อนไหวในเมือง' : 'เล่นภาพเคลื่อนไหวในเมือง';
+    control.setAttribute('aria-label', control.title);
+  }
+  function paint() {
+    renderFrame = islandScene(ctx, getComputedStyle(map).getPropertyValue('--sky').trim());
+    renderFrame(elapsed);
+  }
+  paint();
+  control.hidden = false;
+  control.addEventListener(
+    'click',
+    () => {
+      playing = !playing;
+      write('islandPaused', !playing);
+      sync();
+    },
+    { signal },
+  );
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
+  });
+  observer.observe(map);
+  const theme = new MutationObserver(paint);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', sync, { signal });
+  motion.addEventListener(
+    'change',
+    () => {
+      playing = !motion.matches && !read('islandPaused', false);
+      sync();
+    },
+    { signal },
+  );
+  signal.addEventListener(
+    'abort',
+    () => {
+      observer.disconnect();
+      theme.disconnect();
+      cancelAnimationFrame(request);
+    },
+    { once: true },
+  );
+  sync();
+}

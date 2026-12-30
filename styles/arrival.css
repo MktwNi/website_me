@@ -1,0 +1,118 @@
+/* Use the native cursor, with the click point at the green arrow tip. */
+@media screen and (any-pointer: fine) and (forced-colors: none) {
+  :root {
+    --leaf: url('../assets/brand/leaf.svg') 1 1, url('../assets/brand/leaf.png') 1 1;
+    --leaf-link: url('../assets/brand/leaf-link.svg') 1 1, url('../assets/brand/leaf-link.png') 1 1;
+    cursor: var(--leaf), auto;
+  }
+  a,
+  button,
+  summary,
+  [role='button'],
+  .upload,
+  .upload input {
+    cursor: var(--leaf-link), pointer;
+  }
+  :is(input, textarea, [contenteditable='true']):not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='file'],
+      [type='button'],
+      [type='submit'],
+      [type='date']
+    ) {
+    cursor: text;
+  }
+  :is(button, input, select, textarea):disabled {
+    cursor: not-allowed;
+  }
+  :root:has(#site-loader:not(.leaving)) {
+    cursor: progress;
+  }
+}
+#site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 19px;
+  pointer-events: none;
+  background: #f6fbfa;
+  --rail-ink: #d6e9e5;
+  --glint: #087d75;
+}
+#site-loader.night {
+  background: #101828;
+  --rail-ink: #244355;
+  --glint: #80e1c3;
+}
+#site-loader svg {
+  width: clamp(78px, 8vw, 104px);
+  height: auto;
+  overflow: visible;
+}
+#site-loader.night .m {
+  fill: #f1f6ff;
+}
+#site-loader.night .n {
+  fill: #61d3bf;
+}
+#site-loader.night .leaf {
+  fill: #a5e4ce;
+}
+#site-loader .leaf {
+  transform-origin: 52px 17px;
+}
+#site-loader span {
+  height: 3px;
+  width: 100%;
+  background: var(--rail-ink);
+  overflow: hidden;
+  border-radius: 4px;
+}
+#site-loader span::after {
+  content: '';
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--glint);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #site-loader .leaf {
+    animation: mn-sprout 1.2s ease-in-out infinite;
+  }
+  #site-loader span::after {
+    animation: mn-glide 1.2s ease-in-out infinite alternate;
+  }
+  #site-loader.leaving {
+    animation: mn-reveal 0.34s ease-in-out forwards;
+  }
+}
+@keyframes mn-sprout {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(0.86);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.08);
+  }
+}
+@keyframes mn-glide {
+  to {
+    transform: translateX(138%);
+  }
+}
+@keyframes mn-reveal {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media print, (scripting: none) {
+  #site-loader {
+    display: none;
+  }
+}
