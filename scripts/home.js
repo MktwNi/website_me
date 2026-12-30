@@ -262,8 +262,6 @@ function waveHome() {
     ${
       showcase.length
         ? `<section class="coast" aria-labelledby="work-picks">
-      <svg class="tide" viewBox="0 0 1440 210" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 145 C250 218 526 40 770 70 S1130 103 1440 5 V211 H0Z"/></svg>
       <div class="album-strip">
         <div class="strip-heading">
           <h2 id="work-picks">${waveHeading('ผลงาน', showcase.length)}</h2>

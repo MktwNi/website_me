@@ -1,6 +1,5 @@
 .seaside {
   --sky: #f0fbff;
-  --water: #00849a;
   --deep: #007b8e;
   --accent: #067d8b;
   --gold: #ffc448;
@@ -10,7 +9,6 @@
 [data-theme='dark'] .seaside {
   --sky: #102632;
   --deep: #084856;
-  --water: #074957;
   --accent: #5dd6d2;
 }
 .cv-lead img {
@@ -233,8 +231,7 @@
   border-left: 10px solid currentColor;
   margin-left: 3px;
 }
-.shore,
-.tide {
+.shore {
   position: absolute;
   left: 0;
   bottom: -1px;
@@ -1115,23 +1112,10 @@
 
 /* Each discipline starts on a full slide. Keep controls clear of the artwork. */
 .coast {
-  position: relative;
-  isolation: isolate;
   padding: 18px 0 28px;
 }
-.coast:before {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 27%;
-  background: var(--water);
-  z-index: -1;
-}
-.coast .tide {
-  bottom: 26.9%;
-  height: 26%;
-  fill: var(--water);
-  z-index: -1;
+.album-strip .project-spotlight .feature-art {
+  clip-path: none;
 }
 .album-strip {
   width: var(--width);
@@ -1182,20 +1166,24 @@
   margin-top: 19px;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--muted);
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
-.strip-controls button {
-  background: #fff;
-  color: #12324c;
+.strip-controls b {
+  color: var(--ink);
 }
-.strip-controls button:hover {
-  background: #ffdb76;
+.strip-controls button {
+  background: var(--ink);
+  color: var(--sky);
+}
+.strip-controls button:enabled:is(:hover, :focus-visible) {
+  background: var(--blue);
 }
 .strip-controls button:disabled {
-  background: #004c61;
-  color: #c1e1e6;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
   cursor: default;
 }
 @media (max-width: 650px) {
