@@ -221,7 +221,7 @@ function goalBand(detail = false, role) {
     ? hasSectors()
       ? `<a href="#projects/p3">ตารางทวนสอบ CFO ${icon('arrow-right', 17)}</a>`
       : ''
-    : `<a href="#projects/goals">ดูผลและหลักฐาน ${icon('arrow-right', 17)}</a>`;
+    : `<a href="#projects/goals">ดูรายละเอียด ${icon('arrow-right', 17)}</a>`;
   const lead = detail
     ? ''
     : `<div class="goal-metric year-highlight">
