@@ -1114,9 +1114,6 @@
 .coast {
   padding: 18px 0 28px;
 }
-.album-strip .project-spotlight .feature-art {
-  clip-path: none;
-}
 .album-strip {
   width: var(--width);
   margin: auto;

@@ -195,13 +195,21 @@ function mountSectors() {
   const block = $('.sector-page');
   if (!block) return;
   const jump = $('.case-jump', block);
-  if (jump)
-    jump.onclick = () => {
-      const section = $('.audit-examples', block);
-      section.focus({ preventScroll: true });
-      section.scrollIntoView({ block: 'start' });
-      revealContent(section);
-    };
+  function showExamples() {
+    const section = $('.audit-examples', block);
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start' });
+    revealContent(section);
+  }
+  if (jump) {
+    jump.onclick = showExamples;
+    // Wait until the router has reset the page scroll position.
+    if (location.hash.endsWith('/p3/examples')) {
+      requestAnimationFrame(() => {
+        if (block.isConnected) showExamples();
+      });
+    }
+  }
   const buttons = [...block.querySelectorAll('[data-scope]')];
   const rows = [...block.querySelectorAll('#role-grid tbody tr')];
   for (const button of buttons)

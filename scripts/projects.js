@@ -152,33 +152,39 @@ function projectPreview(project) {
 // Only the explicitly labelled photo button opens the field originals.
 // The cover photo and title open the same project detail, including at mobile widths.
 function projectSpotlight(r, href, group) {
-  const verify = r.id === 'p3',
-    photo = verify && thumb(r);
+  const verify = r.id === 'p3';
+  const photo = verify && thumb(r);
   const file = photo && (r.gallery?.find(([key]) => key === r.cover)?.[0] || 'original');
-  const groupLink =
-    group && group.rows.length > 1
-      ? `<a class="feature-more" href="${group.href}">ดูทั้ง ${group.rows.length} ผลงานในหมวดนี้</a>`
-      : '';
-  const samples = verify ? verificationExamples(r).total : 0;
-  const headline = verify ? 'งานทวนสอบ CFO' : projectLabel(r);
-  const shortcut = verify && page === 'home' && group && group.rows.length > 1;
+  const sampleCount = verify ? verificationExamples(r).total : 0;
+  const groupLink = page === 'home' && group && group.rows.length > 1
+    ? `<a href="${e(group.href)}">ดูทั้งหมวด (${group.rows.length})</a>`
+    : '';
+  const headline = projectLabel(r);
+  const preview = projectPreview(r);
   return `<article class="project project-spotlight" data-group="${projectFamily(r).slug}">
-    <a class="feature-art" href="${e(href)}" tabindex="-1" aria-hidden="true">
-      <div class="plate poster">${posterImage(r, 'cover')}</div>
-    </a>
+    <div class="feature-media">
+      <a class="feature-art" href="${e(href)}" tabindex="-1" aria-hidden="true">
+        <div class="plate poster">${posterImage(r, 'cover')}</div>
+      </a>
+      ${photo ? `<button type="button" class="feature-more" data-file="${e(file)}" data-item="p3">${icon('grid-view', 17)} ดูภาพหน้างาน${r.gallery?.length > 1 ? ' (' + r.gallery.length + ')' : ''}</button>` : ''}
+      ${saveBtn(r)}
+    </div>
     <div class="feature-copy">
-      <span class="feature-category">${headline}${shortcut ? `<a href="${group.href}">ดูทั้งหมวด (${group.rows.length})</a>` : ''}</span>
-      <h2>${projectTitle(r)}</h2>
-      ${projectPreview(r) ? `<p>${e(projectPreview(r))}${samples ? ` | ตัวอย่างจาก ${samples} องค์กร` : ''}</p>` : ''}
+      <div class="feature-category">
+        <span>${verify ? icon('clipboard-check', 19) : ''}${headline}</span>
+        ${groupLink}
+      </div>
+      <h2><a href="${e(href)}">${projectTitle(r)}</a></h2>
+      ${preview ? `<p>${e(preview)}</p>` : ''}
       ${verify ? verificationFacts(r) : ''}
       <div class="feature-actions">
         <a class="feature-open${verify ? ' sector-link' : ''}" href="${e(href)}">${verify ? 'ดูตารางทวนสอบ ' + sectorNames.length + ' สาขา' : 'ดูรายละเอียดผลงาน'} ${icon('arrow-right', 18)}</a>
-        ${photo ? `<button type="button" class="feature-more" data-file="${e(file)}" data-item="p3">ดูภาพหน้างาน</button>` : groupLink}
+        ${sampleCount ? `<a class="feature-examples" href="${e(href)}/examples">ดูตัวอย่างจาก ${sampleCount} องค์กร${icon('chevron', 16)}</a>` : ''}
       </div>
     </div>
-    ${saveBtn(r)}
   </article>`;
 }
+
 function verificationRelated() {
   // These are links to existing roles and tools, never extra verification cases.
   const rows = [
