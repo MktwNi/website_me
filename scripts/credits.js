@@ -5,11 +5,8 @@ const coverSources = [
     'poster-green-skills',
     'ภาพหน้างาน | สำรวจแหล่งปล่อยก๊าซเรือนกระจกในกิจกรรม Green Skills จ.สระบุรี',
   ],
-  ['poster-nakhon-nayok', 'ภาพหน้างาน | ช่วงเปิดการอบรมเรื่อง Net Zero จ.นครนายก'],
-  [
-    'poster-sa-kaeo',
-    'สื่อการอบรม | การประเมินคาร์บอนฟุตพริ้นท์ขององค์กร จ.สระแก้ว วันที่ 5 มีนาคม 2569',
-  ],
+  ["poster-nakhon-nayok", "ภาพบรรยาย | 31 มีนาคม 2569", "สำนักงานอุตสาหกรรมจังหวัดนครนายก", "https://www.facebook.com/industry.NakhonNayok/posts/pfbid02LoFsZeXLjWxC2AXDjepMUghJHLQRSfHEReQyZ6ts4iLxcnqXK9rXodq7Tg1DqT2Kl"],
+  ["poster-sa-kaeo", "ภาพบรรยาย | 5 มีนาคม 2569", "สำนักงานอุตสาหกรรมจังหวัดสระแก้ว", "https://www.facebook.com/Industry.Sakaeo1/posts/pfbid02QmULWsWFjd2ZDRVPfuN12Xnsg9Ztp7UCz2ZzteNJmaMKJvvLi5C1P5TQN5Ncbz45l"],
   ['poster-gcc-four', 'ภาพประกอบกิจกรรมกลุ่มจากงานสัมมนาของสถาบันอาหาร'],
   ["poster-gcc-verification", "สื่อการอบรม | ขั้นตอนการจัดทำรายงาน"],
   ['poster-fti-seminar', 'ภาพประกอบ | กระบวนการผลิตในโรงงาน'],
@@ -130,7 +127,7 @@ function showCoverSources() {
     `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(text)}</a>`;
   const entries = items
     .map(([id, caption, author, url]) => {
-      const source = ['poster-sustainchem', 'poster-ghg-lessons'].includes(id)
+      const source = ['poster-nakhon-nayok', 'poster-sa-kaeo', 'poster-sustainchem', 'poster-ghg-lessons'].includes(id)
         ? link(url, author)
         : !author
           ? 'ภาพจากแฟ้มงานของมกรธวัช'

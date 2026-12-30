@@ -406,16 +406,9 @@ function projectCard(r) {
 }
 function linkedProjectCard(r, href) {
   const talk = projectFamily(r).slug === 'speaking';
-  const onsite =
-    talk && r.poster === 'poster-' + r.id && ['green-skills', 'nakhon-nayok', 'carbonform'].includes(r.id);
-  const visual =
-    r.poster === 'poster-ghg-lessons'
-      ? 'ภาพจากบทเรียน'
-      : onsite
-        ? 'ภาพหน้างาน'
-        : r.poster === 'poster-sa-kaeo'
-          ? 'สื่อการอบรม'
-          : 'ภาพประกอบ';
+  const onsite = talk && r.poster === 'poster-' + r.id &&
+    ['green-skills', 'nakhon-nayok', 'sa-kaeo', 'carbonform'].includes(r.id);
+  const visual = r.poster === 'poster-ghg-lessons' ? 'ภาพจากบทเรียน' : onsite ? 'ภาพหน้างาน' : 'ภาพประกอบ';
   const scopes = href.startsWith('#projects/group/consulting/') ? consultingScopes(r) : [];
   const label = scopes.length
     ? (r.agency ? 'ภาครัฐ | ' : 'ที่ปรึกษา ') + scopes.join(' | ')
@@ -440,24 +433,38 @@ function certificateCard(r, eager = false) {
       ${r.issuer ? `<p>${e(r.issuer)}</p>` : ''}
     </a></article>`;
 }
-// Keep the schedule together, including in earlier albums with page one as the cover.
-
-// ภาพกำหนดการ เอกสาร และวิดีโอในหน้าผลงาน
+// Photos, teaching materials and agenda pages have separate next/previous controls.
 function agendaMedia(r) {
-  const unchanged = { content: r, pages: [] };
-  if (r.kind !== 'projects') return unchanged;
-  const files =
-    r.id === 'nakhon-nayok'
-      ? ['speak-ny-one', 'speak-ny-two']
-      : r.id === 'sa-kaeo'
-        ? ['speak-sk-one', 'speak-sk-two']
-        : null;
+  const unchanged = { content: r, pages: [], photos: [] };
+  if (r.kind !== 'projects' || !r.gallery) return unchanged;
+  const files = r.id === 'nakhon-nayok' ? ['speak-ny-one', 'speak-ny-two']
+    : r.id === 'sa-kaeo' ? ['speak-sk-one', 'speak-sk-two'] : null;
   if (!files) return unchanged;
-  const pages = files.map((file) => r.gallery?.find(([key]) => key === file && assets[key]));
-  if (!pages.every(Boolean)) return unchanged;
-  const gallery = r.gallery.filter(([key]) => !files.includes(key));
-  const cover = files.includes(r.cover) ? gallery[0]?.[0] || '' : r.cover;
-  return { content: { ...r, cover, gallery }, pages };
+
+  const pages = files.map(file => r.gallery.find(([key]) => key === file && assets[key])).filter(Boolean);
+  const photos = r.gallery.filter(([key]) => key.startsWith('event-') && assets[key]);
+  const gallery = r.gallery.filter(item => !photos.includes(item) && !pages.includes(item));
+  const cover = photos.some(([key]) => key === r.cover) ? ''
+    : files.includes(r.cover) ? gallery[0]?.[0] || '' : r.cover;
+  return { content: { ...r, cover, gallery }, pages, photos };
+}
+
+function eventPhotos(r, photos) {
+  if (!photos.length) return '';
+  const source = coverSources.find(([key]) => key === 'poster-' + r.id);
+  const fromOffice = photos.filter(([key]) => key !== 'event-ny-opening').length;
+  const credit = fromOffice === photos.length ? 'ภาพจาก' : fromOffice > 1 ? 'ภาพ 1–2 จาก' : 'ภาพแรกจาก';
+  const thumbnails = photos.map(([key, caption], i) =>
+    `<button type="button" class="${i === 0 ? 'talk-evidence' : ''}" data-item="${e(r.id)}" data-file="${e(key)}" aria-label="ขยายภาพ ${e(caption)}">
+      <img src="${assets[key]}" alt="${e(caption)}">
+    </button>`).join('');
+  return `<figure class="event-album">
+    <div class="event-photos">${thumbnails}</div>
+    <figcaption class="event-credit">
+      <span>${photos.length > 1 ? 'กดดูภาพเต็ม · ' + photos.length + ' ภาพ' : 'กดดูภาพเต็ม'}</span>
+      ${fromOffice && source?.[3] ? `<span>${credit} <a href="${e(source[3])}" target="_blank" rel="noopener noreferrer">${e(source[2])}</a></span>` : ''}
+    </figcaption>
+  </figure>`;
 }
 function agendaLabel(label) {
   return label.replace(/^กำหนดการวันที่\s*/, '').split(/\s+[|\u00b7]\s+/);
@@ -616,10 +623,11 @@ function certificateLearning(r) {
 function viewPlate(record, file) {
   const itemRecord = find(record);
   if (!itemRecord || itemRecord.draft) return;
-  const { content: r, pages } = agendaMedia(itemRecord);
+  const { content: r, pages, photos } = agendaMedia(itemRecord);
+  const isPhoto = photos.some(([key]) => key === file);
   const isPage = pages.some(([key]) => key === file);
   const cert = file === 'certificate';
-  const pictures = cert
+  const pictures = isPhoto ? photos : cert
     ? courseAlbum().map((c) => [c.id, c.title])
     : r.kind === 'work'
       ? careerAlbum(r)
@@ -701,7 +709,7 @@ function projectWorkflow(text, illustrated) {
 
 // หน้ารายละเอียดแต่ละรายการ
 function details(record) {
-  const { content: r, pages } = agendaMedia(record);
+  const { content: r, pages, photos } = agendaMedia(record);
   if (r.kind === 'work') return careerDetail(r);
   if (r.id === 'p3' && r.kind === 'projects') return sectorPage(r);
   const cert = r.kind === 'certificates',
@@ -729,7 +737,7 @@ function details(record) {
   const facts = [
     ['บทบาท', r.role],
     [
-      talk ? (r.id === 'sa-kaeo' ? 'สถานที่' : (speaker || lessons) ? 'หน่วยงาน' : 'เวทีและหน่วยงาน') : 'ผลงาน',
+      talk ? (['sa-kaeo', 'nakhon-nayok'].includes(r.id) ? 'สถานที่' : (speaker || lessons) ? 'หน่วยงาน' : 'เวทีและหน่วยงาน') : 'ผลงาน',
       r.source,
     ],
     ['ขอบเขต', r.length],
@@ -746,6 +754,7 @@ function details(record) {
       ${r.summary && !r.role ? `<p class="lead">${e(r.summary)}</p>` : ''}
       ${cert ? `<p class="lead">${e(r.issuer || (r.badge ? 'ใบรับรองการเรียนจบหลักสูตร' : 'ประวัติการอบรม'))}</p>` : ''}
       ${link ? `<a class="source-link" target="_blank" rel="noopener noreferrer" href="https://coursera.org/verify/${r.code}">ตรวจสอบใบรับรองกับ Coursera</a>` : ''}
+      ${eventPhotos(r, photos)}
       ${certificateLearning(r)}
       ${facts.length ? `<dl class="facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>` : ''}
       ${projectOutcomes(r)}

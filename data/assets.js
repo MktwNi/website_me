@@ -213,5 +213,10 @@ portfolio.assets = {
   "poster-erp": "assets/covers/poster-erp.webp",
   "poster-ghg-lessons": "assets/photos/set-module1.jpg",
   "portrait": "assets/photos/portrait.png",
-  "waveIsland": "assets/photos/waveIsland.svg"
+  "waveIsland": "assets/photos/waveIsland.svg",
+  "event-ny-lecture": "assets/photos/event-ny-lecture.webp",
+  "event-ny-group": "assets/photos/event-ny-group.webp",
+  "event-sk-speaker": "assets/photos/event-sk-speaker.webp",
+  "event-sk-stage": "assets/photos/event-sk-stage.webp",
+  "event-sk-group": "assets/photos/event-sk-group.webp"
 };
