@@ -758,7 +758,7 @@ function details(record) {
       ${showcase ? '<div class="web-showcase"><div>' : ''}
       ${speaker ? '' : lessons || leadMedia}
       ${showcase ? '</div>' : ''}
-      ${talk || spread || label ? '' : `<div class="prose">${paragraphs(r.body)}</div>`}
+      ${talk || spread || label ? '' : `<div class="prose">${article && typeof articleBody === 'function' ? articleBody(r.body) : paragraphs(r.body)}</div>`}
       ${showcase ? '</div>' : ''}
       ${!label && !spread ? flow : ''}
       ${trainingAgenda(r, pages)}

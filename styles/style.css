@@ -477,6 +477,17 @@ main {
 .prose h2 + p {
   margin-top: 6px;
 }
+.reader, .post-row > div {
+  overflow-wrap: anywhere;
+}
+.prose ul {
+  padding-inline-start: 1.4em;
+  margin-block: 0.6em;
+  list-style: disc;
+}
+.prose li::marker {
+  color: var(--blue);
+}
 .about {
   overflow: hidden;
   display: grid;
