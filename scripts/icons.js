@@ -1,5 +1,7 @@
 // Icons by IconSaga | iconsaga.com — line icons, release 1.3.12
 const paths = {
+  'phone-call':
+    '<g stroke-width="1.8"><path d="M8.6 3.8 6.3 4.4a2 2 0 0 0-1.4 2.1c.6 6.9 6.1 12.4 13 13a2 2 0 0 0 2.1-1.4l.6-2.3a1.5 1.5 0 0 0-.9-1.8l-2.8-1.2a1.5 1.5 0 0 0-1.7.4l-1.2 1.4a11 11 0 0 1-4.6-4.6l1.4-1.2a1.5 1.5 0 0 0 .4-1.7L10.4 4.7a1.5 1.5 0 0 0-1.8-.9z" fill="none" stroke="currentColor" class="m"/><path d="M15 3.5a6 6 0 0 1 5.5 5.5" stroke="currentColor" fill="none"/><path d="M14.5 7a2.6 2.6 0 0 1 2.5 2.5" stroke="currentColor" fill="none"/></g>',
   automation:
     '<g stroke-width="1.8"><path d="M10.4 5.6L10.62 3.31L13.38 3.31L13.6 5.6A6.6 6.6 0 0 1 15.4 6.34L17.17 4.88L19.12 6.83L17.66 8.6A6.6 6.6 0 0 1 18.4 10.4L20.69 10.62L20.69 13.38L18.4 13.6A6.6 6.6 0 0 1 17.66 15.4L19.12 17.17L17.17 19.12L15.4 17.66A6.6 6.6 0 0 1 13.6 18.4L13.38 20.69L10.62 20.69L10.4 18.4A6.6 6.6 0 0 1 8.6 17.66L6.83 19.12L4.88 17.17L6.34 15.4A6.6 6.6 0 0 1 5.6 13.6L3.31 13.38L3.31 10.62L5.6 10.4A6.6 6.6 0 0 1 6.34 8.6L4.88 6.83L6.83 4.88L8.6 6.34A6.6 6.6 0 0 1 10.4 5.6z" fill="none" stroke="currentColor" class="m"/><polygon points="10,8.5 15.5,12 10,15.5" fill="none" stroke="currentColor"/></g>',
   envelope:

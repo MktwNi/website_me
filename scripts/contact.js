@@ -17,8 +17,35 @@ function publicChannel(value, service) {
     return '';
   }
 }
+// Store the local number as text so the initial zero is preserved.
+function contactPhone(value) {
+  if (typeof value !== 'string') return '';
+  const local = value.replace(/[ ()-]/g, '').replace(/^\+66/, '0');
+  return /^0[1-9]\d{8}$/.test(local) ? local : '';
+}
+
+function contactLineId(value) {
+  return typeof value === 'string' && /^[a-zA-Z0-9._-]{1,40}$/.test(value) ? value : '';
+}
+
+function phoneLink() {
+  if (!profile.phone) return '';
+  const display = profile.phone.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3');
+  return `<a class="contact-phone" href="tel:+66${profile.phone.slice(1)}" aria-label="โทร ${display}">
+    ${icon('phone-call', 20)}<b>${display}</b></a>`;
+}
+
+// An ID can be copied into LINE search. Only use a link if the owner supplied one.
+function lineCopyButton() {
+  if (!profile.lineId || profile.lineUrl) return '';
+  return `<button class="contact-line" type="button" data-action="copy-line"
+    aria-label="คัดลอก LINE ID ${e(profile.lineId)}" title="คัดลอก LINE ID">
+    ${icon('chat-bubble', 20)}<b>LINE</b><span>${e(profile.lineId)}</span>${icon('copy', 16)}
+  </button>`;
+}
+
 function hasContact() {
-  return !!(profile.email || profile.lineUrl || profile.linkedInUrl);
+  return !!(profile.email || profile.phone || profile.lineId || profile.lineUrl || profile.linkedInUrl);
 }
 function contactStrip() {
   const target = $('#contact'),
@@ -36,6 +63,8 @@ function contactStrip() {
     return `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   };
   const networks =
+    phoneLink() +
+    lineCopyButton() +
     social(profile.lineUrl, 'chat-bubble', 'LINE') +
     social(profile.linkedInUrl, 'briefcase', 'LinkedIn');
   const photo =
@@ -70,19 +99,18 @@ function showContact(smooth = false) {
     behavior: smooth && allowEntry.matches ? 'smooth' : 'instant',
   });
 }
-async function copyContactEmail() {
-  if (!profile.email) return;
+async function copyContactDetail(selector, label) {
+  const source = $(selector);
+  if (!source) return;
   try {
-    await navigator.clipboard.writeText(profile.email);
-    notify('คัดลอกอีเมลแล้ว');
+    await navigator.clipboard.writeText(source.textContent);
+    notify('คัดลอก' + label + 'แล้ว');
   } catch {
-    const email = $('.contact-mail a');
-    if (!email) return;
     const range = document.createRange();
-    range.selectNodeContents(email);
+    range.selectNodeContents(source);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    notify('เลือกอีเมลไว้แล้ว กดคัดลอกบนอุปกรณ์ของคุณ');
+    notify('เลือก' + label + 'ไว้แล้ว กดคัดลอกบนอุปกรณ์ของคุณ');
   }
 }

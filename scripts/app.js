@@ -142,6 +142,8 @@ const profile = {
     annual: [...portfolio.goals.annual].sort((a, b) => a.year - b.year),
   },
   email: emailPattern.test(portfolio.profile.email) ? portfolio.profile.email : '',
+  phone: contactPhone(portfolio.profile.phone),
+  lineId: contactLineId(portfolio.profile.lineId),
   lineUrl: publicChannel(portfolio.profile.lineUrl, 'line'),
   linkedInUrl: publicChannel(portfolio.profile.linkedInUrl, 'linkedin'),
 };
@@ -1201,7 +1203,10 @@ document.addEventListener('click', (event) => {
   }
   switch (d.action) {
     case 'copy-email':
-      copyContactEmail();
+      copyContactDetail('.contact-mail a', 'อีเมล');
+      break;
+    case 'copy-line':
+      copyContactDetail('.contact-line span', ' LINE ID ');
       break;
     case 'photo-sources':
       showCoverSources();

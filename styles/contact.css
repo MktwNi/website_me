@@ -380,3 +380,35 @@ footer:has(#contact:not([hidden])) {
     display: none;
   }
 }
+.contact-social .contact-line {
+  min-height: 38px;
+  user-select: text;
+}
+.contact-line:hover {
+  color: var(--foam);
+}
+.contact-line .i-copy {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 780px) {
+  .contact-social .contact-line {
+    min-height: 44px;
+  }
+}
+@media (max-width: 500px) {
+  .contact-social:has(.contact-phone) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 22px;
+  }
+  .contact-social .contact-phone {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-size: 17px;
+  }
+  .contact-social .contact-line {
+    min-width: 0;
+    max-width: 48vw;
+  }
+}
