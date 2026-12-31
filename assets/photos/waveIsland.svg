@@ -68,11 +68,17 @@
     <g id="cloud" class="cloud">
       <path d="M0 0h122M23 0a20 20 0 0 1 22-21c9-35 59-30 61 6a15 15 0 0 1 16 15m14 0h14"/>
     </g>
-    <path id="lot" d="M16 409Q24 342 160 317Q353 284 554 312Q685 335 824 319Q1168 251 1401 316Q1519 347 1520 409C1509 477 1243 448 1009 450Q917 455 854 445L679 450C420 456 59 498 16 409Z"/>
+    <path id="lot" d="M16 409Q24 342 160 317Q353 284 554 312Q685 335 824 319Q1168 251 1401 316Q1529 317 1520 409C1498 496 1256 450 1009 454Q917 455 854 445L679 450C420 456 59 498 16 409Z"/>
     <path id="bank" d="M19 626Q46 544 241 549Q398 561 528 587Q638 612 842 583C1058 551 1345 504 1476 572C1562 612 1520 755 1371 818Q1277 858 1074 859Q798 851 569 909C306 980 34 900 16 758Q5 697 19 626Z"/>
     <!-- Each approach continues behind a building. All three strokes follow the same curves. -->
     <path id="campus-bend" d="M225 646 C136 617 58 633 58 700 C58 812 258 903 478 848 C638 808 716 798 830 792"/>
     <path id="office-bend" d="M1104 789 C1314 796 1470 750 1470 649 C1470 587 1414 584 1327 609"/>
+    <!-- The two banks share one unbroken centreline, also sampled in motion.js. -->
+    <path id="river-road" d="M381 863 C492 856 550 805 550 704 C550 590 610 544 705 504 C800 464 865 439 946 423 C1108 391 1321 455 1446 407 C1469 398 1480 387 1480 373 C1480 343 1432 341 1331 343"/>
+    <path id="slip" d="M550 704 C550 799 546 832 638 813"/>
+    <path id="span" d="M550 704 C550 590 610 544 705 504 C800 464 865 439 946 423"/>
+    <clipPath id="over-water"><path d="M524 586 Q630 610 842 582 L980 562 V455 Q915 455 854 445 H670 L524 540Z"/></clipPath>
+    <clipPath id="past-fork"><path d="M470 790V270H1520V790Z"/></clipPath>
     <g id="road">
       <use xlink:href="#campus-bend"/>
       <path d="M830 792 C889 789 902 758 965 758 S1044 787 1104 789"/>
@@ -114,7 +120,7 @@
   <path class="water" d="M16 401C46 400 1511 370 1520 400Q1538 478 1510 636L17 680Q0 531 16 401Z"/>
   <use xlink:href="#lot" class="shade edge" y="12"/>
   <use xlink:href="#lot" class="mint edge"/>
-  <path class="white" d="M76 430q44 19 137 19m228-19q145-17 204-14m644 19q150 3 193-31M115 505h92m24 0h20m965-24h105m21 0h27m-729 57h118"/>
+  <path class="white" d="M76 430q44 19 137 19m228-19q145-17 204-14M115 505h92m24 0h20m965-24h105m21 0h27m-729 57h118"/>
   <g class="fine" opacity=".55">
     <path d="M95 479h81m157 60h84m-156-52h24m784 26h86m-481 37h104m19 0h20m609-62h35m-623-19h99"/>
   </g>
@@ -124,8 +130,7 @@
     <use xlink:href="#round" transform="translate(626 372) scale(.73)"/>
     <use xlink:href="#shrubs" x="556" y="390"/>
     <use xlink:href="#tree" transform="translate(970 353) scale(.86)" color="#b9df7a"/>
-    <use xlink:href="#tree" x="1435" y="373"/>
-    <use xlink:href="#round" transform="translate(1487 385) scale(.64)" color="#b9df7a"/>
+    <use xlink:href="#tree" transform="translate(1432 335) scale(.68)"/>
   </g>
   <!-- 02 | transmission corridor and safety at work. Crane on canvas. -->
   <g class="fine">
@@ -138,62 +143,70 @@
   <path class="ink" d="m471 350 11 11 21-23"/>
   <use xlink:href="#shrubs" transform="translate(45 414) scale(.76)"/>
   <use xlink:href="#round" transform="translate(552 405) scale(.72)" color="#bee37e"/>
-  <!-- 03 | rooftop solar and carbon accounting -->
-  <use xlink:href="#rotor-pole" x="1238" y="155"/>
-  <use xlink:href="#rotor-pole" x="1345" y="188"/>
-  <g class="ink">
-    <path class="paper" d="M1091 335l4-159h17l4 159m9 0 4-159h17l4 159"/>
-    <path class="teal" d="M1095 194h17v22h-17zm34 0h17v22h-17z"/>
-    <path class="shade" d="M1049 293l119-48 201 19v124l-120 21H1049Z"/>
-    <path class="paper" d="M1006 398v-85l90-46v46l89-46v46l92-46v131Z"/>
-    <path class="teal" d="M1096 267l69-20 81 2-61 18-89 46Zm89 46 92-46 79-16-86-2-85 18Zm92-46 79-16v125l-79 22Z"/>
-    <path class="fine" d="M1011 326h262"/>
-    <path class="glass fine" d="M1029 348h49v29h-49zm160 0h63v29h-63z"/>
-    <path class="fine" d="M1053 348v29m167-29v29"/>
-    <path class="leaf" d="M1111 379c-7-38 26-45 61-45-4 35-20 58-61 45Z"/>
-    <path d="m1104 388 44-33"/>
-    <path class="glass" d="M1307 323q0-14 34-14t34 14v73q0 14-34 14t-34-14Z"/>
-    <ellipse class="paper" cx="1341" cy="323" rx="34" ry="12"/>
-    <path class="paper" d="M1375 337q0-13 27-13t27 13v58q0 12-27 12t-27-12Z"/>
-    <ellipse class="shade" cx="1402" cy="337" rx="27" ry="10"/>
-  </g>
-  <path class="edge" d="M999 410h441"/>
-  <use xlink:href="#shrubs" transform="translate(1383 413) scale(.82)"/>
   <g class="fine">
     <path class="teal" d="M854 350h94l-30-58h-94Z"/>
     <path class="white" d="M854 297l24 48m6-48 24 48m-67-24h87"/>
     <path d="M898 350v25m-22 0h44"/>
   </g>
-  <!-- Bridge deck follows the two lanes in motion.js -->
+  <!-- Piers and stays are behind the deck. The towers pass in front of the cars. -->
   <g class="ink">
     <path class="shade" d="M673 506h35v54h-35zm148-58h34v41h-34Z"/>
     <path class="paper" d="M659 556h62v12h-62zm148-71h62v12h-62Z"/>
-    <path class="fine" d="M536 560 690 377 768 463 838 314 974 409M596 533 690 377 740 482M637 519 690 377 718 495M790 468 838 314 934 421M816 450 838 314 900 431"/>
-    <path class="shade" d="M403 624C561 545 778 456 861 438S1003 404 1002 382V406Q995 432 860 466C759 499 558 586 410 661Z"/>
-    <path d="M414 637C552 568 766 477 856 447C944 422 1000 411 989 380" stroke-width="38"/>
-    <path d="M414 637C552 568 766 477 856 447C944 422 1000 411 989 380" class="road" stroke-width="30"/>
-    <path d="M414 637C552 568 766 477 856 447C944 422 1000 411 989 380" class="white" stroke-dasharray="18 17"/>
-    <path class="paper" d="M680 510l6-133h8l24 155-14 6-13-115-1 84Zm150-61 4-137h9l25 154-15 7-14-117 1 88Z"/>
-    <path class="gold" d="M682 378l8-25 8 25Zm148-66 8-24 9 24Z"/>
+    <path class="fine" d="M565 594 690 377 770 466 838 314 966 407M610 547 690 377 742 480M650 519 690 377 717 490M792 460 838 314 923 414M814 449 838 314 889 425"/>
   </g>
-  <use xlink:href="#shrubs" transform="translate(968 429) scale(.62)"/>
   <!-- Near bank and roundabout -->
   <use xlink:href="#bank" class="shadow" y="33"/>
   <use xlink:href="#bank" class="shade edge" y="15"/>
   <use xlink:href="#bank" class="mint edge"/>
+  <g clip-path="url(#over-water)">
+    <use xlink:href="#span" class="ink" style="stroke-width:56px" y="7"/>
+    <use xlink:href="#span" stroke="#40878f" stroke-width="49" y="6"/>
+  </g>
+  <!-- Draw all kerbs first so there is no white seam across the junction. -->
   <use xlink:href="#road" class="white" style="stroke-width:58px"/>
+  <use xlink:href="#river-road" class="white" style="stroke-width:48px"/>
+  <use xlink:href="#slip" class="white" style="stroke-width:48px"/>
+  <use xlink:href="#slip" class="road" stroke-width="38"/>
   <use xlink:href="#road" class="road" stroke-width="46"/>
+  <use xlink:href="#river-road" class="road" stroke-width="38"/>
   <g class="white" stroke-dasharray="17 19">
     <use xlink:href="#campus-bend"/>
     <use xlink:href="#office-bend"/>
+    <use xlink:href="#river-road" clip-path="url(#past-fork)"/>
+  </g>
+  <g class="ink">
+    <path class="paper" d="M680 510l6-133h8l24 155-14 6-13-115-1 84Zm150-61 4-137h9l25 154-15 7-14-117 1 88Z"/>
+    <path class="gold" d="M682 378l8-25 8 25Zm148-66 8-24 9 24Z"/>
+  </g>
+  <!-- 03 | rooftop solar and carbon accounting -->
+  <use xlink:href="#rotor-pole" x="1238" y="155"/>
+  <use xlink:href="#rotor-pole" x="1345" y="188"/>
+  <g transform="translate(0 48) scale(1 .8)">
+    <g class="ink">
+      <path class="paper" d="M1091 335l4-175h17l4 175m9 0 4-175h17l4 175"/>
+      <path class="teal" d="M1095 182h17v28h-17zm34 0h17v28h-17z"/>
+      <path class="shade" d="M1049 293l119-48 201 19v124l-120 21H1049Z"/>
+      <path class="paper" d="M1006 398v-85l90-46v46l89-46v46l92-46v131Z"/>
+      <path class="teal" d="M1096 267l69-20 81 2-61 18-89 46Zm89 46 92-46 79-16-86-2-85 18Zm92-46 79-16v125l-79 22Z"/>
+      <path class="fine" d="M1011 326h262"/>
+      <path class="glass fine" d="M1029 348h49v29h-49zm160 0h63v29h-63z"/>
+      <path class="fine" d="M1053 348v29m167-29v29"/>
+      <path class="leaf" d="M1111 379c-7-38 26-45 61-45-4 35-20 58-61 45Z"/>
+      <path d="m1104 388 44-33"/>
+      <path class="glass" d="M1307 323q0-14 34-14t34 14v73q0 14-34 14t-34-14Z"/>
+      <ellipse class="paper" cx="1341" cy="323" rx="34" ry="12"/>
+      <path class="paper" d="M1375 337q0-13 27-13t27 13v58q0 12-27 12t-27-12Z"/>
+      <ellipse class="shade" cx="1402" cy="337" rx="27" ry="10"/>
+    </g>
+    <path class="edge" d="M999 410h426"/>
+    <use xlink:href="#shrubs" transform="translate(1363 411) scale(.6)"/>
   </g>
   <ellipse class="edge paper" cx="965" cy="787" rx="55" ry="15"/>
   <ellipse class="leaf" cx="965" cy="784" rx="42" ry="10"/>
   <g color="#86cfa2">
     <use xlink:href="#tree" transform="translate(110 702) scale(.92)"/>
     <use xlink:href="#round" transform="translate(145 694) scale(.75)" color="#c4e679"/>
-    <use xlink:href="#tree" transform="translate(516 687) scale(.87)"/>
-    <use xlink:href="#round" transform="translate(550 687) scale(.65)" color="#bde278"/>
+    <use xlink:href="#round" transform="translate(492 658) scale(.73)" color="#bde278"/>
     <use xlink:href="#tree" transform="translate(875 696) scale(.88)"/>
     <use xlink:href="#round" x="958" y="671" color="#c1e577"/>
     <use xlink:href="#round" transform="translate(1422 673) scale(.76)"/>
@@ -218,16 +231,18 @@
     <path class="paper" d="M245 647h144v12H245Zm20 12h14v77h-14zm90 0h14v77h-14Z"/>
     <use xlink:href="#foyer" x="297" y="736"/>
     <path class="shade" d="M251 736h132v11H251Zm-11 11h154v10H240Z"/>
-    <path class="paper" d="M607 728V616h131v112Z"/>
-    <path class="teal" d="M595 604h155v18H595Z"/>
-    <path class="cross" stroke="none" d="M662 632h21v15h16v21h-16v16h-21v-16h-16v-21h16Z"/>
-    <path class="glass fine" d="M650 728v-34h45v34m-23-34v34"/>
-    <path d="M589 729h169"/>
+    <g transform="translate(19 0)">
+      <path class="paper" d="M607 728V616h131v112Z"/>
+      <path class="teal" d="M595 604h155v18H595Z"/>
+      <path class="cross" stroke="none" d="M662 632h21v15h16v21h-16v16h-21v-16h-16v-21h16Z"/>
+      <path class="glass fine" d="M650 728v-34h45v34m-23-34v34"/>
+      <path d="M589 729h169"/>
+    </g>
   </g>
   <use xlink:href="#shrubs" x="90" y="735"/>
   <use xlink:href="#shrubs" transform="translate(423 742) scale(.7)"/>
-  <use xlink:href="#round" transform="translate(547 742) scale(.74)" color="#84d0aa"/>
-  <use xlink:href="#shrubs" transform="translate(731 730) scale(.7)"/>
+  <use xlink:href="#shrubs" transform="translate(607 764) scale(.60)"/>
+  <use xlink:href="#shrubs" transform="translate(750 730) scale(.7)"/>
   <!-- 04 | offices overlooking the river, dashboard on the facade -->
   <ellipse class="shadow" cx="1195" cy="712" rx="223" ry="21"/>
   <g class="ink">
@@ -249,7 +264,7 @@
   <use xlink:href="#round" transform="translate(1390 702) scale(.83)" color="#c1e578"/>
   <use xlink:href="#shrubs" transform="translate(1277 718) scale(.71)"/>
   <use xlink:href="#lamp" x="206" y="810"/>
-  <use xlink:href="#lamp" x="464" y="809"/>
+  <use xlink:href="#lamp" x="399" y="812"/>
   <use xlink:href="#lamp" x="841" y="745"/>
   <use xlink:href="#lamp" x="1124" y="755"/>
 

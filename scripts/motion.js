@@ -54,8 +54,8 @@ function islandScene(ctx, sky = '#f0fbff') {
   }
   // Curved lanes and bridge approaches. Arc length in the ground plane
   // controls the wheels. Bends have a higher travel cost than the straight runs.
-  function route(start, segments) {
-    const samples = [start];
+  function route(start, segments, lane = 0) {
+    let samples = [start];
     for (const [a, b, c, d, x2, y2] of segments) {
       const [x1, y1] = samples.at(-1);
       for (let j = 1; j <= 64; j++) {
@@ -66,6 +66,19 @@ function islandScene(ctx, sky = '#f0fbff') {
           u ** 3 * y1 + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * y2,
         ]);
       }
+    }
+    // Offset the sampled centreline along its normal, then measure the lane itself.
+    // Reversing only the inbound lane keeps both directions on the left.
+    if (lane) {
+      samples = samples.map(([x, y], i) => {
+        const [x0, y0] = samples[Math.max(0, i - 1)];
+        const [x1, y1] = samples[Math.min(samples.length - 1, i + 1)];
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const offset = lane / hypot(dx, dy);
+        return [x + dy * offset, y - dx * offset];
+      });
+      if (lane < 0) samples.reverse();
     }
     const distance = [0],
       time = [0];
@@ -137,20 +150,20 @@ function islandScene(ctx, sky = '#f0fbff') {
       [46, 620, 142, 602, 237, 639],
     ],
   );
-  const bridge = route(
-    [426, 623],
-    [
-      [512, 581, 745, 472, 853, 442],
-      [933, 417, 994, 411, 986, 382],
-    ],
-  );
-  const bridgeBack = route(
-    [990, 380],
-    [
-      [1016, 414, 932, 430, 854, 453],
-      [745, 483, 520, 589, 424, 634],
-    ],
-  );
+  // Campus → junction → bridge → factory. The curves after the fork match #river-road.
+  const campus = [225, 646];
+  const riverRoad = [
+    [136, 617, 58, 633, 58, 700],
+    [58, 795, 202, 875, 381, 863],
+    [492, 856, 550, 805, 550, 704],
+    [550, 590, 610, 544, 705, 504],
+    [800, 464, 865, 439, 946, 423],
+    [1108, 391, 1321, 455, 1446, 407],
+    [1469, 398, 1480, 387, 1480, 373],
+    [1480, 343, 1432, 341, 1331, 343],
+  ];
+  const toFactory = route(campus, riverRoad, 10);
+  const toCampus = route(campus, riverRoad, -10);
   // Keep vehicles behind the buildings, trees, shrubs and bridge towers.
   const occlusion = new Path2D(
     [
@@ -158,31 +171,33 @@ function islandScene(ctx, sky = '#f0fbff') {
       'M137 647L182 597H255V748H156V654H143V647Z M1211 570Q1323 482 1413 507V535L1404 533V558L1396 557V703H1406V716H1211Z',
       'M110 598c17 0 29 30 29 54a29 29 0 0 1-58 0c0-24 12-54 29-54Z M118 651a27 27 0 1 1 54 0a27 27 0 1 1-54 0',
       'M1395 629a27 27 0 1 1 54 0a27 27 0 1 1-54 0 M1360 654a30 30 0 1 1 60 0a30 30 0 1 1-60 0',
-      'M374 580H548L592 597 543 661H374Z M967 430Q1000 346 1047 391V440Z',
+      'M1307 306H1375V318Q1402 296 1429 318V364Q1429 374 1402 374H1341Q1307 374 1307 365Z',
       'M680 510l6-133h8l24 155-14 6-13-115-1 84Z M830 449l4-137h9l25 154-15 7-14-117 1 88Z',
     ].join(' '),
   );
   function traffic(t) {
+    // A single vehicle keeps its colour and wheel rotation over both landings.
+    // Scale gradually with distance and draw nearer vehicles last when passing.
+    const cars = [];
     function run(road, phase, size, paint, truck = false) {
-      const f = wrap(phase, 1),
-        p = road(f);
-      ctx.save();
-      if (road === bridge || road === bridgeBack) ctx.globalAlpha = ease(f * 16) * ease((1 - f) * 16);
-      vehicle(p, truck, size, paint);
-      ctx.restore();
+      const p = road(wrap(phase, 1));
+      const scale = size * mix(0.66, 1, ease((p.y - 420) / 400));
+      cars.push({ p, truck, scale, paint });
     }
     const gold = ['#ffb619', '#de7408', '#ffed86'],
       teal = ['#008298', '#066476', '#8fe5e6'];
     const mint = ['#50b69e', '#126f77', '#c9ec98'],
       navy = ['#23619e', '#113f6a', '#b8e3ff'];
-    const a = t / cycle;
-    run(bridge, a * 3 + 0.41, 0.56, gold);
-    run(bridgeBack, a * 3 + 0.13, 0.52, mint);
-    run(farLane, a * 2 + 0.17, 0.94, gold);
-    run(farLane, a * 2 + 0.67, 0.85, teal, true);
-    run(nearLane, a + 0.22, 1.02, mint);
-    run(nearLane, a + 0.54, 0.95, navy, true);
-    run(nearLane, a + 0.87, 0.85, teal);
+    // Each departure repeats every 12 seconds. Stagger the routes at the fork.
+    const phase = (2 * t) / cycle;
+    run(toFactory, phase + 0.64, 0.94, gold);
+    run(toFactory, phase + 0.14, 0.9, navy, true);
+    run(toCampus, phase + 0.61, 0.95, mint);
+    run(toCampus, phase + 0.11, 0.88, teal, true);
+    run(farLane, phase + 0.725, 0.94, teal);
+    run(nearLane, phase + 0.685, 0.96, navy, true);
+    cars.sort((a, b) => a.p.y - b.p.y);
+    for (const car of cars) vehicle(car.p, car.truck, car.scale, car.paint);
     ctx.save();
     ctx.clip(occlusion);
     ctx.clearRect(0, 0, 1536, 1024);
@@ -871,18 +886,18 @@ function islandScene(ctx, sky = '#f0fbff') {
   // Restore the near side of the bridge above the ferry, including its cables.
   const crossing = new Path2D(
     [
-      'M450 602 L541 551 L681 378 L688 355 L697 376 L741 419 L827 326 L844 321 L861 367 L930 415 L986 401 L986 416 L944 432 L846 465 L716 522 L711 548 L732 552 L731 564 L700 571 L651 559 L648 549 L449 638Z',
+      'M524 599L572 584L684 377L689 354L699 377L763 447L830 312L843 311L966 407L954 453Q842 472 718 537L708 547V555H723V568H657V555H673V550Q605 582 581 627Z',
       'M704 496 L851 438 L872 467 L872 483 L883 485 L881 495 L850 500 L802 488 L803 481 L716 524 Z',
       'M1206 564Q1320 478 1415 505V710H1206Z M984 556Q1095 491 1200 526V712H984Z',
     ].join(' '),
   );
   const riverEdge = new Path2D(
-    'M0 405 Q45 478 384 458 L677 451 L790 412 L963 444 Q1453 465 1535 397 L1535 499 L1404 503 Q1062 460 943 569 L807 623 L485 655 L0 553Z',
+    'M12 422 Q45 488 384 472 L677 463 L790 430 L963 468 Q1453 491 1524 427 L1510 592 Q1400 480 842 581 Q637 611 528 585 Q397 559 241 547 Q46 542 16 623Z',
   );
   function ferry(t, express) {
     const p = wrap(t / cycle + (express ? 0.87 : 0.292), 1);
     const x = 7 + 1522 * (express ? 1 - p : p);
-    const y = express ? 466 + 9 * sin(x / 405) : 507 + 18 * sin(x / 297);
+    const y = express ? 485 + 5 * sin(x / 405) : 516 + 13 * sin(x / 297);
     const step = t * TAU;
     ctx.save();
     ctx.translate(x, y);
@@ -1122,7 +1137,7 @@ function islandScene(ctx, sky = '#f0fbff') {
   // Light the actual lamp heads, skylights and bridge tips on the vector map.
   const lamps = [
     [225, 780],
-    [483, 779],
+    [418, 782],
     [860, 715],
     [1143, 725],
     [690, 356],
