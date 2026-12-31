@@ -931,3 +931,207 @@
   text-underline-offset: 3px;
   font-size: 14px;
 }
+
+/* Two field visits, with the current position alongside. */
+.career-opening {
+  display: grid;
+  grid-template-columns: 55% minmax(0, 1fr);
+  gap: 24px clamp(28px, 3.2vw, 50px);
+}
+.career-compare {
+  --split: 50%;
+  --grip: 52px;
+  grid-row: span 2;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--wash);
+  user-select: none;
+}
+.career-compare img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.career-compare img:first-child {
+  object-position: 62% 82%;
+}
+.career-community {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.career-then,
+.career-now {
+  position: absolute;
+  top: 4%;
+  padding: 6px 16px;
+  border-radius: 30px;
+  font-weight: 500;
+  font-size: 15px;
+  box-shadow: 0 1px 8px #08283b21;
+}
+.career-then {
+  left: 3%;
+  color: #fff;
+  background: #0d2c42eb;
+  opacity: clamp(0%, (var(--split) - 28%) * 14, 100%);
+}
+.career-now {
+  right: 3%;
+  color: #08685f;
+  background: #fff;
+  opacity: clamp(0%, (78% - var(--split)) * 14, 100%);
+}
+.career-compare input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  appearance: none;
+}
+.career-compare input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 1px;
+}
+.career-compare input::-moz-range-thumb {
+  width: 1px;
+  height: 1px;
+  border: none;
+}
+.career-divider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.career-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  transform: translateX(-50%);
+  background: white;
+  box-shadow: 0 0 7px #08283b47;
+}
+.career-divider > span {
+  --edge: calc(var(--grip) / 2 + 5px);
+  position: absolute;
+  left: clamp(var(--edge), var(--split), 100% - var(--edge));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--grip);
+  height: var(--grip);
+  border-radius: 50%;
+  background: white;
+  color: #087568;
+  box-shadow: 0 3px 16px #08283b4d;
+}
+.career-compare input:is(:hover, :active, :focus-visible) + .career-divider > span {
+  background: #e7fffa;
+  color: #00574f;
+}
+.career-divider svg:first-child {
+  transform: rotate(180deg);
+  margin-right: -8px;
+}
+.career-compare input:focus-visible + .career-divider > span {
+  outline: 3px solid #087568;
+  outline-offset: 3px;
+}
+.career-lead {
+  align-self: center;
+}
+.career-lead h2 {
+  font-size: clamp(25px, 2.45vw, 36px);
+  line-height: 1.35;
+  letter-spacing: -.012em;
+}
+.career-lead h2 span {
+  display: block;
+  color: var(--sea);
+}
+.career-lead p {
+  color: var(--text);
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.8;
+  margin-top: 14px;
+}
+@media (min-width: 981px) {
+  .career-opening .job-feature {
+    align-self: end;
+  }
+  .career-opening .job-feature > div {
+    width: 66%;
+    padding: 22px 0 22px 24px;
+  }
+  .career-opening .job-feature > .job-photo {
+    width: 43%;
+  }
+  .career-opening .job-feature h2 {
+    font-size: clamp(16px, 1.43vw, 21px);
+    margin: 9px 0 4px;
+  }
+  .career-opening .job-feature .job-date,
+  .career-opening .job-feature .job-org,
+  .career-opening .job-more {
+    font-size: 14px;
+  }
+  .career-opening .job-more {
+    margin-top: 14px;
+  }
+  .career-opening .job-credit {
+    bottom: 9px;
+    right: 9px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 980px) {
+  .career-opening {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .career-compare {
+    grid-row: auto;
+    width: 100%;
+    aspect-ratio: 1.68;
+  }
+}
+@media (max-width: 600px) {
+  .career-compare {
+    --grip: 42px;
+    border-radius: 12px;
+    aspect-ratio: 1.42;
+  }
+  .career-then,
+  .career-now {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+  .career-then {
+    opacity: clamp(0%, (var(--split) - 42%) * 16, 100%);
+  }
+  .career-now {
+    opacity: clamp(0%, (66% - var(--split)) * 16, 100%);
+  }
+  .career-lead h2 {
+    font-size: clamp(21px, 6.2vw, 26px);
+  }
+  .career-lead p {
+    margin-top: 9px;
+    line-height: 1.7;
+  }
+}

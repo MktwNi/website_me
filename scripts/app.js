@@ -991,6 +991,7 @@ function render(reset = false) {
     back.innerHTML = icon('arrow-left', 19) + ' ' + e(area.label);
   }
   if (page === 'certificates' && !r) mountCourses();
+  if (page === 'work' && !r) mountCareerComparison();
   if (r?.id === 'p3') mountSectors();
   if (r?.id === 'p7') mountVrFilm();
   document.title =

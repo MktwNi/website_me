@@ -104,6 +104,41 @@ function affiliationNote(job) {
     <a href="#work/affiliations">ดูหน่วยทวนสอบที่สังกัด ${icon('arrow-right', 16)}</a></p>`;
 }
 
+// Only show the comparison while both source stories are public.
+function careerComparison() {
+  const community = published('education').some((r) => r.id === 'r5');
+  const verification = published('projects').some((r) => r.id === 'p3');
+  if (!community || !verification || !assets.fieldwork || !assets['site-walkthrough']) return '';
+  return `<div class="career-compare">
+      <img src="${assets['site-walkthrough']}" alt="ลงพื้นที่ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กรในโรงงาน">
+      <img class="career-community" src="${assets.fieldwork}" alt="ลงชุมชนบางกะพี้ระหว่างเรียนสาธารณสุข">
+      <span class="career-then">สาธารณสุขชุมชน</span>
+      <span class="career-now">ผู้ทวนสอบ</span>
+      <input type="range" min="0" max="100" value="50" title="เลื่อนเพื่อเปรียบเทียบภาพ"
+        aria-label="เลื่อนซ้ายเพื่อดูงานทวนสอบ เลื่อนขวาเพื่อดูงานสาธารณสุข">
+      <span class="career-divider" aria-hidden="true">
+        <span>${icon('chevron', 24)}${icon('chevron', 24)}</span>
+      </span>
+    </div>
+    <div class="career-lead">
+      <h2>จากเจ้าหน้าที่สาธารณสุข<span>สู่ผู้ทวนสอบก๊าซเรือนกระจก</span></h2>
+      <p>ตอนเรียนสาธารณสุข ผมลงพื้นที่สำรวจชุมชนบางกะพี้ วันนี้ผมเดินสำรวจโรงงาน เพื่อตรวจว่าแหล่งปล่อยก๊าซที่พบตรงกับรายงานขององค์กรหรือไม่</p>
+    </div>`;
+}
+
+function mountCareerComparison() {
+  const slider = $('.career-compare input', main);
+  if (!slider) return;
+  // Mouse, touch and keyboard all update the same native range control.
+  function update() {
+    const share = slider.valueAsNumber;
+    slider.parentElement.style.setProperty('--split', share + '%');
+    slider.setAttribute('aria-valuetext', `งานสาธารณสุข ${share}% งานทวนสอบ ${100 - share}%`);
+  }
+  slider.oninput = update;
+  update();
+}
+
 function careerIndex() {
   const [featured, ...rest] = careerJobs();
   const heading = `<header class="job-heading">
@@ -128,18 +163,22 @@ function careerIndex() {
       </div>
     </a></li>`;
   };
+  const comparison = careerComparison();
   return `<div class="job-index">
     ${heading}
-    <a class="job-feature${heroPhoto ? '' : ' no-photo'}" href="#work/${e(featured.id)}">
-      ${heroPhoto}
-      ${heroPhoto && /^ภาพหน้างาน [|\u00b7] /.test(featured.photoCaption) ? '<span class="job-credit">ภาพหน้างาน</span>' : ''}
-      <div>
-        ${featured.date ? `<p class="job-date">${e(featured.date)}</p>` : ''}
-        <h2>${careerTitle(featured)}</h2>
-        ${featured.tag ? `<p class="job-org">${e(featured.tag)}</p>` : ''}
-        <span class="job-more">ดูรายละเอียด${featured.workOutputs || careerProjects(featured).length ? 'และผลงาน' : ''} ${icon('arrow-right', 20)}</span>
-      </div>
-    </a>
+    <div class="${comparison ? 'career-opening' : ''}">
+      ${comparison}
+      <a class="job-feature${heroPhoto ? '' : ' no-photo'}" href="#work/${e(featured.id)}">
+        ${heroPhoto}
+        ${heroPhoto && /^ภาพหน้างาน [|\u00b7] /.test(featured.photoCaption) ? '<span class="job-credit">ภาพหน้างาน</span>' : ''}
+        <div>
+          ${featured.date ? `<p class="job-date">${e(featured.date)}</p>` : ''}
+          <h2>${careerTitle(featured)}</h2>
+          ${featured.tag ? `<p class="job-org">${e(featured.tag)}</p>` : ''}
+          <span class="job-more">ดูรายละเอียด${featured.workOutputs || careerProjects(featured).length ? 'และผลงาน' : ''} ${icon('arrow-right', 20)}</span>
+        </div>
+      </a>
+    </div>
     ${affiliationSection()}
     ${rest.length ? `<ol class="job-timeline" aria-label="ประสบการณ์ทำงานอื่น">${rest.map(row).join('')}</ol>` : ''}
   </div>`;
