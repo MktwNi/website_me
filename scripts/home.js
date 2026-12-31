@@ -35,7 +35,6 @@ function waveAreas(projects) {
         'sa-kaeo',
         'gcc-four',
         'gcc-verification',
-        'fti-seminar',
         'carbonform',
         'ghg-lessons',
       ],

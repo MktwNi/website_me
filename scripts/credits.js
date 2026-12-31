@@ -9,7 +9,6 @@ const coverSources = [
   ["poster-sa-kaeo", "ภาพบรรยาย | 5 มีนาคม 2569", "สำนักงานอุตสาหกรรมจังหวัดสระแก้ว", "https://www.facebook.com/Industry.Sakaeo1/posts/pfbid02QmULWsWFjd2ZDRVPfuN12Xnsg9Ztp7UCz2ZzteNJmaMKJvvLi5C1P5TQN5Ncbz45l"],
   ['poster-gcc-four', 'ภาพประกอบกิจกรรมกลุ่มจากงานสัมมนาของสถาบันอาหาร'],
   ["poster-gcc-verification", "สื่อการอบรม | ขั้นตอนการจัดทำรายงาน"],
-  ['poster-fti-seminar', 'ภาพประกอบ | กระบวนการผลิตในโรงงาน'],
   ['poster-carbonform', 'ภาพหน้างาน | เวิร์กช็อป Carbonform ของ PEA วันที่ 17 ตุลาคม 2568'],
   ['poster-gulf-safety', 'ภาพประกอบ | การฝึกภาคสนามเรื่องความปลอดภัยทางไฟฟ้าของศรีชลธร'],
   ['poster-p3', 'ทีมที่ปรึกษาเดินสำรวจโรงงาน'],
