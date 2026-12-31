@@ -968,6 +968,22 @@ footer [data-action='photo-sources']:hover {
 .reader .event-photos button[data-file="event-ny-group"] img {
   object-position: center 66%;
 }
+.event-photos.event-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  aspect-ratio: auto;
+}
+.event-photos.event-grid > button:first-child,
+.event-photos.event-grid > button {
+  grid-area: auto;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+@media (min-width: 641px) {
+  .event-grid:has(button:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .event-photos button:hover img {
   filter: brightness(.92);
 }

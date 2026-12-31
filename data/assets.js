@@ -218,5 +218,15 @@ portfolio.assets = {
   "event-ny-group": "assets/photos/event-ny-group.webp",
   "event-sk-speaker": "assets/photos/event-sk-speaker.webp",
   "event-sk-stage": "assets/photos/event-sk-stage.webp",
-  "event-sk-group": "assets/photos/event-sk-group.webp"
+  "event-sk-group": "assets/photos/event-sk-group.webp",
+  "sct-training-room": "assets/photos/sct-training-room.webp",
+  "set-overview": "assets/photos/set-overview.webp",
+  "event-skills-arrival": "assets/photos/event-skills-arrival.webp",
+  "event-skills-machine": "assets/photos/event-skills-machine.webp",
+  "event-skills-station": "assets/photos/event-skills-station.webp",
+  "event-skills-discussion": "assets/photos/event-skills-discussion.webp",
+  "gcc-report-steps": "assets/photos/gcc-report-steps.webp",
+  "event-carbonform-practice": "assets/photos/event-carbonform-practice.webp",
+  "event-carbonform-setup": "assets/photos/event-carbonform-setup.webp",
+  "speaker-carbonform-profile": "assets/photos/speaker-carbonform-profile.webp"
 };

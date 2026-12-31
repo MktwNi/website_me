@@ -438,11 +438,14 @@ function agendaMedia(r) {
   const unchanged = { content: r, pages: [], photos: [] };
   if (r.kind !== 'projects' || !r.gallery) return unchanged;
   const files = r.id === 'nakhon-nayok' ? ['speak-ny-one', 'speak-ny-two']
-    : r.id === 'sa-kaeo' ? ['speak-sk-one', 'speak-sk-two'] : null;
+    : r.id === 'sa-kaeo' ? ['speak-sk-one', 'speak-sk-two']
+    : ['green-skills', 'carbonform'].includes(r.id) ? [] : null;
   if (!files) return unchanged;
 
   const pages = files.map(file => r.gallery.find(([key]) => key === file && assets[key])).filter(Boolean);
-  const photos = r.gallery.filter(([key]) => key.startsWith('event-') && assets[key]);
+  // The Carbonform portrait was taken separately from the October workshop.
+  const photos = r.gallery.filter(([key]) =>
+    key.startsWith('event-') && key !== 'event-carbonform-speaker' && assets[key]);
   const gallery = r.gallery.filter(item => !photos.includes(item) && !pages.includes(item));
   const cover = photos.some(([key]) => key === r.cover) ? ''
     : files.includes(r.cover) ? gallery[0]?.[0] || '' : r.cover;
@@ -452,16 +455,20 @@ function agendaMedia(r) {
 function eventPhotos(r, photos) {
   if (!photos.length) return '';
   const source = coverSources.find(([key]) => key === 'poster-' + r.id);
-  const fromOffice = photos.filter(([key]) => key !== 'event-ny-opening').length;
+  const context = r.id === 'green-skills' ? 'สำรวจพื้นที่ช่วงเช้า · สวนต้องก้าว จ.สระบุรี'
+    : r.id === 'carbonform' ? 'เวิร์กช็อป PEA · 17 ต.ค. 2568' : '';
+  const fromOffice = photos.filter(([key]) => key.startsWith('event-sk-') ||
+    key === 'event-ny-lecture' || key === 'event-ny-group').length;
   const credit = fromOffice === photos.length ? 'ภาพจาก' : fromOffice > 1 ? 'ภาพ 1–2 จาก' : 'ภาพแรกจาก';
   const thumbnails = photos.map(([key, caption], i) =>
     `<button type="button" class="${i === 0 ? 'talk-evidence' : ''}" data-item="${e(r.id)}" data-file="${e(key)}" aria-label="ขยายภาพ ${e(caption)}">
       <img src="${assets[key]}" alt="${e(caption)}">
     </button>`).join('');
   return `<figure class="event-album">
-    <div class="event-photos">${thumbnails}</div>
+    <div class="event-photos${photos.length > 3 ? ' event-grid' : ''}">${thumbnails}</div>
     <figcaption class="event-credit">
       <span>${photos.length > 1 ? 'กดดูภาพเต็ม · ' + photos.length + ' ภาพ' : 'กดดูภาพเต็ม'}</span>
+      ${context ? '<span>' + context + '</span>' : ''}
       ${fromOffice && source?.[3] ? `<span>${credit} <a href="${e(source[3])}" target="_blank" rel="noopener noreferrer">${e(source[2])}</a></span>` : ''}
     </figcaption>
   </figure>`;
@@ -561,7 +568,7 @@ function mountVrFilm() {
 function evidence(r) {
   const more = r.gallery?.filter((photo) => photo[0] !== r.cover);
   if (more?.length) {
-    const talkHeading = more.some(([key]) => key.startsWith('event-'))
+    const talkHeading = more.some(([key]) => key.startsWith('event-') || key.startsWith('speaker-'))
       ? 'ภาพกิจกรรมและเอกสาร'
       : 'เอกสารประกอบการบรรยาย';
     const heading =
