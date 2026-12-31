@@ -1,6 +1,8 @@
 portfolio.assets = {
   "logo": "assets/brand/logo.svg",
   "fieldwork": "assets/photos/fieldwork.jpg",
+  "career-public-health": "assets/photos/career-public-health.webp",
+  "career-verifier": "assets/photos/career-verifier.webp",
   "label-source": "assets/brand/label-source.svg",
   "label-audit": "assets/brand/label-audit.svg",
   "label-diff": "assets/brand/label-diff.svg",
