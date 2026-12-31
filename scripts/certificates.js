@@ -1,6 +1,7 @@
 // หมวดหลักสูตร การค้นหา และการกรองใบรับรอง
 // Keep the original tags on certificates. The index only groups them for navigation.
 const courseView = { query: '', year: '', mode: 'grid', group: '' };
+const employmentTag = 'ใบรับรองการทำงาน';
 const courseFamilies = [
   {
     id: 'climate',
@@ -20,6 +21,13 @@ const courseFamilies = [
     mark: 'line-chart',
     tags: ['วิเคราะห์ธุรกิจ', 'ข้อมูลและ AI', 'การบริหารและการสื่อสาร'],
   },
+  {
+    id: 'employment',
+    label: employmentTag,
+    mark: 'briefcase',
+    tags: [employmentTag],
+    direct: true,
+  },
 ];
 const extraCourses = { id: 'other', label: 'หัวข้ออื่น ๆ', mark: 'open-book' };
 const courseTag = (row) => row.tag || 'ไม่ระบุหมวด';
@@ -28,7 +36,8 @@ const courseTopicLabel = (tag) => (tag === 'คาร์บอน' ? 'คาร�
 function courseSections(tags) {
   const groups = courseFamilies.map((g) => ({
     ...g,
-    tags: g.tags.filter((t) => tags.includes(t)),
+    // Single-topic categories open directly, even before their first document.
+    tags: g.direct ? g.tags : g.tags.filter((t) => tags.includes(t)),
   }));
   groups.push({ ...extraCourses, tags: tags.filter((t) => courseFamily(t) === extraCourses) });
   return groups.filter((g) => g.tags.length);
@@ -43,7 +52,10 @@ function courseMenu(groups) {
     <button data-filter="">${icon('medal', 20)}<span>ทั้งหมด</span><small></small></button>
     ${groups
       .map(
-        (g) => `<div class="course-family">
+        (g) =>
+          g.direct
+            ? `<button class="course-toggle" data-filter="${e(g.tags[0])}">${icon(g.mark, 20)}<span>${e(g.label)}</span><small></small></button>`
+            : `<div class="course-family">
       <button class="course-toggle" data-family="${g.id}" aria-expanded="false" aria-controls="topics-${g.id}">
         ${icon(g.mark, 20)}<span>${g.label}</span><small></small>${icon('chevron', 16)}
       </button>
@@ -146,25 +158,25 @@ function courseIndex() {
   const groups = courseSections(tags);
   if (!groups.some((g) => g.id === courseView.group)) courseView.group = '';
   const years = [...new Set(rows.map(courseYear).filter(Boolean))].sort().reverse();
-  if (!tags.includes(filter)) filter = '';
+  if (!groups.some((g) => g.tags.includes(filter))) filter = '';
   if (!years.includes(courseView.year)) courseView.year = '';
   const option = (val, label) => `<option value="${e(val)}">${e(label || val)}</option>`;
   const switcher = (mode, label) =>
     `<button type="button" data-course-view="${mode}" aria-label="${label}" title="${label}">${icon(mode + '-view', 21)}</button>`;
   const banner = courseBanner(rows.length, groups.length);
-  if (!rows.length) return banner + empty('ยังไม่มีหลักสูตรในหมวดนี้', 'home');
+  if (!rows.length) return banner + empty('ยังไม่มีรายการในหมวดนี้', 'home');
   return `${banner}<div class="course-index">
-    <aside class="course-side" aria-label="หมวดหมู่หลักสูตร">
+    <aside class="course-side" aria-label="หมวดหมู่หลักสูตรและใบรับรอง">
       <h2>หมวดหมู่</h2>
       ${courseMenu(groups)}
     </aside>
-    <section class="course-results" aria-label="รายชื่อหลักสูตร">
+    <section class="course-results" aria-label="รายการหลักสูตรและใบรับรอง">
       <div class="course-tools">
         <label class="course-query">${icon('search', 20)}
-          <input type="search" autocomplete="off" aria-label="ค้นหาหลักสูตร หน่วยงาน หรือทักษะ" placeholder="ค้นหาหลักสูตร หน่วยงาน หรือทักษะ" value="${e(courseView.query)}">
+          <input type="search" autocomplete="off" aria-label="ค้นหาชื่อ หน่วยงาน หรือทักษะ" placeholder="ค้นหาชื่อ หน่วยงาน หรือทักษะ" value="${e(courseView.query)}">
         </label>
         <details class="course-topic">
-          <summary aria-label="หมวดหมู่หลักสูตร"><span></span>${icon('chevron', 17)}</summary>
+          <summary aria-label="หมวดหมู่หลักสูตรและใบรับรอง"><span></span>${icon('chevron', 17)}</summary>
         </details>
         <label class="course-select course-year">${icon('calendar', 18)}
           <select aria-label="ปีที่ได้รับ">${option('', 'ทุกปี') + years.map((y) => option(y)).join('')}</select>${icon('chevron', 17)}
@@ -175,7 +187,7 @@ function courseIndex() {
       </div>
       <div class="course-summary"><span role="status" class="course-counter"></span><button type="button">${icon('cross-mark', 16)} ล้างตัวกรอง</button></div>
       <div class="certificates">${rows.map(certificateCard).join('')}</div>
-      <div class="course-empty" hidden>${icon('search', 32)}<h2>ไม่พบหลักสูตรที่ตรงกัน</h2><p>ลองค้นหาด้วยคำอื่น หรือเลือกหมวดหมู่และปีใหม่</p></div>
+      <div class="course-empty" hidden></div>
     </section>
   </div>`;
 }
@@ -241,7 +253,7 @@ function mountCourses() {
     const family = groups.find((b) => b.dataset.family === courseView.group);
     const label = family ? $('span', family).textContent : courseTopicLabel(filter);
     $('summary span', topic).textContent = label || 'ทุกหมวด';
-    $('summary', topic).setAttribute('aria-label', 'หมวดหมู่หลักสูตร | ' + (label || 'ทุกหมวด'));
+    $('summary', topic).setAttribute('aria-label', 'หมวดหมู่หลักสูตรและใบรับรอง | ' + (label || 'ทุกหมวด'));
     for (const b of groups) {
       const id = b.dataset.family;
       b.classList.toggle('selected-family', active === id);
@@ -263,7 +275,14 @@ function mountCourses() {
     summary.hidden = !(label || courseView.year || courseView.query.trim());
     $('.course-counter', root).textContent =
       (label ? label + ' | ' : '') + visible.length + ' รายการ';
-    $('.course-empty', root).hidden = visible.length > 0;
+    const emptyState = $('.course-empty', root);
+    emptyState.hidden = visible.length > 0;
+    if (!visible.length) {
+      const noLetters = filter === employmentTag && !rows.some((r) => courseTag(r) === employmentTag);
+      emptyState.innerHTML = noLetters
+        ? `${icon('briefcase', 32)}<h2>ยังไม่มีใบรับรองการทำงานที่เผยแพร่</h2><a class="back" href="#work">ดูประสบการณ์ทำงาน</a>`
+        : `${icon('search', 32)}<h2>ไม่พบรายการที่ตรงกัน</h2><p>ลองค้นหาด้วยคำอื่น หรือเลือกหมวดหมู่และปีใหม่</p>`;
+    }
     grid.hidden = !visible.length;
     if (
       visible.length !== grid.children.length ||

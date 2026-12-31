@@ -535,9 +535,14 @@
     display: none;
   }
   .course-topic summary span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    line-height: 1.3;
+    font-size: 15px;
   }
   .course-topic summary .i-chevron {
     color: var(--muted);
