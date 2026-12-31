@@ -70,7 +70,15 @@
     </g>
     <path id="lot" d="M16 409Q24 342 160 317Q353 284 554 312Q685 335 824 319Q1168 251 1401 316Q1519 347 1520 409C1509 477 1243 448 1009 450Q917 455 854 445L679 450C420 456 59 498 16 409Z"/>
     <path id="bank" d="M19 626Q46 544 241 549Q398 561 528 587Q638 612 842 583C1058 551 1345 504 1476 572C1562 612 1520 755 1371 818Q1277 858 1074 859Q798 851 569 909C306 980 34 900 16 758Q5 697 19 626Z"/>
-    <path id="road" d="M37 721C73 823 268 901 478 848C639 808 733 798 857 791C913 787 911 763 963 763C1019 762 1026 786 1094 789C1315 802 1540 729 1492 613"/>
+    <!-- Each approach continues behind a building. All three strokes follow the same curves. -->
+    <path id="campus-bend" d="M225 646 C136 617 58 633 58 700 C58 812 258 903 478 848 C638 808 716 798 830 792"/>
+    <path id="office-bend" d="M1104 789 C1314 796 1470 750 1470 649 C1470 587 1414 584 1327 609"/>
+    <g id="road">
+      <use xlink:href="#campus-bend"/>
+      <path d="M830 792 C889 789 902 758 965 758 S1044 787 1104 789"/>
+      <path d="M830 792 C889 789 902 816 965 816 S1044 787 1104 789"/>
+      <use xlink:href="#office-bend"/>
+    </g>
     <g id="pylon" class="ink">
       <path class="paper" d="M-49 0-15-145-12-189 0-215 12-189 15-145 49 0Z"/>
       <path d="m-40-39 64-62h-48l64 62h-80L49 0M-49 0l89-39m-63-62 38-44h-30l38 44m-38-44 27-39h-24l27 39"/>
@@ -173,26 +181,23 @@
   <use xlink:href="#bank" class="shadow" y="33"/>
   <use xlink:href="#bank" class="shade edge" y="15"/>
   <use xlink:href="#bank" class="mint edge"/>
-  <g style="stroke-width:60px" class="white">
-    <use xlink:href="#road"/>
-    <path d="M862 788C928 786 910 812 967 812S1031 787 1093 789"/>
+  <use xlink:href="#road" class="white" style="stroke-width:58px"/>
+  <use xlink:href="#road" class="road" stroke-width="46"/>
+  <g class="white" stroke-dasharray="17 19">
+    <use xlink:href="#campus-bend"/>
+    <use xlink:href="#office-bend"/>
   </g>
-  <g class="road" stroke-width="46">
-    <use xlink:href="#road"/>
-    <path d="M862 788C928 786 910 812 967 812S1031 787 1093 789"/>
-  </g>
-  <use xlink:href="#road" class="white" stroke-dasharray="19 19"/>
-  <ellipse class="edge paper" cx="966" cy="788" rx="56" ry="16"/>
-  <ellipse class="leaf" cx="966" cy="783" rx="42" ry="11"/>
+  <ellipse class="edge paper" cx="965" cy="787" rx="55" ry="15"/>
+  <ellipse class="leaf" cx="965" cy="784" rx="42" ry="10"/>
   <g color="#86cfa2">
-    <use xlink:href="#tree" x="78" y="683"/>
-    <use xlink:href="#round" x="135" y="692" color="#c4e679"/>
+    <use xlink:href="#tree" transform="translate(110 702) scale(.92)"/>
+    <use xlink:href="#round" transform="translate(145 694) scale(.75)" color="#c4e679"/>
     <use xlink:href="#tree" transform="translate(516 687) scale(.87)"/>
     <use xlink:href="#round" transform="translate(550 687) scale(.65)" color="#bde278"/>
     <use xlink:href="#tree" transform="translate(875 696) scale(.88)"/>
     <use xlink:href="#round" x="958" y="671" color="#c1e577"/>
-    <use xlink:href="#round" transform="translate(1442 666) scale(.77)"/>
-    <use xlink:href="#tree" transform="translate(1491 675) scale(.83)" color="#b9dd76"/>
+    <use xlink:href="#round" transform="translate(1422 673) scale(.76)"/>
+    <use xlink:href="#tree" transform="translate(1430 567) scale(.60)" color="#b9dd76"/>
   </g>
   <!-- 01 | campus with a clock pediment, community clinic -->
   <ellipse class="shadow" cx="326" cy="747" rx="204" ry="22"/>

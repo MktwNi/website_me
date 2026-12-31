@@ -112,26 +112,29 @@ function islandScene(ctx, sky = '#f0fbff') {
     };
   }
 
-  // The two lanes separate at the landscaped roundabout. Each lane ends in
-  // trees, where the bus disappears before entering again at the other end.
+  // Follow the two approaches in the city artwork. The lanes split around the garden.
   const farLane = route(
-    [45, 714],
+    [202, 650],
     [
-      [88, 826, 285, 885, 475, 839],
-      [638, 797, 738, 789, 855, 782],
-      [907, 776, 909, 759, 961, 758],
-      [1015, 756, 1029, 776, 1094, 779],
-      [1293, 791, 1535, 729, 1484, 611],
+      [126, 630, 70, 650, 70, 700],
+      [70, 803, 260, 892, 476, 838],
+      [636, 798, 715, 788, 829, 782],
+      [888, 779, 902, 756, 965, 756],
+      [1028, 756, 1044, 777, 1104, 779],
+      [1314, 786, 1458, 741, 1458, 649],
+      [1458, 600, 1414, 594, 1344, 616],
     ],
   );
   const nearLane = route(
-    [1501, 616],
+    [1340, 598],
     [
-      [1550, 726, 1344, 814, 1094, 799],
-      [1026, 797, 1030, 815, 967, 815],
-      [915, 816, 917, 799, 859, 800],
-      [732, 806, 639, 819, 480, 857],
-      [246, 920, 58, 820, 30, 728],
+      [1417, 574, 1482, 576, 1482, 649],
+      [1482, 759, 1314, 806, 1104, 799],
+      [1044, 797, 1028, 818, 965, 818],
+      [902, 818, 890, 799, 831, 802],
+      [717, 808, 640, 818, 480, 858],
+      [256, 914, 46, 821, 46, 700],
+      [46, 620, 142, 602, 237, 639],
     ],
   );
   const bridge = route(
@@ -148,11 +151,13 @@ function islandScene(ctx, sky = '#f0fbff') {
       [745, 483, 520, 589, 424, 634],
     ],
   );
-  // Keep the traffic behind the foreground shrubs and bridge towers in city.svg.
+  // Keep vehicles behind the buildings, trees, shrubs and bridge towers.
   const occlusion = new Path2D(
     [
       'M282 908q12-76 84-11v10Z M589 878q29-86 112-10v12Z M1299 839q29-63 90-4v10Z',
-      'M0 646H64L95 767 28 794H0Z M1459 565H1536V692L1491 688Z',
+      'M137 647L182 597H255V748H156V654H143V647Z M1211 570Q1323 482 1413 507V535L1404 533V558L1396 557V703H1406V716H1211Z',
+      'M110 598c17 0 29 30 29 54a29 29 0 0 1-58 0c0-24 12-54 29-54Z M118 651a27 27 0 1 1 54 0a27 27 0 1 1-54 0',
+      'M1395 629a27 27 0 1 1 54 0a27 27 0 1 1-54 0 M1360 654a30 30 0 1 1 60 0a30 30 0 1 1-60 0',
       'M374 580H548L592 597 543 661H374Z M967 430Q1000 346 1047 391V440Z',
       'M680 510l6-133h8l24 155-14 6-13-115-1 84Z M830 449l4-137h9l25 154-15 7-14-117 1 88Z',
     ].join(' '),
@@ -162,7 +167,7 @@ function islandScene(ctx, sky = '#f0fbff') {
       const f = wrap(phase, 1),
         p = road(f);
       ctx.save();
-      ctx.globalAlpha = ease(f * 16) * ease((1 - f) * 16);
+      if (road === bridge || road === bridgeBack) ctx.globalAlpha = ease(f * 16) * ease((1 - f) * 16);
       vehicle(p, truck, size, paint);
       ctx.restore();
     }
