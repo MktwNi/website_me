@@ -54,7 +54,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
   }
   // Curved lanes and bridge approaches. Arc length in the ground plane
   // controls the wheels. Bends have a higher travel cost than the straight runs.
-  function route(start, segments, lane = 0) {
+  function route(start, segments, lane = 0, walking = false) {
     let samples = [start];
     for (const [a, b, c, d, x2, y2] of segments) {
       const [x1, y1] = samples.at(-1);
@@ -80,12 +80,13 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
       });
       if (lane < 0) samples.reverse();
     }
+    const projection = walking ? 1 : slope;
     const distance = [0],
       time = [0];
     for (let j = 1; j < samples.length; j++) {
       const [x, y] = samples[j],
         [px, py] = samples[j - 1];
-      distance.push(distance[j - 1] + hypot(x - px, (y - py) / slope));
+      distance.push(distance[j - 1] + hypot(x - px, (y - py) / projection));
     }
     function between(scale, v) {
       let a = 0,
@@ -105,11 +106,11 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
     function direction(d) {
       const [x, y] = at(d - 11),
         [u, v] = at(d + 11);
-      return Math.atan2((v - y) / slope, u - x);
+      return Math.atan2((v - y) / projection, u - x);
     }
     for (let i = 1; i < distance.length; i++) {
       const d = distance[i],
-        bend = 1 - cos(direction(d - 16) - direction(d + 16));
+        bend = walking ? 0 : 1 - cos(direction(d - 16) - direction(d + 16));
       time.push(time[i - 1] + (d - distance[i - 1]) * (1 + Math.min(2.7, 2.6 * bend)));
     }
     return (phase) => {
@@ -120,6 +121,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
         x,
         y,
         yaw: direction(d),
+        distance: d,
         roll: (d / distance.at(-1)) * TAU * Math.round(distance.at(-1) / (TAU * 6)),
       };
     };
@@ -1191,6 +1193,222 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
     ctx.restore();
   }
 
+  // ตัวมกรใช้หน่วยพิกัดเดียวกับแผนที่ จุดกำเนิดอยู่บนพื้นระหว่างรองเท้า
+  // วาดแยกศีรษะ แขน ขา และเครื่องมือ เพื่อให้แต่ละอาชีพมีท่าทางของตัวเอง
+  const ink = '#122b42', skin = '#ffcb94', white = '#fffefa';
+  // Only the static outlines are cached. Limb positions change on every frame.
+  const paths = new Map();
+  function shape(d, fill, stroke = ink, width = 2.6) {
+    if (!paths.has(d)) paths.set(d, new Path2D(d));
+    const p = paths.get(d);
+    if (fill) draw(p, fill);
+    if (stroke) draw(p, stroke, width);
+  }
+  function limb(points, color, size) {
+    line(points, ink, size + 4);
+    line(points, color, size);
+  }
+  function hand(x, y) {
+    dot(x, y, 6.4, 6.5, ink);
+    dot(x, y, 4.4, 4.5, skin);
+  }
+  function head(job, t, working) {
+    const helmet = job === 1 || job === 2;
+    const glance = working && job !== 1;
+    ctx.save();
+    ctx.translate(1, -85);
+    ctx.rotate(working ? (glance ? .085 : -.13) + .045 * sin(3.1*t) : .025);
+    // Side part, tortoiseshell glasses and smile shared by all outfits.
+    shape('M-27 3Q-39-37-5-39Q32-43 28 1L23 12H-20Z', '#172036');
+    shape('M-23 0C-34-9-34 12-22 11Q-16 23 2 24Q24 23 27 8L26-12Q15-28-5-24Q-23-24-23 0Z', skin);
+    shape('M-24 5L-29-10Q-35-34-9-37Q18-43 27-21L29-10Q18-12 9-22L13-15Q0-17-7-26Q-13-17-20-14Z', '#172036');
+    shape('M-25-16Q-22-33 0-34Q-19-29-18-19L-12-26Q-13-18-25-16Z', '#3b4860', null);
+    shape('M-4-33Q13-35 22-20Q11-29-4-33Z', '#39465a', null);
+    if (helmet) {
+      const shell = job === 1 ? '#ffbd24' : white;
+      const shade = job === 1 ? '#e68612' : '#aeced7';
+      shape('M-30-14Q-29-42-4-43Q22-45 29-20L27-15Z', shell);
+      shape('M-27-16Q-27-34-15-36L-19-24L16-24L25-17Z', shade, null);
+      shape('M-5-42Q-1-48 8-44L12-25H2Z', shell, ink, 2);
+      shape('M-32-20Q-1-26 31-21L37-16Q34-12-1-13L-31-12Q-36-14-32-20Z', shell);
+      line([[-25,-17],[-8,-19],[22,-18]],white,2.3);
+    }
+    for (const x of [-8, 16]) {
+      dot(x, 10, 5.5, 2.8, '#f49472');
+      dot(x, 1, 10, 7.6, '#ffdeba');
+      const eye = glance ? 4 : job === 1 && working ? -1 : 1;
+      if (wrap(t,3.5) > 3.35) line([[x-2,eye],[x+3,eye]],ink,2);
+      else {
+        dot(x+1, eye, 2.9, 3.9, '#161529');
+        dot(x+2, eye-1.5, .95, .95, white);
+      }
+    }
+    shape('M-18-4Q-9-8 1-4Q3 9-7 9Q-18 9-18-4ZM7-4Q17-8 26-4Q26 9 16 9Q6 9 7-4ZM1 0Q4-2 7 0M-18-2L-25-4',null,'#172032',2.4);
+    shape('M-16-9Q-10-13-4-10M10-10Q15-13 22-10',null,ink,2.4);
+    shape('M-3 13Q4 16 11 12Q5 23-3 13Z','#d56452','#903a32',1.5);
+    ctx.restore();
+  }
+
+  function uniform(job) {
+    const shirt = ['#84d9fa', '#f8772b', '#c1e83c', '#29456b'][job];
+    shape('M-17-53Q-14-63 0-64Q14-63 17-53L19-26Q1-22-18-26Z',shirt);
+    if (job === 0) {
+      shape('M-12-60L0-51L11-60L9-52L1-48L-8-51Z','#155387',null);
+      line([[0,-52],[0,-43]],ink,2);
+      line([[-9,-47],[-9,-39]],'#067969',3.6);
+      line([[-13,-43],[-5,-43]],'#067969',3.6);
+    } else if (job === 3) {
+      shape('M-8-61L1-33L9-60Z','#101f32',null);
+      shape('M-12-58L-7-55L-11-50L1-33L-6-59M11-57L8-53L11-50L1-34L7-58','#547198',null);
+      shape('M6-46Q7-54 16-52Q15-44 6-46','#85f1a8',null);
+    } else {
+      shape('M-9-61L0-41L9-61Z',ink,null);
+      line([[-10,-54],[-11,-32]],white,4);
+      line([[11,-54],[12,-32]],white,4);
+      line([[-16,-34],[16,-34]],white,4.5);
+      line([[0,-43],[0,-25]],ink,2);
+    }
+  }
+
+  // A lifted heel and a bending knee on the swing leg keep the other foot planted.
+  function leg(side, phase, walking, boots) {
+    const a = phase + (side < 0 ? PI : 0);
+    const lift = walking ? Math.max(0, -sin(a)) : 0;
+    const x = walking ? 15*cos(a) : side*9;
+    const y = -5 - 9*lift;
+    limb([[side*6,-28],[x*.5+side*3+lift*8,-17-lift*4],[x,y]],side<0?'#1d3048':'#354f71',9);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(lift*.38);
+    shape('M-6-3Q-1-7 4-4L10 0L10 4H-6Z',boots?'#754427':white,ink,2.5);
+    line([[-5,3],[9,3]],boots?'#dd9655':'#9dcadd',1.8);
+    ctx.restore();
+  }
+
+  const sleeves = ['#84d9fa', '#213d5b', '#1a4461', '#29456b'];
+  function arms(job, t, walking, phase) {
+    const arm = (points) => limb(points, sleeves[job], 9.5);
+    if (walking) {
+      const swing = 17*cos(phase);
+      const y = -32 - 5*abs(cos(phase));
+      arm([[-13,-52],[-14-swing*.6,-41],[-7-swing,y]]);
+      hand(-7-swing,y);
+    } else if (job === 1) {
+      // Signal a lift with one arm and hold the radio in the other.
+      const y = -64 + 9*sin(t*3);
+      arm([[15,-52],[26,-51],[36,y]]);
+      hand(37,y);
+      limb([[37,y],[42,y-8]],skin,4);
+      line([[-22,-54],[-27,-68]],ink,3);
+      shape('M-24-57H-10V-35H-24Z','#345968');
+      line([[-21,-52],[-13,-52]],'#ffe569',3);
+      arm([[-16,-51],[-24,-37],[-16,-43]]);
+      hand(-15,-43);
+    } else if (job === 3) {
+      // Type on the keyboard. The display faces Makorn.
+      arm([[16,-50],[22,-33],[32,-30]]);
+      hand(32,-30);
+      arm([[-14,-49],[-16,-33],[1,-35+sin(9*t)*3]]);
+      hand(4,-35+sin(9*t)*3);
+      shape('M-6-30H38V-24H0Z','#b9dbe5');
+      shape('M12-30L16-53H45L39-30Z','#dff4fc');
+      shape('M23-37L24-42H27L26-37ZM28-37L30-46H33L31-37ZM34-37L36-49H39L37-37Z','#0b837b',null);
+    } else {
+      const tablet = job === 2;
+      arm([[15,-50],[23,-41],[27,-32]]);
+      shape('M0-29L9-53L37-54L29-28Z',tablet?'#296482':'#ae6740');
+      if (tablet) {
+        shape('M14-36Q12-47 26-47Q26-36 14-36Z','#a0ec82',null);
+        line([[13,-36],[21,-42]],'#12745f',1.6);
+      } else {
+        shape('M4-32L11-50L33-51L27-31Z','#fffcdf',null);
+        line([[17,-50],[25,-50]],ink,4);
+        for (let j=0; j<3; j++) line([[12-j,-45+j*5],[26-j,-45+j*5]],'#6899ac',1.8);
+      }
+      hand(28,-31);
+      const x = 4 + 5*sin(t*4), y = -40 + 2.5*sin(8*t);
+      arm([[-15,-51],[-17,-35],[x,y]]);
+      limb([[x-10,y-11],[x+8,y+2]],tablet?white:'#ffd64c',2.3);
+      hand(x,y);
+    }
+  }
+
+  function drawMakorn(p, pose, t) {
+    const { job, walking, direction, age } = pose;
+    const size = wide ? 1.16 : 1.39;
+    const step = p.stride * direction;
+    const facing = walking ? (p.backwards ? -direction : direction) : (job === 1 || job === 3 ? -1 : 1);
+    const change = !walking && age < .52 ? sin(PI*age/.52) : 0;
+    const bounce = walking ? 2.6*abs(sin(step)) : 1.1*sin(t*3);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(facing*size, size);
+    dot(0,0,25,5,night?'#01142291':'#104b5f47');
+    ctx.translate(0,-change*5);
+    leg(-1,step,walking,job===1 || job===2);
+    leg(1,step,walking,job===1 || job===2);
+    ctx.translate(0,-bounce);
+    if (walking) {
+      // The far arm swings behind the torso and opposite the near arm.
+      const swing = 17*cos(step);
+      limb([[11,-52],[12+swing*.65,-41],[15+swing,-36]],sleeves[job],9.5);
+      hand(15+swing,-36);
+    }
+    uniform(job);
+    arms(job,t,walking,step);
+    head(job,t,!walking);
+    if (change > 0) {
+      ctx.globalAlpha = change;
+      for (const [x,y,r] of [[-39,-76,8],[41,-99,7],[-28,-116,5]]) {
+        ctx.save();
+        ctx.translate(x,y-10*age);
+        ctx.scale(r*change,r*change);
+        shape('M0-1Q0 0 1 0Q0 0 0 1Q0 0-1 0Q0 0 0-1','#ffe46b',white,.18);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  // A pavement offset from the upper lane on desktop. On the island the footpath
+  // uses the same crossing on both trips, branching at each end of the bridge.
+  function walkingPath(road) {
+    if (wide) {
+      const pavement = route([-90,407], road, 34, true);
+      const stops = [.194, .352, .675, .796];
+      return (part, fraction) => pavement(mix(stops[part], stops[part+1], fraction));
+    }
+    const ramp = [525, 704], landing = [941, 401];
+    const bridge = [
+      [525, 577, 594, 526, 695, 483],
+      [776, 447, 865, 416, ...landing],
+    ];
+    const northBank = [
+      [812, 417, 683, 408, 612, 399],
+    ];
+    const reverse = (origin, curves) => curves.map(([x1,y1,x2,y2],i) =>
+      [x2,y2,x1,y1,...(i ? curves[i-1].slice(-2) : origin)]).reverse();
+    const lanes = [
+      route([337,816], [[461,818,498,746,...ramp], ...bridge, ...northBank], 0, true),
+      route([612,399], [[767,382,976,410,1163,377]], 0, true),
+      route([1163,377], [[1060,372,998,379,...landing], ...reverse(ramp,bridge),
+        [552,797,699,764,829,756], [946,734,967,706,1030,743]], 0, true),
+    ];
+    return (part, fraction) => lanes[part](fraction);
+  }
+  function walker(road) {
+    const at = walkingPath(road);
+    return (pose, seconds) => {
+      if (!pose) return;
+      const part = Math.min(2, Math.floor(pose.position));
+      const p = at(part, pose.position - part);
+      p.backwards = cos(p.yaw) < 0;
+      // Cap the cadence for a long jump requested by the visitor.
+      p.stride = pose.fast ? seconds * PI * 4.5 : p.distance * PI / (wide ? 41 : 59);
+      drawMakorn(p, pose, seconds);
+    };
+  }
+
   // Desktop panorama. The lane coordinates follow #highway in wavePanorama.svg.
   function riverfront() {
     const road = [
@@ -1199,6 +1417,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
       [1545, 346, 1588, 376, 1950, 438],
       [2312, 500, 2420, 380, 2730, 407],
     ];
+    const walk = walker(road);
     const outbound = route([-90, 407], road, 12);
     const inbound = route([-90, 407], road, -12);
     const gold = ['#ffb619', '#de7408', '#ffed86'];
@@ -1212,7 +1431,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
       draw(t);
       ctx.restore();
     }
-    return (seconds) => {
+    return (seconds, pose) => {
       const t = wrap(seconds, cycle);
       const phase = t / cycle;
       ctx.clearRect(0, 0, 2640, 576);
@@ -1242,11 +1461,13 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
       vehicle(inbound(wrap(phase + 0.07, 1)), true, 1.02, teal);
       vehicle(inbound(wrap(phase + 0.36, 1)), false, 1.06, mint);
       vehicle(inbound(wrap(phase + 0.68, 1)), false, 1.06, gold);
+      walk(pose, seconds);
     };
   }
   if (wide) return riverfront();
 
-  return (seconds) => {
+  const walk = walker();
+  return (seconds, pose) => {
     const t = wrap(seconds, cycle);
     ctx.clearRect(0, 0, 1536, 1024);
     water(t);
@@ -1257,12 +1478,59 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
     steam(t);
     birds(t);
     if (night) evening(t);
+    walk(pose, seconds);
+  };
+}
+
+// Automatic tour, then stay with the chapter chosen by the visitor.
+// Closing the chapter resumes walking without reopening any text panels.
+function careerWalk(onArrival) {
+  const state = { position: 0, job: 0, direction: 1, walking: false, age: .6 };
+  let pinned = false, target = 0, speed = 0;
+  function go(index, manual, instant) {
+    pinned = manual;
+    target = index;
+    const gap = target - state.position;
+    if (!gap || instant) {
+      Object.assign(state,{position: index, job: index, walking: false, age: .6});
+      return;
+    }
+    state.direction = Math.sign(gap);
+    state.walking = true;
+    const duration = manual
+      ? Math.min(4.2, 2.35 * Math.abs(gap))
+      : [4.2, 5.6, 4.2][Math.min(index, state.job)];
+    state.fast = manual;
+    speed = Math.abs(gap) / duration;
+  }
+  function advance(dt) {
+    if (!state.walking) {
+      state.age += dt;
+      if (pinned || state.age < 4) return;
+      if (state.job === 3) state.direction = -1;
+      if (state.job === 0) state.direction = 1;
+      go(state.job + state.direction, false, false);
+    }
+    if (Math.abs(target - state.position) > dt * speed) {
+      state.position += dt * speed * state.direction;
+    } else {
+      Object.assign(state,{position: target, job: target, walking: false, age: 0});
+      if (!pinned) onArrival(target);
+    }
+  }
+  return {
+    state, advance,
+    choose(index, instant) {
+      if (index < 0) pinned = false;
+      else go(index, true, instant);
+    },
   };
 }
 
 // Suspend the independent scene clock when it is not visible. Resuming never
 // jumps through the time spent on another page or with the controls paused.
-function animateIsland(map, motion, signal) {
+function animateIsland(map, motion, signal, onArrival) {
+  const tour = careerWalk(onArrival);
   const canvas = $('.island-motion', map),
     control = $('.motion-toggle', map);
   const ctx = canvas.getContext('2d');
@@ -1278,8 +1546,10 @@ function animateIsland(map, motion, signal) {
     if (!canPlay()) return;
     if (last === null) last = now;
     if (now - last >= 1000 / 30 - 1) {
-      elapsed += Math.min(100, now - last) * 0.001;
-      renderFrame(elapsed);
+      const dt = Math.min(100, now - last) * 0.001;
+      elapsed += dt;
+      tour.advance(dt);
+      renderFrame(elapsed, tour.state);
       last = now;
     }
     request = requestAnimationFrame(frame);
@@ -1298,7 +1568,7 @@ function animateIsland(map, motion, signal) {
     canvas.width = wide ? 2640 : 1536;
     canvas.height = wide ? 576 : 1024;
     renderFrame = islandScene(ctx, getComputedStyle(map).getPropertyValue('--sky').trim(), wide);
-    renderFrame(elapsed);
+    renderFrame(elapsed, tour.state);
   }
   paint();
   control.hidden = false;
@@ -1337,4 +1607,8 @@ function animateIsland(map, motion, signal) {
     { once: true },
   );
   sync();
+  return (index, instant) => {
+    tour.choose(index, instant || !playing);
+    renderFrame(elapsed, tour.state);
+  };
 }

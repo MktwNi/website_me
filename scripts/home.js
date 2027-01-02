@@ -226,7 +226,7 @@ function waveHome() {
     ${notes ? `<div class="grove">${notes}</div>` : ''}
     <section class="journey" aria-label="เส้นทางการศึกษาและการทำงาน">
       <h2>เส้นทาง<span>อาชีพ</span></h2>
-      <div class="island" role="group" aria-label="เมืองจำลองเส้นทางชีวิตของมกร">
+      <div class="island" role="group" aria-label="มกรเดินไปทำงาน 4 จุด เลือกหมุดเพื่อหยุดดูงาน กดหมุดเดิมอีกครั้งเพื่อเดินต่อ">
         <picture>
           <source media="(min-width: 768px)" srcset="${assets.wavePanorama}" width="2640" height="576">
           <img src="${assets.waveIsland}" alt="เมืองจำลองริมแม่น้ำ มีมหาวิทยาลัย คลินิก ไซต์ก่อสร้างสายส่งไฟฟ้า โรงงาน และอาคารสำนักงาน" width="1536" height="1024">
@@ -343,7 +343,12 @@ function mountWave() {
     captions = $('.captions');
   mountWindFarm(hero, motion, signal);
   mountFieldNotes(motion, signal);
-  animateIsland($('.island'), motion, signal);
+  const visitStop = animateIsland($('.island'), motion, signal, (index) => {
+    // Keep a closed story closed and leave keyboard focus where the reader put it.
+    if (timeline?.querySelector('[aria-expanded="true"]') && !timeline.matches(':focus-within')) {
+      selectStop(index, false, true);
+    }
+  });
   let slide = 0,
     playing = !motion.matches,
     start;
@@ -446,7 +451,8 @@ function mountWave() {
     bodies.forEach((el) => observer.observe(el));
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
-  function selectStop(index, animate = false) {
+  function selectStop(index, animate = false, fromWalk = false) {
+    if (!fromWalk) visitStop?.(index, !animate);
     // The panorama shares one detail row. Swap its contents without collapsing the row.
     if (index >= 0 && timeline.querySelector('[aria-expanded="true"]') &&
         matchMedia($('.island source', main).media).matches) animate = false;
