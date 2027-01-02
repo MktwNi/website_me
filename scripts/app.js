@@ -1248,7 +1248,7 @@ function search() {
         (area.label + (area.slug === 'health' ? ' สาสุข' : '')).includes(term)
       ));
       rows.unshift(...matches.map((area) => ({
-        kind: 'projects', id: 'area/' + area.slug, title: area.label, tag: 'สายอาชีพ',
+        kind: 'projects', id: 'area/' + area.slug, title: area.label, tag: 'สายงาน',
       })));
     }
     if (

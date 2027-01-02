@@ -115,7 +115,7 @@ function expertiseSection() {
     .join('');
   const rowCount = topics.length + topics.filter((t) => t.group).length;
   return `<section id="expertise" aria-labelledby="expertise-title">
-    <div class="expertise-heading"><h2 id="expertise-title">ทักษะจาก 4 สายอาชีพ</h2>
+    <div class="expertise-heading"><h2 id="expertise-title">ทักษะจาก 4 สายงาน</h2>
       ${published('certificates').length ? `<a href="#certificates">${icon('medal', 19)} ดูใบรับรอง ${icon('arrow-right', 17)}</a>` : ''}
     </div>
     <div class="expertise-grid" style="--topic-rows:${rowCount}">${rows}</div>

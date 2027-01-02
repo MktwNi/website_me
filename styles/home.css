@@ -14,7 +14,7 @@
 .cv-lead img {
   background: transparent;
 }
-/* เมนูเลือกสายอาชีพแยกจากตัวกรองบทบาทในผลงาน */
+/* เมนูเลือกสายงานแยกจากตัวกรองบทบาทในผลงาน */
 .career-nav {
   display: grid;
   grid-template-columns: 1fr 1fr 1.3fr .85fr;

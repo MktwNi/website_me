@@ -3,7 +3,7 @@ function fieldNotes(notes) {
   if (!notes.length) return '';
   return `<section class="fieldnotes" aria-labelledby="field-title">
     <div class="field-heading">
-      <h2 id="field-title">${notes.length} <span>สายอาชีพ</span></h2>
+      <h2 id="field-title">${notes.length} <span>สายงาน</span></h2>
     </div>
     <div class="field-grid">${notes
       .map(

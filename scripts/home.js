@@ -104,10 +104,10 @@ function waveAreas(projects) {
   }).filter((area) => area.community || area.rows.length);
 }
 
-// ให้ผู้ชมเลือกตามสายอาชีพได้โดยไม่เปลี่ยนหมวดงานหรือยอดโครงการ
+// ให้ผู้ชมเลือกตามสายงานได้โดยไม่เปลี่ยนหมวดงานหรือยอดโครงการ
 function careerNav(areas, active = '') {
   if (!areas.length) return '';
-  return `<nav class="career-nav" aria-label="ดูตามสายอาชีพ">${areas.map((area, i) =>
+  return `<nav class="career-nav" aria-label="ดูตามสายงาน">${areas.map((area, i) =>
     `<a href="${area.href}"${area.slug === active ? ' aria-current="page"' : ''}><span>${twoDigits(i + 1)}</span>${e(area.label)}</a>`
   ).join('')}</nav>`;
 }
