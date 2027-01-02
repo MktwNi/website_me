@@ -3527,8 +3527,15 @@ fieldset small {
   box-shadow: 0 0 0 .07em white;
 }
 
+/* ใช้โลโก้ ChatGPT ทั้งชุดตามธีม โดยเก็บพื้นที่ว่างรอบภาพไว้ */
+.skill-mark.skill-chatgpt { width: 6.52em; max-width: 100%; height: 2em }
+.skill-chatgpt img { width: 100%; height: 100%; object-fit: contain; display: block }
+.skill-chatgpt img:last-child,
+[data-theme='dark'] .skill-chatgpt img:first-child { display: none }
+[data-theme='dark'] .skill-chatgpt img:last-child { display: block }
+
 /* ชื่ออยู่ในภาพแล้ว เก็บข้อความไว้สำหรับค้นหาและอ่านออกเสียง */
-.skill-wordmark + span, .skill-set .mark-net span {
+.skill-wordmark + span, .skill-set :is(.mark-net, .mark-chat) span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -3538,7 +3545,7 @@ fieldset small {
 }
 
 .skill-set .mark-uat { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
-.skill-set :is(.mark-chat, .mark-charts) { color: var(--blue) }
+.skill-set .mark-charts { color: var(--blue) }
 .skill-set :is(.mark-iso, .mark-lca, .mark-scope) { color: var(--cfo) }
 .skill-set .mark-sql { color: #1369a4 }
 .skill-set .mark-node { color: #347335 }
