@@ -835,3 +835,10 @@
     align-self: center;
   }
 }
+
+/* Use the site theme for a badge, even when the standalone profile CSS is loaded. */
+[data-theme='dark'] .reader:has(.badge-proof) {
+  --ink: inherit;
+  --line: inherit;
+  --teal: var(--blue);
+}
