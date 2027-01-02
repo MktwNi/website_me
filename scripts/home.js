@@ -115,7 +115,7 @@ function careerNav(areas, active = '') {
 // งานภาคสนามเป็นส่วนหนึ่งของการศึกษา ไม่นับเป็นโครงการรับจ้างเพิ่ม
 function communityStory(course) {
   return `<article class="community-story">
-    ${assets.fieldwork ? `<figure><img src="${assets.fieldwork}" alt="ลงพื้นที่สำรวจชุมชนบางกะพี้"><figcaption>ชุมชนบางกะพี้ · ${e(course.tag)}</figcaption></figure>` : ''}
+    ${assets.fieldwork ? `<figure><img src="${assets.fieldwork}" alt="ลงพื้นที่สำรวจชุมชนบางกะพี้"><figcaption>ลงพื้นที่ชุมชนบางกะพี้กับ${e(course.tag)}</figcaption></figure>` : ''}
     <div>
       <h2>จากข้อมูลชุมชนสู่สื่อสุขภาพสำหรับผู้สูงอายุ</h2>
       <p>ระหว่างเรียนสาธารณสุขชุมชน ผมลงพื้นที่บางกะพี้เพื่อสำรวจข้อมูลสุขภาพ แล้วเลือกประเด็นที่เกี่ยวข้องกับผู้สูงอายุมาทำสื่อการสอน</p>
@@ -148,7 +148,7 @@ function waveHome() {
   const areas = waveAreas(projects);
   const slides = [{
     src: assets.city, alt: '', href: '#about',
-    title: 'สาธารณสุข · ความปลอดภัย\nเทคโนโลยีและธุรกิจ · คาร์บอน',
+    title: 'สาธารณสุข\u2003ความปลอดภัย\nเทคโนโลยีและธุรกิจ\u2003คาร์บอน',
   }];
   for (const { slide, href, rows, community } of areas) {
     const cover = rows[0];

@@ -447,7 +447,7 @@ function cv() {
     `<div class="cv">
     <div class="cv-lead"><img src="${profile.photo || assets.portrait}" alt=""><div>
     <h2>มกรธวัช นิธิวริศวรกุล</h2><div>Makorntawat Nithiwaritworakun</div>
-    <p>หัวหน้าผู้ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร<br>สาธารณสุข · ความปลอดภัย · เทคโนโลยีและธุรกิจ · คาร์บอน</p>
+    <p>หัวหน้าผู้ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร<br><span>สาธารณสุข</span>&emsp;<span>ความปลอดภัย</span>&emsp;<span>เทคโนโลยีและธุรกิจ</span>&emsp;<span>คาร์บอน</span></p>
     ${profileLocation()}
     ${profile.email ? e(profile.email) : ''}</div></div>
     ${affiliationCV()}
@@ -524,8 +524,8 @@ function agendaMedia(r) {
 function eventPhotos(r, photos) {
   if (!photos.length) return '';
   const source = coverSources.find(([key]) => key === 'poster-' + r.id);
-  const context = r.id === 'green-skills' ? 'สำรวจพื้นที่ช่วงเช้า · สวนต้องก้าว จ.สระบุรี'
-    : r.id === 'carbonform' ? 'เวิร์กช็อป PEA · 17 ต.ค. 2568' : '';
+  const context = r.id === 'green-skills' ? 'สำรวจพื้นที่ช่วงเช้าที่สวนต้องก้าว จ.สระบุรี'
+    : r.id === 'carbonform' ? 'เวิร์กช็อป PEA วันที่ 17 ต.ค. 2568' : '';
   const fromOffice = photos.filter(([key]) => key.startsWith('event-sk-') ||
     key === 'event-ny-lecture' || key === 'event-ny-group').length;
   const credit = fromOffice === photos.length ? 'ภาพจาก' : fromOffice > 1 ? 'ภาพ 1–2 จาก' : 'ภาพแรกจาก';
@@ -536,7 +536,7 @@ function eventPhotos(r, photos) {
   return `<figure class="event-album">
     <div class="event-photos${photos.length > 3 ? ' event-grid' : ''}">${thumbnails}</div>
     <figcaption class="event-credit">
-      <span>${photos.length > 1 ? 'กดดูภาพเต็ม · ' + photos.length + ' ภาพ' : 'กดดูภาพเต็ม'}</span>
+      <span>${photos.length > 1 ? 'กดดูภาพเต็มทั้ง ' + photos.length + ' ภาพ' : 'กดดูภาพเต็ม'}</span>
       ${context ? '<span>' + context + '</span>' : ''}
       ${fromOffice && source?.[3] ? `<span>${credit} <a href="${e(source[3])}" target="_blank" rel="noopener noreferrer">${e(source[2])}</a></span>` : ''}
     </figcaption>

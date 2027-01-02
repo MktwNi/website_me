@@ -57,6 +57,7 @@ body.reader .lead img {
   color: var(--teal); font-size: 15px; font-weight: 500;
   margin-bottom: 10px;
 }
+.reader .topic span { display: inline-block }
 .reader .topic::before {
   content:""; display:inline-block; width:25px; height:4px;
   margin:0 9px 4px 0; background:#f4b836; border-radius:2px;
@@ -82,6 +83,21 @@ body.reader .lead img {
 .reader aside { margin-top:24px; border-top:1px solid var(--line); padding-top:24px }
 .reader ul { padding-left:1.1em; font-size:16px }
 .reader ul li { margin-top:10px }
+.reader .report-links { list-style: none; padding: 0 }
+.reader .report-links a {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  gap: .65em;
+  align-items: baseline;
+  text-decoration: none;
+}
+.reader .report-links a span:first-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.reader .report-links a span:last-child { text-decoration: underline }
+.reader .report-links a:hover span { text-decoration: underline }
 .reader .backlink { display:inline-block; margin-top:28px }
 .reader footer {
   background:#0b3045; padding:32px max(5%, (100% - 1160px) / 2);
