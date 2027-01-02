@@ -1061,9 +1061,12 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
 
   // The illustrated base includes the towers and the complete hillside.
   // Draw only the blades and the hub at each tower's pivot.
-  const rotors = [
+  const rotors = wide ? [
     [1238, 155, 57, 1.38, 4],
     [1345, 188, 50, 1.12, 5],
+  ] : [
+    [1189, 155, 42, 1.38, 4],
+    [1274, 188, 39, 1.12, 5],
   ];
   function wind(t) {
     for (const [x, y, r, a, turns] of rotors) {
@@ -1156,8 +1159,8 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     for (const [x, y] of [
       [140, 165],
       [423, 198],
-      [1103, 176],
-      [1137, 176],
+      [1087, 517],
+      [1121, 517],
     ]) {
       light(x, y, 10, '#ff915a', 0.25 + 0.72 * Math.pow(0.5 + 0.5 * cos(PI * t + x), 3));
     }
@@ -1228,10 +1231,12 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     shape('M45 60Q119 47 199 56L215 68Q216 75 192 74Q135 68 50 79Q40 78 45 60Z',
       gradient(120,54,120,77,gloss,base,shadow));
   }
+  // ลำดับตรงกับหมุดใน home.js ใช้บทบาทเดียวกันทั้งตอนเดินและตอนทำงาน
+  const role = { health: 0, safety: 1, business: 2, verifier: 3 };
   function portrait(job, time, walking) {
     const { head, eyes, neck } = guide.rig;
     ctx.save();
-    const nod = walking ? 0 : (job === 1 ? -.07 : .075) + .024 * sin(time * 3);
+    const nod = walking ? 0 : (job === role.safety ? -.07 : .075) + .024 * sin(time * 3);
     turn(...neck, nod);
     layer(head);
     if (wrap(time, 3.5) > 3.36) {
@@ -1244,13 +1249,13 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
         ctx.restore();
       }
     }
-    if (job === 1 || job === 2) hardHat(job === 1);
+    if (job === role.safety || job === role.verifier) hardHat(job === role.safety);
     ctx.restore();
   }
 
   function trousers(job) {
     const shoe = (side) => {
-      if (job !== 1 && job !== 2) return;
+      if (job !== role.safety && job !== role.verifier) return;
       ctx.save();
       ctx.translate(side < 0 ? 103 : 153, 391);
       ctx.scale(side, 1);
@@ -1266,13 +1271,13 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     shoe(1);
   }
   function uniform(job) {
-    if (job === 3) {
+    if (job === role.business) {
       layer('M78 174L110 157H146L176 175L181 228L175 298L154 305H60L78 222Z');
       return;
     }
-    const polo = job === 0;
+    const polo = job === role.health;
     const colors = polo ? ['#459ccc','#9edff7','#5eaad5'] :
-      job === 1 ? ['#ca4f17','#ffa43a','#ec6521'] : ['#76a723','#d5ed47','#91be28'];
+      job === role.safety ? ['#ca4f17','#ffa43a','#ec6521'] : ['#76a723','#d5ed47','#91be28'];
     shape('M79 174L109 160H146L177 174L185 300Q136 314 69 300Z',
       gradient(70,219,185,219,...colors));
     shape('M104 161H151L129 196Z','#ffba86',ink,3);
@@ -1290,8 +1295,8 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
 
   function sleeve(job, points) {
     line(points, ink, 42);
-    line(points, job === 0 ? '#539bc3' : '#1a213b', 34);
-    line(points, job === 0 ? '#94d9f7' : '#2a3255', 25);
+    line(points, job === role.health ? '#539bc3' : '#1a213b', 34);
+    line(points, job === role.health ? '#94d9f7' : '#2a3255', 25);
   }
   function hand(x, y, angle = 0) {
     ctx.save();
@@ -1304,7 +1309,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     ctx.restore();
   }
   function arms(job, t) {
-    if (job === 1) {
+    if (job === role.safety) {
       // ส่งสัญญาณให้ทีมยกของด้วยมือข้างเดียวกับที่โบกทักทาย
       sleeve(job, [[82,195],[52,211]]);
       ctx.save();
@@ -1316,7 +1321,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       shape('M140 204H177V259H140Z','#334365');
       line([[148,215],[167,215]],'#ffda69',6);
       hand(168,245,2.8);
-    } else if (job === 3) {
+    } else if (job === role.business) {
       sleeve(job, [[182,205],[197,250],[173,268]]);
       sleeve(job, [[80,194],[64,255],[114,258]]);
       hand(119,257+6*sin(9*t));
@@ -1324,7 +1329,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       shape('M135 269L149 212H244L231 269Z',gradient(150,200,239,269,white,'#a5c4d2'));
       shape('M168 255L171 240H180L177 255ZM184 255L189 232H198L193 255ZM200 255L207 222H216L209 255Z','#097d76',null);
     } else {
-      const tablet = job === 2;
+      const tablet = job === role.verifier;
       sleeve(job, [[173,194],[196,234],[202,266]]);
       shape(tablet ? 'M126 275L151 209L229 212L202 279Z' : 'M111 277L141 202L230 205L202 282Z',tablet?'#284459':'#a4673b');
       if (tablet) {
@@ -1389,7 +1394,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       shape('M152 131Q169 135 184 128Q174 152 159 141Z','#a73938','#6b2c25',2.3);
       shape('M157 133L181 130Q172 138 159 136Z',white,null);
     }
-    if (job === 1 || job === 2) hardHat(job === 1);
+    if (job === role.safety || job === role.verifier) hardHat(job === role.safety);
     ctx.restore();
   }
 
@@ -1409,7 +1414,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     ctx.save();
     ctx.translate(foot.x, foot.y);
     ctx.rotate(foot.roll);
-    const boot = job === 1 || job === 2;
+    const boot = job === role.safety || job === role.verifier;
     const leather = boot ? '#965a39' : white;
     ctx.scale(.60 + .40*near, 1);
     ctx.translate(-10*(1-near),0);
@@ -1422,10 +1427,10 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
   }
 
   function walkingShirt(job, down) {
-    const polo = job === 0, suit = job === 3;
+    const polo = job === role.health, suit = job === role.business;
     const colors = [
       ['#5199ca','#a6dffa','#599ac8'], ['#c84716','#ff9f32','#f07524'],
-      ['#87b11d','#d7f147','#92c12b'], ['#12182f','#2d3759','#1a203b'],
+      ['#12182f','#2d3759','#1a203b'], ['#87b11d','#d7f147','#92c12b'],
     ][job];
     shape('M82 180Q116 151 161 168Q186 190 179 235L184 298Q122 312 72 298Z',
       gradient(73,210,188,215,...colors));
@@ -1606,6 +1611,21 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     };
   }
 
+  // Match the SVG group transforms for the office and factory in each layout.
+  function at(x, y, draw, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    draw(t);
+    ctx.restore();
+  }
+  function workplaces(t) {
+    const office = wide ? [630, -358] : [10, -340];
+    const factory = wide ? [1045, -18] : [-16, 341];
+    at(...office, officeGlass, t);
+    at(...factory, wind, t);
+    at(...factory, steam, t);
+  }
+
   // Desktop panorama. The lane coordinates follow #highway in wavePanorama.svg.
   function riverfront() {
     const road = [
@@ -1622,12 +1642,6 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     const mint = ['#50b69e', '#126f77', '#c9ec98'];
     const navy = ['#23619e', '#113f6a', '#b8e3ff'];
     const lamps = [[309, 369], [609, 365], [2059, 380], [2294, 366], [1188, 125], [1452, 125]];
-    function at(x, y, draw, t) {
-      ctx.save();
-      ctx.translate(x, y);
-      draw(t);
-      ctx.restore();
-    }
     return (seconds, pose) => {
       const t = wrap(seconds, cycle);
       const phase = t / cycle;
@@ -1643,9 +1657,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       ctx.globalAlpha = 1;
       ferry(t, true);
       ferry(t, false);
-      at(1066, -358, officeGlass, t);
-      at(615, -18, wind, t);
-      at(615, -18, steam, t);
+      workplaces(t);
       at(630, 2, birds, t);
       at(575, -26, lift, t);
       if (night) {
@@ -1669,9 +1681,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     water(t);
     traffic(t);
     lift(t);
-    wind(t);
-    officeGlass(t);
-    steam(t);
+    workplaces(t);
     birds(t);
     if (night) evening(t);
     walk(pose, seconds);

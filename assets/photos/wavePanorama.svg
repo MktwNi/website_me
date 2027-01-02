@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2640 576" width="2640" height="576" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <title>เส้นทางอาชีพ | จากสาธารณสุขสู่งานคาร์บอนและระบบข้อมูล</title>
+  <title>เส้นทางอาชีพของมกร จากสาธารณสุข สู่ความปลอดภัย พัฒนาธุรกิจ และทวนสอบก๊าซเรือนกระจก</title>
   <style>
     /* The host image supplies the page's color scheme, including on file URLs. */
     .ink { stroke:#145164; stroke-width:5 }
@@ -197,8 +197,8 @@
     <path d="M898 350v25m-22 0h44"/>
   </g>
   </g>
-  <g transform="translate(615 -18)">
-  <!-- 03 | rooftop solar and carbon accounting -->
+  <g transform="translate(1045 -18)">
+  <!-- 04 | greenhouse gas verification -->
   <use xlink:href="#rotor-pole" x="1238" y="155"/>
   <use xlink:href="#rotor-pole" x="1345" y="188"/>
   <g transform="translate(0 48) scale(1 .8)">
@@ -223,8 +223,8 @@
   </g>
   </g>
   <use xlink:href="#grove" x="2059" y="354"/>
-  <g transform="translate(1066 -358)">
-  <!-- 04 | offices overlooking the river, dashboard on the facade -->
+  <g transform="translate(630 -358)">
+  <!-- 03 | business development -->
   <ellipse class="shadow" cx="1195" cy="712" rx="223" ry="21"/>
   <g class="ink">
     <path class="glass" d="M1000 558h181v148h-181Z"/>

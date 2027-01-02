@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" width="1536" height="1024" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <title>เส้นทางอาชีพ | เมืองสองฝั่งแม่น้ำ</title>
+  <title>เส้นทางอาชีพของมกร จากสาธารณสุข สู่ความปลอดภัย พัฒนาธุรกิจ และทวนสอบก๊าซเรือนกระจก</title>
   <style>
     /* The host image supplies the page's color scheme, including on file URLs. */
     .ink { stroke:#145164; stroke-width:5 }
@@ -178,28 +178,27 @@
     <path class="paper" d="M680 510l6-133h8l24 155-14 6-13-115-1 84Zm150-61 4-137h9l25 154-15 7-14-117 1 88Z"/>
     <path class="gold" d="M682 378l8-25 8 25Zm148-66 8-24 9 24Z"/>
   </g>
-  <!-- 03 | rooftop solar and carbon accounting -->
-  <use xlink:href="#rotor-pole" x="1238" y="155"/>
-  <use xlink:href="#rotor-pole" x="1345" y="188"/>
-  <g transform="translate(0 48) scale(1 .8)">
-    <g class="ink">
-      <path class="paper" d="M1091 335l4-175h17l4 175m9 0 4-175h17l4 175"/>
-      <path class="teal" d="M1095 182h17v28h-17zm34 0h17v28h-17z"/>
-      <path class="shade" d="M1049 293l119-48 201 19v124l-120 21H1049Z"/>
-      <path class="paper" d="M1006 398v-85l90-46v46l89-46v46l92-46v131Z"/>
-      <path class="teal" d="M1096 267l69-20 81 2-61 18-89 46Zm89 46 92-46 79-16-86-2-85 18Zm92-46 79-16v125l-79 22Z"/>
-      <path class="fine" d="M1011 326h262"/>
-      <path class="glass fine" d="M1029 348h49v29h-49zm160 0h63v29h-63z"/>
-      <path class="fine" d="M1053 348v29m167-29v29"/>
-      <path class="leaf" d="M1111 379c-7-38 26-45 61-45-4 35-20 58-61 45Z"/>
-      <path d="m1104 388 44-33"/>
-      <path class="glass" d="M1307 323q0-14 34-14t34 14v73q0 14-34 14t-34-14Z"/>
-      <ellipse class="paper" cx="1341" cy="323" rx="34" ry="12"/>
-      <path class="paper" d="M1375 337q0-13 27-13t27 13v58q0 12-27 12t-27-12Z"/>
-      <ellipse class="shade" cx="1402" cy="337" rx="27" ry="10"/>
-    </g>
-    <path class="edge" d="M999 410h426"/>
-    <use xlink:href="#shrubs" transform="translate(1363 411) scale(.6)"/>
+  <g transform="translate(10 -340)">
+  <!-- 03 | business development -->
+  <ellipse class="shadow" cx="1195" cy="712" rx="223" ry="21"/>
+  <g class="ink">
+    <path class="glass" d="M1000 558h181v148h-181Z"/>
+    <path class="teal" d="M1000 556q95-70 187-27l-7 41q-86-24-180 19Z"/>
+    <path class="paper" d="M983 556Q1093 489 1199 525v28q-109-33-216 31Z"/>
+    <path class="glass" d="M1223 579q103-60 173-40v167h-173Z"/>
+    <path class="teal" d="M1211 584q112-88 193-66v40q-82-17-193 66Z"/>
+    <path class="paper" d="M1211 570q112-88 202-63v28q-90-25-202 63Z"/>
+    <path class="fine" d="M1001 613q69-32 145-27m-145 68q69-30 145-25m-119-49v120m40-133v133m41-138v138m141-53q78-56 147-52m-147 95q78-55 147-50m-104-51v109m35-128v127m35-137v137"/>
+    <path class="paper" d="M1132 568h131v139h-131Z"/>
+    <path class="fine shade" d="M1175 706v-37h44v37m-22-36v35"/>
+    <path class="cross" stroke="none" d="M1153 649v-20h14v20Zm25 0v-35h14v35Zm25 0v-29h14v29Zm25 0v-47h14v47Z"/>
+    <path d="M1156 614l26-19 21 9 31-25m-19 1 20-2-1 18"/>
+    <path class="shade" d="M985 703h421v13H985Z"/>
+  </g>
+  <use xlink:href="#tree" x="1001" y="717" color="#8fd7b3"/>
+  <use xlink:href="#shrubs" transform="translate(1014 719) scale(.74)"/>
+  <use xlink:href="#round" transform="translate(1390 702) scale(.83)" color="#c1e578"/>
+  <use xlink:href="#shrubs" transform="translate(1277 718) scale(.71)"/>
   </g>
   <ellipse class="edge paper" cx="965" cy="787" rx="55" ry="15"/>
   <ellipse class="leaf" cx="965" cy="784" rx="42" ry="10"/>
@@ -243,26 +242,31 @@
   <use xlink:href="#shrubs" transform="translate(423 742) scale(.7)"/>
   <use xlink:href="#shrubs" transform="translate(607 764) scale(.60)"/>
   <use xlink:href="#shrubs" transform="translate(750 730) scale(.7)"/>
-  <!-- 04 | offices overlooking the river, dashboard on the facade -->
-  <ellipse class="shadow" cx="1195" cy="712" rx="223" ry="21"/>
-  <g class="ink">
-    <path class="glass" d="M1000 558h181v148h-181Z"/>
-    <path class="teal" d="M1000 556q95-70 187-27l-7 41q-86-24-180 19Z"/>
-    <path class="paper" d="M983 556Q1093 489 1199 525v28q-109-33-216 31Z"/>
-    <path class="glass" d="M1223 579q103-60 173-40v167h-173Z"/>
-    <path class="teal" d="M1211 584q112-88 193-66v40q-82-17-193 66Z"/>
-    <path class="paper" d="M1211 570q112-88 202-63v28q-90-25-202 63Z"/>
-    <path class="fine" d="M1001 613q69-32 145-27m-145 68q69-30 145-25m-119-49v120m40-133v133m41-138v138m141-53q78-56 147-52m-147 95q78-55 147-50m-104-51v109m35-128v127m35-137v137"/>
-    <path class="paper" d="M1132 568h131v139h-131Z"/>
-    <path class="fine shade" d="M1175 706v-37h44v37m-22-36v35"/>
-    <path class="cross" stroke="none" d="M1153 649v-20h14v20Zm25 0v-35h14v35Zm25 0v-29h14v29Zm25 0v-47h14v47Z"/>
-    <path d="M1156 614l26-19 21 9 31-25m-19 1 20-2-1 18"/>
-    <path class="shade" d="M985 703h421v13H985Z"/>
+  <g transform="translate(-16 341)">
+  <!-- 04 | greenhouse gas verification -->
+  <use xlink:href="#rotor-pole" x="1189" y="155"/>
+  <use xlink:href="#rotor-pole" x="1274" y="188"/>
+  <g transform="translate(0 48) scale(1 .8)">
+    <g class="ink">
+      <path class="paper" d="M1091 335l4-175h17l4 175m9 0 4-175h17l4 175"/>
+      <path class="teal" d="M1095 182h17v28h-17zm34 0h17v28h-17z"/>
+      <path class="shade" d="M1049 293l119-48 201 19v124l-120 21H1049Z"/>
+      <path class="paper" d="M1006 398v-85l90-46v46l89-46v46l92-46v131Z"/>
+      <path class="teal" d="M1096 267l69-20 81 2-61 18-89 46Zm89 46 92-46 79-16-86-2-85 18Zm92-46 79-16v125l-79 22Z"/>
+      <path class="fine" d="M1011 326h262"/>
+      <path class="glass fine" d="M1029 348h49v29h-49zm160 0h63v29h-63z"/>
+      <path class="fine" d="M1053 348v29m167-29v29"/>
+      <path class="leaf" d="M1111 379c-7-38 26-45 61-45-4 35-20 58-61 45Z"/>
+      <path d="m1104 388 44-33"/>
+      <path class="glass" d="M1307 323q0-14 34-14t34 14v73q0 14-34 14t-34-14Z"/>
+      <ellipse class="paper" cx="1341" cy="323" rx="34" ry="12"/>
+      <path class="paper" d="M1375 337q0-13 27-13t27 13v58q0 12-27 12t-27-12Z"/>
+      <ellipse class="shade" cx="1402" cy="337" rx="27" ry="10"/>
+    </g>
+    <path class="edge" d="M999 410h426"/>
+    <use xlink:href="#shrubs" transform="translate(1363 411) scale(.6)"/>
   </g>
-  <use xlink:href="#tree" x="1001" y="717" color="#8fd7b3"/>
-  <use xlink:href="#shrubs" transform="translate(1014 719) scale(.74)"/>
-  <use xlink:href="#round" transform="translate(1390 702) scale(.83)" color="#c1e578"/>
-  <use xlink:href="#shrubs" transform="translate(1277 718) scale(.71)"/>
+  </g>
   <use xlink:href="#lamp" x="206" y="810"/>
   <use xlink:href="#lamp" x="399" y="812"/>
   <use xlink:href="#lamp" x="841" y="745"/>

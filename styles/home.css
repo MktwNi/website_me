@@ -819,13 +819,13 @@
   left: 32.3%;
   top: 30%;
 }
-.island-pin.factory {
-  left: 67.3%;
-  top: 28%;
-}
 .island-pin.office {
-  left: 77.95%;
-  top: 55%;
+  left: 84.4%;
+  top: 18.9%;
+}
+.island-pin.factory {
+  left: 90.6%;
+  top: 62%;
 }
 .island-pin:before {
   content: '';
@@ -928,8 +928,8 @@
   .island .island-pin span { font-size: clamp(14px, 1.25vw, 22px); }
   .island-pin.campus { left: 13.9%; top: 27.8%; }
   .island-pin.power { left: 32.7%; top: 28.3%; }
-  .island-pin.factory { left: 62.8%; top: 38.9%; }
-  .island-pin.office { left: 85.7%; top: 28.6%; }
+  .island-pin.office { left: 64.1%; top: 29.2%; }
+  .island-pin.factory { left: 82%; top: 27%; }
   .stops {
     display: grid;
     grid-template-columns: repeat(var(--stop-count, 4), minmax(0, 1fr));
@@ -994,6 +994,12 @@
     padding-left: clamp(18px, 2vw, 38px);
     border-left: 1px solid var(--track);
     margin: 0;
+  }
+}
+@media (min-width: 768px) and (max-width: 830px) {
+  .stop-name {
+    font-size: 15px;
+    padding-inline: 2px;
   }
 }
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {

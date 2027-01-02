@@ -129,41 +129,43 @@ function waveHome() {
     {
       row: degree,
       place: 'campus',
-      title: 'การศึกษาด้านสาธารณสุข',
+      title: 'เจ้าหน้าที่สาธารณสุข',
       photo: 'fieldwork',
-      caption: 'ชุมชนบางกะพี้',
+      caption: 'ลงพื้นที่ชุมชนบางกะพี้',
       story:
         degree &&
-        `${degree.date ? 'ปี ' + degree.date.replace(/\s*–\s*/g, '–') + ' ' : ''}ศึกษา${courseInfo(degree).field}ที่${degree.tag} และลงพื้นที่ทำงานอนามัยในชุมชนบางกะพี้`,
+        `ตอนเรียน${courseInfo(degree).field} ผมลงพื้นที่สำรวจชุมชนบางกะพี้และทำสื่อสุขภาพสำหรับผู้สูงอายุ`,
       link: 'ดูประวัติการศึกษา',
     },
     {
       row: projects.find((r) => r.id === 'p2'),
       place: 'power',
-      title: 'ความปลอดภัยในงานสายส่ง',
+      title: 'เจ้าหน้าที่ความปลอดภัย',
       photo: 'classroom',
       caption: 'อบรมทีมหน้างาน',
-      story: 'จัดตั้งแผนกความปลอดภัย วิเคราะห์ความเสี่ยงและวางแผนอบรมทีมก่อสร้างสายส่งไฟฟ้า 115 kV',
+      story:
+        'ผมตั้งแผนกความปลอดภัย วิเคราะห์อันตรายก่อนเริ่มงาน และวางแผนอบรมทีมก่อสร้างสายส่งไฟฟ้า 115 kV',
       link: 'ดูงานความปลอดภัย',
+    },
+    {
+      row: projects.find((r) => r.id === 'gcc-operations'),
+      place: 'office',
+      title: 'ที่ปรึกษาด้านพัฒนาธุรกิจ',
+      photo: 'gcc-dashboard',
+      caption: 'ระบบติดตามงานขายของ GCC ที่ใช้ข้อมูลตัวอย่าง',
+      story:
+        'ผมศึกษาตลาดบริการคาร์บอนให้ GCC และพัฒนาระบบให้ทีมขายดูได้ว่าเสนอราคาอะไรไปแล้ว และต้องติดตามลูกค้าเมื่อไร',
+      link: 'ดูระบบติดตามงานขาย',
     },
     {
       row: projects.find((r) => r.id === 'p3'),
       place: 'factory',
-      title: 'การทวนสอบคาร์บอนขององค์กร',
+      title: 'ผู้ทวนสอบก๊าซเรือนกระจก',
       photo: 'site-walkthrough',
       caption: 'ลงพื้นที่ทวนสอบ CFO',
       story:
-        'นำทีมทวนสอบ CFO ลงพื้นที่ตรวจหลักฐาน เทียบข้อมูลกับรายงานการปล่อยก๊าซ และติดตามการแก้ไข',
+        'ผมนำทีมลงพื้นที่ทวนสอบ CFO โดยเทียบตัวเลขในรายงานกับหลักฐานหน้างาน เช่น บันทึกการเติมสารทำความเย็น',
       link: 'ดูตารางทวนสอบ 13 สาขา',
-    },
-    {
-      row: projects.find((r) => r.id === 'tourism'),
-      place: 'office',
-      title: 'ระบบข้อมูลและแดชบอร์ด',
-      photo: 'tourism-desk',
-      caption: 'แดชบอร์ดคาร์บอน',
-      story: 'จัดทำแดชบอร์ดเพื่อเปรียบเทียบการปล่อยก๊าซเรือนกระจกในแต่ละปีและแยกดูตามกิจกรรม',
-      link: 'ดูตัวอย่างแดชบอร์ด',
     },
   ].filter((stop) => stop.row);
   const groups = projectGroups(projects);
@@ -224,12 +226,12 @@ function waveHome() {
       </button>
     </section>
     ${notes ? `<div class="grove">${notes}</div>` : ''}
-    <section class="journey" aria-label="เส้นทางการศึกษาและการทำงาน">
+    <section class="journey" aria-label="เส้นทางอาชีพของมกร">
       <h2>เส้นทาง<span>อาชีพ</span></h2>
       <div class="island" role="group" aria-label="มกรเดินไปทำงาน 4 จุด เลือกหมุดเพื่อหยุดดูงาน กดหมุดเดิมอีกครั้งเพื่อเดินต่อ">
         <picture>
           <source media="(min-width: 768px)" srcset="${assets.wavePanorama}" width="2640" height="576">
-          <img src="${assets.waveIsland}" alt="เมืองจำลองริมแม่น้ำ มีมหาวิทยาลัย คลินิก ไซต์ก่อสร้างสายส่งไฟฟ้า โรงงาน และอาคารสำนักงาน" width="1536" height="1024">
+          <img src="${assets.waveIsland}" alt="เมืองจำลองริมแม่น้ำ มีมหาวิทยาลัย คลินิก ไซต์ก่อสร้างสายส่งไฟฟ้า อาคารสำนักงาน และโรงงาน" width="1536" height="1024">
         </picture>
         <canvas class="island-motion" width="1536" height="1024" aria-hidden="true"></canvas>
         <button type="button" class="motion-toggle" aria-label="หยุดภาพเคลื่อนไหวในเมือง" hidden></button>
@@ -237,7 +239,7 @@ function waveHome() {
       </div>
       ${
         stops.length
-          ? `<div id="stop-story" class="stops" role="group" aria-label="เลือกช่วงการศึกษาและการทำงาน">
+          ? `<div id="stop-story" class="stops" role="group" aria-label="เลือกดูแต่ละอาชีพ">
         ${stops
           .map(
             (stop, i) => `<div class="chapter">
