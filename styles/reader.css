@@ -107,7 +107,7 @@ body.reader .lead img {
 .reader footer h2 { color:white; font-size:22px }
 .reader footer a { color:#98eee0 }
 .reader.simple { padding:36px 0; max-width: 860px }
-.reader.simple h1 { font-size:clamp(28px,5vw,44px) }
+.reader.simple h1 { font-size:clamp(18px,5.7vw,44px) }
 .reader.simple h2 { font-size:clamp(21px,3vw,27px) }
 .reader.simple a { text-decoration:underline; text-underline-offset: .22em }
 .reader.simple section, .reader.simple .reach { margin-top:24px; padding-top:18px; border-top:1px solid var(--line) }

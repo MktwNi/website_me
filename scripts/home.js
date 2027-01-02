@@ -185,8 +185,8 @@ function waveHome() {
         <img src="${profile.photo || assets.portrait}" fetchpriority="high" alt="มกรธวัช นิธิวริศวรกุล">
       </div>
       <div class="vista-copy">
-        <h1>มกรธวัช นิธิวริศวรกุล</h1>
-        <p class="signature" lang="en">Makorntawat Nithiwaritworakun</p>
+        <h1 lang="en">Makorntawat Nithiwaritworakun</h1>
+        <p class="signature" lang="th">มกรธวัช นิธิวริศวรกุล</p>
         <div class="captions" aria-live="off" aria-atomic="true">${slides
           .map(
             (s, i) => `

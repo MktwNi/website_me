@@ -159,15 +159,15 @@
   padding-top: 20px;
 }
 .vista-copy h1 {
-  font-size: var(--type-display);
+  font-size: clamp(1.375rem, 3.4vw, 3rem);
   font-weight: 700;
   line-height: 1.32;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.02em;
 }
 .signature {
-  font: 300 var(--type-section) / 1.4 var(--typeface);
+  font: 400 var(--type-section) / 1.4 var(--typeface);
   color: var(--signature);
-  margin: 1px 0 0;
+  margin: 4px 0 0;
 }
 .captions {
   margin: clamp(16px, 1.4vw, 23px) 0 clamp(18px, 1.65vw, 26px);
@@ -311,9 +311,6 @@
     height: 420px;
     --curve: 83px;
   }
-  .vista-copy h1 {
-    font-size: 4.3vw;
-  }
   .signature {
     font-size: 2.4vw;
   }
@@ -346,9 +343,6 @@
   }
   .vista-copy {
     padding-top: 0;
-  }
-  .vista-copy h1 {
-    font-size: 4.65vw;
   }
   .signature {
     font-size: 2.65vw;
@@ -407,8 +401,7 @@
     padding-top: 27px;
   }
   .vista-copy h1 {
-    font-size: clamp(27px, 8.45vw, 40px);
-    letter-spacing: -0.012em;
+    font-size: clamp(1.125rem, 5.85vw, 2.125rem);
   }
   .signature {
     font-size: clamp(17px, 4.8vw, 23px);
