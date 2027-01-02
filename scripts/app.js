@@ -350,6 +350,40 @@ const sectionHead = (title, kind) =>
 function home() {
   return waveHome() + homeArchive(waveHeading);
 }
+// ชื่อทักษะ ไอคอน และรหัสผลงานที่กดดูได้จากหน้าแรก
+function skillRibbon() {
+  const skills = [
+    ['ทวนสอบ CFO', 'clipboard-check', 'p3'],
+    ['สร้างแดชบอร์ด Power BI', 'line-chart', 'tourism'],
+    ['อบรมเรื่อง Net Zero', 'microphone', 'sa-kaeo'],
+    ['ประเมิน CFP', 'leaf', 'p4'],
+    ['ออกแบบระบบรายงานคาร์บอน', 'database', 'set-carbon'],
+    ['ตรวจสอบความใช้ได้ T-VER', 'seedling', 'solar-roof'],
+    ['ทำรายงาน Excel อัตโนมัติ', 'automation', 'p1'],
+    ['วางระบบความปลอดภัย', 'shield-check', 'p2'],
+    ['ทดสอบระบบก่อนใช้งาน', 'grid-view', 'report-uat'],
+  ].filter(([, , id]) => published('projects').some((r) => r.id === id));
+  if (!skills.length) return '';
+
+  // The second copy closes the loop without duplicating screen-reader or tab stops.
+  const links = (repeat) => skills.map(([label, glyph, id]) =>
+    `<a href="#projects/${id}"${repeat ? ' tabindex="-1"' : ''}>${icon(glyph, 23)}${e(label)}</a>`,
+  ).join('');
+  return `<section class="skill-ribbon" aria-labelledby="skill-title">
+    <h2 id="skill-title">ทักษะของผม</h2>
+    <div class="skill-controls">
+      <button type="button" data-action="skill-motion" aria-label="หยุดเลื่อนทักษะ" title="หยุดเลื่อนทักษะ" aria-controls="skill-links"><i aria-hidden="true"></i></button>
+      <button type="button" data-action="skill-list" aria-expanded="false" aria-controls="skill-links"><span>ดูทั้งหมด</span>${icon('chevron', 17)}</button>
+    </div>
+    <div class="skill-window" id="skill-links">
+      <div class="skill-track">
+        <div class="skill-set">${links(false)}</div>
+        <div class="skill-set" aria-hidden="true">${links(true)}</div>
+      </div>
+    </div>
+  </section>`;
+}
+
 function homeArchive(heading = (title) => title) {
   const publishedPosts = published('blog');
   const posts = publishedPosts.slice(0, 3);
@@ -365,6 +399,7 @@ function homeArchive(heading = (title) => title) {
     }</section>
   <section class="selected home-blog">${sectionHead(heading('บทความ', publishedPosts.length), 'blog')}
     ${posts.length ? `<div class="post-list">${posts.map(postRow).join('')}</div>` : empty('ยังไม่มีบทความ', 'blog')}</section>
+  ${skillRibbon()}
   <nav class="indexes" aria-label="ประวัติและผลงาน">${['work', 'education', 'about'].map((k) => `<a href="#${k}">${icon(categories[k][1], 23)}${titles[k]}</a>`).join('')}</nav>`;
 }
 function profileLocation() {
@@ -1261,6 +1296,18 @@ document.addEventListener('click', (event) => {
     case 'close':
       panel.requestClose ? panel.requestClose() : panel.close();
       break;
+    case 'skill-motion': {
+      const paused = el.closest('.skill-ribbon').classList.toggle('is-paused');
+      el.title = paused ? 'เลื่อนทักษะต่อ' : 'หยุดเลื่อนทักษะ';
+      el.setAttribute('aria-label', el.title);
+      break;
+    }
+    case 'skill-list': {
+      const expanded = el.closest('.skill-ribbon').classList.toggle('is-open');
+      el.setAttribute('aria-expanded', String(expanded));
+      $('span', el).textContent = expanded ? 'ย่อรายการ' : 'ดูทั้งหมด';
+      break;
+    }
     case 'cv':
       cv();
       break;
