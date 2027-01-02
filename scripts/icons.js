@@ -99,8 +99,6 @@ const skillBrands = {
 };
 
 // สื่อความหมายของงานด้วย IconSaga Duo 1.3.12 และสัญลักษณ์ของเว็บ
-// CFO, CFP และ T-VER แสดงเป็นทักษะ โดยแยกจากตรารับรองของ อบก.
-// https://thaicarbonlabel.tgo.or.th/ และ https://ghgreduction.tgo.or.th/
 const skillMarks = {
   sql: '<g stroke-width="1.8"><path d="M4 5.5v13c0 3.3 16 3.3 16 0v-13" fill="none" stroke="currentColor"/><path d="M4 10c0 3.3 16 3.3 16 0" stroke="currentColor" fill="none"/><path d="M4 14.5c0 3.3 16 3.3 16 0" stroke="currentColor" fill="none"/><ellipse rx="8" ry="2.5" cx="12" cy="5.5" fill="#27A4E7" stroke="currentColor"/></g>',
   erp: '<g stroke-width="1.8"><path d="M8 5.5H12V9.5M14.5 12H18.5V16" fill="none" stroke="currentColor" class="d" pathLength="1"/><rect x="3" y="3" width="5" height="5" rx="1" fill="none" stroke="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="none" stroke="currentColor"/><rect x="16" y="16" width="5" height="5" rx="1" fill="#57C8AC" stroke="currentColor"/></g>',
@@ -112,7 +110,6 @@ const skillMarks = {
   lca: '<g stroke-width="1.8"><path d="M9.53 7.77L10.7 5.75Q12 3.5 13.3 5.75L15.78 10.05L16.51 7.35L15.78 10.05L13.08 9.33" fill="none" stroke="currentColor"/><path d="M17.76 13.48L18.93 15.5Q20.23 17.75 17.63 17.75L12.66 17.75L14.64 19.73L12.66 17.75L14.64 15.77" fill="none" stroke="currentColor"/><path d="M8.71 17.75L6.37 17.75Q3.77 17.75 5.07 15.5L7.56 11.19L4.85 11.92L7.56 11.19L8.28 13.9" fill="none" stroke="currentColor"/></g>',
   scope: '<g stroke-width="1.8"><circle cx="12" cy="12" r="2" fill="none" stroke="currentColor"/><path d="M6.11 14.21L10.11 11.36M8.00 16.86L12.00 14.00" fill="none" stroke="currentColor" class="m m2"/><circle cx="5" cy="17" r="3" fill="#58BFAF" stroke="currentColor" class="m m2"/><path d="M12.00 10.00L16.00 7.14M13.89 12.64L17.89 9.79" fill="none" stroke="currentColor" class="m m3"/><circle cx="19" cy="7" r="3" fill="#58BFAF" stroke="currentColor" class="m m3"/></g>',
   safety: '<g transform="scale(.5)"><path fill="#158374" d="M24 1 44 8v12q0 17-20 27Q4 37 4 20V8Z"/><path fill="white" d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/></g>',
-  net: '<g transform="scale(.5)"><circle cx="22" cy="25" r="17.5" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="22" cy="25" r="7" fill="#48b6b5"/><path d="M22 25 42 5" stroke="#158581" stroke-width="3"/><path d="m32 14 2-10 9-4-1 6 6-1-6 8Z" fill="#158581"/></g>',
   data: '<g transform="scale(.5)"><g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="23" cy="10" rx="18" ry="7"/><path d="M5 10v25c0 9 25 10 35 4M41 10v8M5 22q6 7 18 7"/></g><path d="M24 37Q21 20 47 21Q46 40 26 38l14-11Z" fill="#39ac82"/></g>',
   uat: '<g transform="scale(.5)"><path d="M5 5h38q4 0 4 4v6H1V9q0-4 4-4Z"/><rect x="2.5" y="6.5" width="43" height="35" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="m14 26 7 7 13-13" stroke="currentColor" fill="none" stroke-width="4"/><path d="M6 10h3m2 0h3m2 0h3" stroke="white" stroke-width="2"/></g>',
   chat: paths['chat-bubble'],
@@ -123,8 +120,7 @@ const skillMarks = {
   business: paths['briefcase'],
 };
 
-// โลโก้ตัวอักษรสี่แบบสำหรับแถบทักษะ ไม่ใช่เครื่องหมายรับรองของ อบก.
-// ใช้พิกัดแนวตั้งร่วมกันเพื่อให้ตัวอักษรทั้งหมดอยู่บนเส้นฐานเดียวกัน
+// โลโก้ตัวอักษร Health สำหรับแถบทักษะ
 function skillWordmark(width, shapes) {
   return `<svg class="skill-mark skill-wordmark" viewBox="0 -2 ${width} 58" aria-hidden="true">${shapes}</svg>`;
 }
@@ -135,21 +131,4 @@ const skillWordmarks = {
     '<path d="M1 11h9v11h13V11h9v33h-9V30H10v14H1Z"/>' +
     '<path d="M23 8Q24 0 36 0Q35 9 23 8Z" fill="#82be3b"/></g>' +
     '<text x="34" y="44" font-size="42" font-weight="bold" letter-spacing="-2" font-family="Arial, sans-serif" textLength="91" lengthAdjust="spacingAndGlyphs" fill="currentColor">ealth</text>'),
-  cfo: skillWordmark(114,
-    '<path fill="var(--wordmark-teal)" d="M34 14A18 18 0 1 0 34 40L28 34A10 10 0 1 1 28 20Z"/>' +
-    '<path d="M37 10H64V18H46V24H61V32H46V44H37Z" fill="currentColor"/>' +
-    '<circle cx="86" cy="27" r="18" fill="#138889"/>' +
-    '<path fill="white" d="M76 36V24h5v12ZM83 36V18h6v18ZM91 36V26h5v10Z"/>' +
-    '<path d="M95 12Q96 0 112 1Q110 14 95 12Z" stroke="var(--page)" stroke-width="1.6" fill="#8ac63f"/>'),
-  cfp: skillWordmark(111,
-    '<path fill="var(--wordmark-teal)" d="M34 14A18 18 0 1 0 34 40L28 34A10 10 0 1 1 28 20Z"/>' +
-    '<path d="M37 10H64V18H46V24H61V32H46V44H37Z" fill="currentColor"/>' +
-    '<path d="M69 44V10H87C109 10 109 36 87 36H78V44Z" fill="#138889"/>' +
-    '<path fill="white" d="m79 19 7-4 7 4-7 4Zm0 2 6 3.5v7L79 28Zm8 3.5 6-3.5v7l-6 3.5Z"/>' +
-    '<path d="M92 12Q93 0 109 1Q107 14 92 12Z" stroke="var(--page)" stroke-width="1.6" fill="#8ac63f"/>'),
-  tver: skillWordmark(139,
-    '<path fill="currentColor" d="M0 10h29v8H19v26h-9V18H0ZM23 25H38V32H23Z"/>' +
-    '<path fill="#1684ac" d="M32 10h10l9 21L59 44H48Z"/>' +
-    '<path fill="#79bb36" d="M48 44Q55 20 74 3Q68 15 58 44Z"/>' +
-    '<path fill="currentColor" fill-rule="evenodd" d="M73 10h26v8H82v5h15v7H82v6h18v8H73Zm31 0h16c18 0 19 17 9 21l8 13h-11l-7-11h-6v11h-9Zm9 8v8h7c6 0 6-8 0-8Z"/>'),
 };

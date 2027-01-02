@@ -1,5 +1,9 @@
 portfolio.assets = {
   "logo": "assets/brand/logo.svg",
+  "skill-cfo": "assets/brand/skill-cfo.png",
+  "skill-cfp": "assets/brand/skill-cfp.png",
+  "skill-tver": "assets/brand/skill-tver.png",
+  "skill-net": "assets/brand/skill-net.png",
   "fieldwork": "assets/photos/fieldwork.jpg",
   "career-public-health": "assets/photos/career-public-health.webp",
   "career-verifier": "assets/photos/career-verifier.webp",

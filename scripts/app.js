@@ -439,8 +439,12 @@ function skillRibbon() {
 
   function logo(key) {
     if (skillWordmarks[key]) return skillWordmarks[key];
-    return skillBrands[key]
-      ? `<img class="skill-mark" src="${skillBrands[key]}" alt="">`
+    // ภาพ อบก. ประกอบลิงก์ไปยังผลงานในแต่ละหัวข้อ
+    // https://thaicarbonlabel.tgo.or.th/assets/img/logos/ (organization, products, netzero)
+    // https://www.tgo.or.th/2023/assets/website/images/logo-t-ver-91ef1bf2.png
+    const src = assets['skill-' + key] || skillBrands[key];
+    return src
+      ? `<img class="skill-mark" src="${e(src)}" alt="">`
       : `<svg class="skill-mark" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">${skillMarks[key]}</svg>`;
   }
 
