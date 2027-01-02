@@ -225,37 +225,38 @@ function waveHome() {
     </section>
     ${notes ? `<div class="grove">${notes}</div>` : ''}
     <section class="journey" aria-label="เส้นทางการศึกษาและการทำงาน">
-      <div class="map-copy">
-        <h2>เส้นทาง<span>อาชีพ</span></h2>
-        ${
-          stops.length
-            ? `<div id="stop-story" class="stops" role="group" aria-label="เลือกช่วงการศึกษาและการทำงาน">
-          ${stops
-            .map(
-              (stop, i) => `<div class="chapter">
-            <h3><button type="button" class="stop-name" data-stop="${i}" id="chapter-name-${i}"
-              aria-controls="chapter-${i}" aria-expanded="${i === 0}">
-              <span>${twoDigits(i + 1)}</span>${e(stop.title)}${icon('chevron', 19)}
-            </button></h3>
-            <div class="journey-entry" role="region" id="chapter-${i}" aria-labelledby="chapter-name-${i}" aria-hidden="${i !== 0}">
-              <div class="chapter-body">
-                ${storyPhoto(stop)}
-                <p>${e(stop.story).replace('ชุมชนบางกะพี้', '<span class="journey-place">ชุมชนบางกะพี้</span>').replace('115 kV', '115&nbsp;kV')}</p>
-                <a href="#${stop.row.kind}/${stop.row.id}">${e(stop.link)} ${icon('arrow-right', 17)}</a>
-              </div>
-            </div>
-          </div>`,
-            )
-            .join('')}</div>`
-            : `<a href="#work">ประสบการณ์ทำงาน ${icon('arrow-right')}</a>`
-        }
-      </div>
+      <h2>เส้นทาง<span>อาชีพ</span></h2>
       <div class="island" role="group" aria-label="เมืองจำลองเส้นทางชีวิตของมกร">
-        <img src="${assets.waveIsland}" alt="เมืองจำลองริมแม่น้ำ มีมหาวิทยาลัย คลินิก ไซต์ก่อสร้างสายส่งไฟฟ้า โรงงาน และอาคารสำนักงาน" width="1536" height="1024">
+        <picture>
+          <source media="(min-width: 768px)" srcset="${assets.wavePanorama}" width="2640" height="576">
+          <img src="${assets.waveIsland}" alt="เมืองจำลองริมแม่น้ำ มีมหาวิทยาลัย คลินิก ไซต์ก่อสร้างสายส่งไฟฟ้า โรงงาน และอาคารสำนักงาน" width="1536" height="1024">
+        </picture>
         <canvas class="island-motion" width="1536" height="1024" aria-hidden="true"></canvas>
         <button type="button" class="motion-toggle" aria-label="หยุดภาพเคลื่อนไหวในเมือง" hidden></button>
         ${stops.map(marker).join('')}
       </div>
+      ${
+        stops.length
+          ? `<div id="stop-story" class="stops" role="group" aria-label="เลือกช่วงการศึกษาและการทำงาน">
+        ${stops
+          .map(
+            (stop, i) => `<div class="chapter">
+          <h3><button type="button" class="stop-name" data-stop="${i}" id="chapter-name-${i}"
+            aria-controls="chapter-${i}" aria-expanded="${i === 0}">
+            <span>${twoDigits(i + 1)}</span>${e(stop.title)}${icon('chevron', 19)}
+          </button></h3>
+          <div class="journey-entry" role="region" id="chapter-${i}" aria-labelledby="chapter-name-${i}" aria-hidden="${i !== 0}">
+            <div class="chapter-body">
+              ${storyPhoto(stop)}
+              <p>${e(stop.story).replace('ชุมชนบางกะพี้', '<span class="journey-place">ชุมชนบางกะพี้</span>').replace('115 kV', '115&nbsp;kV')}</p>
+              <a href="#${stop.row.kind}/${stop.row.id}">${e(stop.link)} ${icon('arrow-right', 17)}</a>
+            </div>
+          </div>
+        </div>`,
+          )
+          .join('')}</div>`
+          : `<a href="#work">ประสบการณ์ทำงาน ${icon('arrow-right')}</a>`
+      }
     </section>
     ${goalBand()}
     ${
@@ -432,6 +433,7 @@ function mountWave() {
   // The same space moves between chapters. Measure the natural content, not
   // the animated panels, so switching stories never displaces the city.
   const timeline = $('#stop-story');
+  timeline?.style.setProperty('--stop-count', chapters.length);
   if (timeline && 'ResizeObserver' in window) {
     const bodies = [...timeline.querySelectorAll('.chapter-body')];
     const measure = () =>
@@ -445,6 +447,9 @@ function mountWave() {
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
   function selectStop(index, animate = false) {
+    // The panorama shares one detail row. Swap its contents without collapsing the row.
+    if (index >= 0 && timeline.querySelector('[aria-expanded="true"]') &&
+        matchMedia($('.island source', main).media).matches) animate = false;
     // Start every panel at its current height, even during a quick reversal.
     // Equal durations keep the sum constant while the open chapter changes.
     const from =

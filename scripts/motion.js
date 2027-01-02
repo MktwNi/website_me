@@ -1,7 +1,7 @@
 // การเคลื่อนไหวของเมืองในเส้นทางอาชีพ
 // A deterministic miniature scene, shared by the offline page and the movie export.
-// Coordinates are in the map's native 1536 × 1024 space. The artwork stays intact.
-function islandScene(ctx, sky = '#f0fbff') {
+// Mobile and movie exports use the island. Wide screens use the riverfront.
+function islandScene(ctx, sky = '#f0fbff', wide = false) {
   const cycle = 24,
     TAU = 2 * Math.PI,
     { sin, cos, abs, hypot, PI } = Math;
@@ -896,8 +896,9 @@ function islandScene(ctx, sky = '#f0fbff') {
   );
   function ferry(t, express) {
     const p = wrap(t / cycle + (express ? 0.87 : 0.292), 1);
-    const x = 7 + 1522 * (express ? 1 - p : p);
-    const y = express ? 485 + 5 * sin(x / 405) : 516 + 13 * sin(x / 297);
+    const x = (wide ? 1130 : 7) + (wide ? 380 : 1522) * (express ? 1 - p : p);
+    const y = wide ? (express ? 458 : 504) + 3 * sin(t * PI) :
+      express ? 485 + 5 * sin(x / 405) : 516 + 13 * sin(x / 297);
     const step = t * TAU;
     ctx.save();
     ctx.translate(x, y);
@@ -1100,13 +1101,15 @@ function islandScene(ctx, sky = '#f0fbff') {
   const glassRoofs = new Path2D(
     'M1004 590Q1090 550 1130 565V700H1004Z M1266 601Q1346 544 1393 565V699H1266Z',
   );
-  function skyline(t) {
+  function officeGlass(t) {
     ctx.save();
     ctx.clip(glassRoofs);
     const x = 799 + wrap(t / 8 + 0.41, 1) * 850;
     ctx.fillStyle = gradient(x, 460, x + 116, 501, '#fff0', '#dcf9ff99', '#fff0');
     ctx.fillRect(995, 545, 410, 165);
     ctx.restore();
+  }
+  function steam(t) {
     for (const [x0, y0, shift] of [
       [1103, 176, 0],
       [1137, 176, 0.43],
@@ -1122,6 +1125,8 @@ function islandScene(ctx, sky = '#f0fbff') {
         dot(x, y, r, r, g);
       }
     }
+  }
+  function birds(t) {
     for (let i = 0; i < 3; i++) {
       const p = wrap(t / 12 + i * 0.033 + 0.16, 1);
       const x = 287 + 851 * p,
@@ -1153,6 +1158,9 @@ function islandScene(ctx, sky = '#f0fbff') {
     ]) {
       light(x, y, 10, '#ff915a', 0.25 + 0.72 * Math.pow(0.5 + 0.5 * cos(PI * t + x), 3));
     }
+    cityLights(t);
+  }
+  function cityLights(t) {
     for (const [x, y, cols, rows] of [
       [497, 214, 3, 2],
       [605, 199, 4, 6],
@@ -1174,19 +1182,80 @@ function islandScene(ctx, sky = '#f0fbff') {
         }
     }
   }
-  return (seconds) => {
-    const t = wrap(seconds, cycle);
-    ctx.clearRect(0, 0, 1536, 1024);
-    water(t);
-    traffic(t);
+  function lift(t) {
     ctx.save();
     ctx.translate(206, 335);
     ctx.scale(0.99, 0.99);
     ctx.translate(-1068, -272);
     crane(wrap(t + 1.76, cycle));
     ctx.restore();
+  }
+
+  // Desktop panorama. The lane coordinates follow #highway in wavePanorama.svg.
+  function riverfront() {
+    const road = [
+      [220, 380, 328, 500, 690, 438],
+      [1052, 376, 1095, 346, 1320, 346],
+      [1545, 346, 1588, 376, 1950, 438],
+      [2312, 500, 2420, 380, 2730, 407],
+    ];
+    const outbound = route([-90, 407], road, 12);
+    const inbound = route([-90, 407], road, -12);
+    const gold = ['#ffb619', '#de7408', '#ffed86'];
+    const teal = ['#008298', '#066476', '#8fe5e6'];
+    const mint = ['#50b69e', '#126f77', '#c9ec98'];
+    const navy = ['#23619e', '#113f6a', '#b8e3ff'];
+    const lamps = [[309, 369], [609, 365], [2059, 380], [2294, 366], [1188, 125], [1452, 125]];
+    function at(x, y, draw, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      draw(t);
+      ctx.restore();
+    }
+    return (seconds) => {
+      const t = wrap(seconds, cycle);
+      const phase = t / cycle;
+      ctx.clearRect(0, 0, 2640, 576);
+      for (let i = 0; i < 44; i++) {
+        const p = wrap(t / 3 + i * 0.081, 1);
+        const x = 1080 + ((i * 139) % 465) + p * 20;
+        const y = 448 + ((i * 31) % 94) - 0.0012 * (x - 1320) ** 2;
+        if (y < 437) continue;
+        ctx.globalAlpha = 0.68 * sin(p * PI);
+        dot(x, y, 3 + (i % 9), 1.7, night && i % 3 ? '#ffde8a' : '#f6ffff');
+      }
+      ctx.globalAlpha = 1;
+      ferry(t, true);
+      ferry(t, false);
+      at(1066, -358, officeGlass, t);
+      at(615, -18, wind, t);
+      at(615, -18, steam, t);
+      at(630, 2, birds, t);
+      at(575, -26, lift, t);
+      if (night) {
+        lamps.forEach(([x, y]) => light(x, y, 17));
+        at(543, 0, cityLights, t);
+      }
+      vehicle(outbound(wrap(phase + 0.15, 1)), true, 1, navy);
+      vehicle(outbound(wrap(phase + 0.5, 1)), false, 1.07, gold);
+      vehicle(outbound(wrap(phase + 0.81, 1)), false, 1.05, teal);
+      vehicle(inbound(wrap(phase + 0.07, 1)), true, 1.02, teal);
+      vehicle(inbound(wrap(phase + 0.36, 1)), false, 1.06, mint);
+      vehicle(inbound(wrap(phase + 0.68, 1)), false, 1.06, gold);
+    };
+  }
+  if (wide) return riverfront();
+
+  return (seconds) => {
+    const t = wrap(seconds, cycle);
+    ctx.clearRect(0, 0, 1536, 1024);
+    water(t);
+    traffic(t);
+    lift(t);
     wind(t);
-    skyline(t);
+    officeGlass(t);
+    steam(t);
+    birds(t);
     if (night) evening(t);
   };
 }
@@ -1222,8 +1291,13 @@ function animateIsland(map, motion, signal) {
     control.title = playing ? 'หยุดภาพเคลื่อนไหวในเมือง' : 'เล่นภาพเคลื่อนไหวในเมือง';
     control.setAttribute('aria-label', control.title);
   }
+  const panorama = matchMedia($('source', map).media);
+  panorama.addEventListener('change', paint, { signal });
   function paint() {
-    renderFrame = islandScene(ctx, getComputedStyle(map).getPropertyValue('--sky').trim());
+    const wide = panorama.matches;
+    canvas.width = wide ? 2640 : 1536;
+    canvas.height = wide ? 576 : 1024;
+    renderFrame = islandScene(ctx, getComputedStyle(map).getPropertyValue('--sky').trim(), wide);
     renderFrame(elapsed);
   }
   paint();

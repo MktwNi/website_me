@@ -213,6 +213,7 @@ portfolio.assets = {
   "poster-erp": "assets/covers/poster-erp.webp",
   "poster-ghg-lessons": "assets/photos/set-module1.jpg",
   "portrait": "assets/photos/portrait.png",
+  "wavePanorama": "assets/photos/wavePanorama.svg",
   "waveIsland": "assets/photos/waveIsland.svg",
   "event-ny-lecture": "assets/photos/event-ny-lecture.webp",
   "event-ny-group": "assets/photos/event-ny-group.webp",

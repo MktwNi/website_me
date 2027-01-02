@@ -559,42 +559,34 @@
 }
 
 /* Four stops on the river. The map and its motion canvas share one frame. */
+/* Edge-to-edge on both layouts. Keep the labels inside their own reading width. */
 .journey {
-  --station: #fff;
-  --node: 36px;
-  --row: 60px;
-  --indent: calc(var(--node) + 17px);
-  width: min(1230px, 100% - 2 * var(--pad));
-  margin: auto;
-  isolation: isolate;
+  width: 100%;
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 42fr) minmax(0, 55fr);
-  gap: 3%;
-  align-items: center;
+  isolation: isolate;
   scroll-margin-top: var(--head);
-  padding: clamp(24px, 2.4vw, 42px) 0 clamp(32px, 3.4vw, 54px);
+  padding: clamp(16px, 2vw, 36px) 0 clamp(26px, 3.6vw, 62px);
+  --station: #fff;
+  --node: 32px;
+  --row: 52px;
+  --indent: 46px;
 }
-[data-theme='dark'] .journey {
-  --station: #163744;
-}
-.map-copy {
-  padding-inline-start: min(2.4vw, 35px);
-  min-width: 0;
-  align-self: start;
-}
+[data-theme='dark'] .journey { --station: #163744; }
 .journey h2 {
+  text-align: center;
   font-size: var(--type-title);
   line-height: 1.35;
   letter-spacing: -0.018em;
 }
-.journey h2 span {
-  color: var(--route);
-}
+.journey h2 span { color: var(--route); }
+.journey > a { display: table; margin: auto; }
+.island picture { display: block; }
 .stops {
-  margin-top: 18px;
+  margin: 8px auto 0;
+  width: min(610px, 100% - 2 * var(--pad));
   isolation: isolate;
 }
+
 .chapter {
   position: relative;
 }
@@ -921,56 +913,101 @@
     }
   }
 }
-@media (max-width: 1140px) {
-  .journey {
-    grid-template-columns: minmax(0, 45fr) minmax(0, 52fr);
-    --row: 54px;
-    --indent: 46px;
-    --node: 32px;
+/* Each chapter owns its heading and body. In the panorama all bodies share row two. */
+@media (min-width: 768px) {
+  .journey h2 { font-size: max(30px, var(--type-title)); }
+  .island {
+    margin-top: clamp(-16px, -.7vw, -4px);
+    aspect-ratio: 2640 / 576;
   }
-  .map-copy {
-    padding-inline-start: 0;
+  .island .island-pin {
+    --size: clamp(32px, 2.95vw, 54px);
+    width: max(44px, var(--size));
+    height: calc(var(--size) + clamp(11px, 1vw, 22px));
+  }
+  .island .island-pin span { font-size: clamp(14px, 1.25vw, 22px); }
+  .island-pin.campus { left: 13.9%; top: 27.8%; }
+  .island-pin.power { left: 32.7%; top: 28.3%; }
+  .island-pin.factory { left: 62.8%; top: 38.9%; }
+  .island-pin.office { left: 85.7%; top: 28.6%; }
+  .stops {
+    display: grid;
+    grid-template-columns: repeat(var(--stop-count, 4), minmax(0, 1fr));
+    width: min(92%, 1660px);
+    margin-top: 0;
+  }
+  .chapter { display: contents; }
+  .chapter:not(:last-child)::before, .chapter:not(:last-child)::after { content: none; }
+  .chapter h3 {
+    grid-row: 1;
+    border-bottom: 1px solid var(--track);
+    display: flex;
+  }
+  .stop-name {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, .75vw, 14px);
+    padding: 12px 6px 18px;
+    font-size: clamp(16px, 1.35vw, 22px);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .stop-name span, .stop-name .icon { display: none; }
+  .stop-name::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--route);
+    transform: scaleX(0);
+  }
+  .stop-name[aria-expanded='true'] { color: var(--route); }
+  .stop-name[aria-expanded='true']::after { transform: scaleX(1); }
+  .journey-entry {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: 0;
   }
   .chapter-body {
-    gap: 0 14px;
+    width: min(100%, 1060px);
+    margin: auto;
+    padding: clamp(20px, 2vw, 34px) 0 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 2vw, 38px);
   }
-  .chapter-body p {
-    font-size: 15px;
+  .chapter-body p { flex: 1; font-size: clamp(16px, 1.28vw, 19px); }
+  .journey-print {
+    flex: 0 0 clamp(158px, 15vw, 232px);
+    aspect-ratio: 16 / 9;
+    margin: 0;
   }
   .chapter-body a {
-    grid-column: 1/-1;
-  }
-  .journey-print {
-    grid-area: 1/2;
-  }
-}
-@media (max-width: 820px) {
-  .journey {
-    grid-template-columns: 100%;
-    gap: 0;
-    max-width: 470px;
-    padding: 20px 0 28px;
-    --row: 52px;
-  }
-  .map-copy {
-    display: contents;
-  }
-  .journey h2 {
-    justify-self: center;
-    font-size: clamp(28px, 6.7vw, 36px);
-  }
-  .island {
-    grid-row: 2;
-    width: 100%;
-    margin: 6px auto 0;
-  }
-  .stops {
-    margin: 8px auto 0;
-    width: 100%;
-    max-width: 480px;
+    flex: none;
+    font-size: clamp(15px, 1.15vw, 18px);
+    min-height: 44px;
+    padding-left: clamp(18px, 2vw, 38px);
+    border-left: 1px solid var(--track);
+    margin: 0;
   }
 }
-@media (max-width: 520px), (min-width: 821px) and (max-width: 1050px) {
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .stop-name::after { transition: transform .28s ease; }
+}
+@media (max-width: 767px) {
+  .journey h2 { font-size: clamp(28px, 6.7vw, 36px); }
+  .island { width: 100%; margin: 6px auto 0; aspect-ratio: 3 / 2; }
+  .chapter-body { gap: 0 14px; }
+  .chapter-body p { font-size: 15px; }
+  .chapter-body a { grid-column: 1/-1; }
+  .journey-print { grid-area: 1/2; }
+}
+@media (max-width: 520px) {
   .island-pin {
     --size: 28px;
     width: 44px;
