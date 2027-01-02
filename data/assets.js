@@ -4,6 +4,7 @@ portfolio.assets = {
   "skill-cfp": "assets/brand/skill-cfp.png",
   "skill-tver": "assets/brand/skill-tver.png",
   "skill-net": "assets/brand/skill-net.png",
+  "skill-less": "assets/brand/skill-less.jpg",
   "fieldwork": "assets/photos/fieldwork.jpg",
   "career-public-health": "assets/photos/career-public-health.webp",
   "career-verifier": "assets/photos/career-verifier.webp",

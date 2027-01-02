@@ -3514,13 +3514,14 @@ fieldset small {
   color: #edf6ff;
 }
 /* ใช้ไฟล์ต้นฉบับของ อบก. เว้นพื้นที่ตามขอบโปร่งใสของแต่ละภาพ */
-.skill-set :is(.mark-cfo, .mark-cfp, .mark-tver) { gap: .24em; letter-spacing: -.025em }
+.skill-set :is(.mark-cfo, .mark-cfp, .mark-tver, .mark-less) { gap: .24em; letter-spacing: -.025em }
 .skill-set .mark-cfo img { width: 2.4em; height: 1.65em; object-fit: cover }
 .skill-set .mark-cfp img { width: 1.8em; height: 1.8em }
 .skill-set .mark-tver img { width: 1.65em; height: 1.65em }
+.skill-set .mark-less img { width: 1.84em; height: 1.86em; border-radius: .2em }
 .skill-set .mark-net img { width: 4em; height: 2.2em; object-fit: cover }
 [data-theme='dark'] .skill-set .mark-tver img { background: white; border-radius: 50% }
-[data-theme='dark'] .skill-set :is(.mark-cfo, .mark-net) img {
+[data-theme='dark'] .skill-set :is(.mark-cfo, .mark-net, .mark-less) img {
   background: white;
   border-radius: .32em;
   box-shadow: 0 0 0 .07em white;
@@ -3538,7 +3539,7 @@ fieldset small {
 
 .skill-set .mark-uat { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
 .skill-set :is(.mark-chat, .mark-charts) { color: var(--blue) }
-.skill-set :is(.mark-iso, .mark-less, .mark-lca, .mark-scope) { color: var(--cfo) }
+.skill-set :is(.mark-iso, .mark-lca, .mark-scope) { color: var(--cfo) }
 .skill-set .mark-sql { color: #1369a4 }
 .skill-set .mark-node { color: #347335 }
 .skill-set .mark-n8n { color: #b42a52 }

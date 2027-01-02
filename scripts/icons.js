@@ -113,7 +113,6 @@ const skillMarks = {
   data: '<g transform="scale(.5)"><g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="23" cy="10" rx="18" ry="7"/><path d="M5 10v25c0 9 25 10 35 4M41 10v8M5 22q6 7 18 7"/></g><path d="M24 37Q21 20 47 21Q46 40 26 38l14-11Z" fill="#39ac82"/></g>',
   uat: '<g transform="scale(.5)"><path d="M5 5h38q4 0 4 4v6H1V9q0-4 4-4Z"/><rect x="2.5" y="6.5" width="43" height="35" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="m14 26 7 7 13-13" stroke="currentColor" fill="none" stroke-width="4"/><path d="M6 10h3m2 0h3m2 0h3" stroke="white" stroke-width="2"/></g>',
   chat: paths['chat-bubble'],
-  less: paths['seedling'],
   iso: paths['clipboard-check'],
   finance: paths['coin'],
   jsa: paths['shield-check'],
