@@ -3465,7 +3465,7 @@ fieldset small {
 /* Skill logos. Grid by default for keyboards, reduced motion and print. */
 .skill-ribbon {
   --tool-accent: #136b69;
-  --mark-size: clamp(20px, 1.8vw, 25px);
+  --mark-size: clamp(18px, 1.6vw, 22px);
   width: min(1160px, 100% - 2 * var(--pad));
   margin: 6px auto 0;
   padding-block: 12px;
@@ -3571,7 +3571,7 @@ fieldset small {
   .skill-toggle {
     position: absolute;
     right: -4px;
-    top: 48px;
+    top: calc(50% - 22px);
     width: 44px;
     height: 44px;
     display: grid;
@@ -3605,7 +3605,7 @@ fieldset small {
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-track {
     display: flex;
     width: max-content;
-    animation: skills-scroll var(--cycle) linear 2s infinite;
+    animation: skills-scroll var(--cycle) linear infinite;
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set {
     display: flex;
@@ -3615,20 +3615,18 @@ fieldset small {
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a {
     white-space: nowrap;
     font-size: var(--mark-size);
-    min-height: 54px;
-    padding-inline: clamp(22px, 2.3vw, 35px);
+    min-height: 48px;
+    padding-inline: clamp(20px, 2.1vw, 31px);
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-band + .skill-band .skill-track { animation-direction: reverse }
   .skill-set .mark-bi span { font-size: .92em }
   .can-scroll .skill-window:active .skill-track { animation-play-state: paused }
   @media (hover: hover) {
-    .can-scroll .skill-window:hover .skill-track { animation-play-state: paused }
     .skill-set a:hover .skill-mark { transform: translateY(-2px) }
   }
   @media (max-width: 760px) {
     .skill-ribbon.can-scroll { padding-right: 36px }
-    .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a { min-height: 44px; padding-inline: 13px; font-size: clamp(16px, 4.6vw, 20px) }
-    .skill-ribbon .skill-toggle { top: 38px }
+    .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a { min-height: 44px; padding-inline: 12px; font-size: clamp(15px, 4.1vw, 18px) }
     .skill-toggle { right: -8px }
     .can-scroll:is(.is-open, :has(a:focus-visible)) { padding: 50px 0 0 }
     .can-scroll:is(.is-open, :has(a:focus-visible)) .skill-toggle { top: 0 }
