@@ -412,3 +412,23 @@ footer:has(#contact:not([hidden])) {
     max-width: 48vw;
   }
 }
+/* Direct links also work when the portfolio is opened as a single local file. */
+#contact .role-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25em;
+  margin-block: 6px;
+}
+#contact .role-links a {
+  color: var(--foam);
+  padding-block: 5px;
+  text-decoration: underline;
+  text-decoration-color: #98eee072;
+  text-underline-offset: .3em;
+  text-decoration-thickness: 1px;
+}
+#contact .role-links a:is(:hover,:focus-visible) { color: white; text-decoration-color: currentColor }
+@media (max-width: 650px) {
+  #contact .role-links { display: grid; justify-items: start; }
+  #contact .role-links a { padding-block: 8px; font-size: 16px; }
+}

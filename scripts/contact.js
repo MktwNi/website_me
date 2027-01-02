@@ -75,7 +75,11 @@ function contactStrip() {
     <div class="contact-inner">
       <div class="contact-copy">
         <div class="contact-intro"><h2 id="contact-title">ติดต่องาน</h2>${profileLocation()}</div>
-        <p class="contact-lead">สอบถามงานทวนสอบก๊าซเรือนกระจก ปรึกษาโครงการคาร์บอน<wbr> หรือเชิญเป็นวิทยากร</p>
+        <nav class="contact-lead role-links" aria-label="ผลงานตามบทบาท">
+          <a href="https://mktwni.github.io/website_me/speaker/">วิทยากรด้านคาร์บอน</a>
+          <a href="https://mktwni.github.io/website_me/consultant/">ที่ปรึกษา CFO และ CFP</a>
+          <a href="https://mktwni.github.io/website_me/verifier/">ผู้ทวนสอบก๊าซเรือนกระจก</a>
+        </nav>
         ${
           email
             ? `<div class="contact-mail">${icon('envelope', 27)}

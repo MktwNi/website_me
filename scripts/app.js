@@ -940,6 +940,7 @@ function guideMenu() {
 }
 
 // เลือกหน้าตามลิงก์หลังเครื่องหมาย # และอัปเดตเมนู
+const homeTitle = document.title;
 function render(reset = false) {
   const [request, id, slug, part, detail] = location.hash.slice(1).split('/');
   const consultScope =
@@ -997,8 +998,7 @@ function render(reset = false) {
   if (page === 'work' && !r) mountCareerComparison();
   if (r?.id === 'p3') mountSectors();
   if (r?.id === 'p7') mountVrFilm();
-  document.title =
-    (goals
+  document.title = page === 'home' ? homeTitle : (goals
       ? 'ผลงานและเป้าหมายด้านคาร์บอน'
       : r?.title || area?.title || titles[page] || 'มกรธวัช นิธิวริศวรกุล') + ' | Makorntawat N.';
   for (const a of document.querySelectorAll('#rail a,.nav-saved')) {
