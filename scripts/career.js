@@ -110,7 +110,7 @@ function careerComparison() {
   const verification = published('projects').some((r) => r.id === 'p3');
   if (!community || !verification || !assets['career-public-health'] || !assets['career-verifier']) return '';
   return `<div class="career-compare">
-      <img src="${assets['career-verifier']}" alt="ภาพจำลองมกรสวมหมวกนิรภัยและเสื้อสะท้อนแสง ตรวจข้อมูลก๊าซเรือนกระจกในโรงงาน">
+      <img src="${assets['career-verifier']}" alt="ภาพจำลองมกรในชุดผู้ทวนสอบคาร์บอน สวมหมวกนิรภัยและเสื้อสะท้อนแสง ยืนถือแฟ้มเอกสารในโรงงาน">
       <img class="career-community" src="${assets['career-public-health']}" alt="ภาพจำลองมกรในชุดเจ้าหน้าที่สาธารณสุขลงพื้นที่ชุมชน">
       <span class="career-then">สาธารณสุขชุมชน</span>
       <span class="career-now">ผู้ทวนสอบคาร์บอน</span>
