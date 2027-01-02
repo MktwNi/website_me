@@ -1361,6 +1361,63 @@ fieldset small {
 .cv-lead p {
   margin-top: 6px;
 }
+/* Education in the CV dialog */
+.cv-education {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.cv-education li {
+  display: grid;
+  grid-template-columns: 6.2em minmax(0, 1fr) auto;
+  grid-template-areas: "degree field period" "degree campus period";
+  align-items: center;
+  column-gap: 16px;
+  padding: 9px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.cv-education li + li { border-top: 1px solid var(--line) }
+.cv-degree {
+  grid-area: degree;
+  text-align: center;
+  color: var(--blue);
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.cv-field { grid-area: field }
+.cv-campus { grid-area: campus }
+.cv-period {
+  grid-area: period;
+  justify-self: end;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media screen and (max-width: 600px) {
+  .cv-education li {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "degree period" "field field" "campus campus";
+    padding: 12px 0;
+  }
+  .cv-degree, .cv-period { font-size: 12px }
+  .cv-degree { min-width: 6.3em; padding-block: 2px }
+  .cv-field { margin-top: 5px }
+}
+@media print {
+  .cv-education li {
+    grid-template-columns: 5.6em 1.1fr 1fr 7em;
+    grid-template-areas: "degree field campus period";
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 10pt;
+  }
+  .cv-degree { padding: 0; text-align: left; background: none; font-size: 9pt }
+}
+
 .cv h3 {
   font-size: 18px;
   margin: 18px 0 9px;

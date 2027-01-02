@@ -407,6 +407,21 @@ function profileLocation() {
     ? `<span class="profile-location">${icon('location-pin', 18)}<bdi>${e(profile.location)}</bdi></span>`
     : '';
 }
+// ใช้ระดับและสาขาเดียวกับหน้าการศึกษา เก็บชื่อหลักสูตรเต็มไว้ในข้อมูลเดิม
+function cvEducation() {
+  const courses = published('education').map(courseInfo);
+  if (!courses.length) return '';
+  const rows = courses.map(({ r, level, field, date }) =>
+    `<li>
+      ${level ? `<span class="cv-degree">${e(level)}</span>` : ''}
+      <b class="cv-field">${e(field)}</b>
+      <small class="cv-campus">${e(r.tag)}</small>
+      <span class="cv-period">${e(date)}</span>
+    </li>`,
+  );
+  return `<section><h3>การศึกษา</h3><ul class="cv-education" role="list">${rows.join('')}</ul></section>`;
+}
+
 function cv() {
   const section = (label, items) =>
     `<section><h3>${label}</h3>${items.map((r) => `<p><span><b>${e(r.title)}</b><small>${e(r.tag)}</small></span><span>${e(r.date)}</span></p>`).join('')}</section>`;
@@ -420,7 +435,7 @@ function cv() {
     ${profile.email ? e(profile.email) : ''}</div></div>
     ${affiliationCV()}
     ${section('ประสบการณ์ทำงาน', published('work'))}
-    ${section('การศึกษา', published('education'))}
+    ${cvEducation()}
     ${section(
       'ใบรับรองและการอบรมที่เกี่ยวข้อง',
       published('certificates')
