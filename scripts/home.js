@@ -55,8 +55,8 @@ function waveAreas(projects) {
     },
     {
       slug: 'digital',
-      title: 'งานพัฒนาระบบและวิเคราะห์ข้อมูล',
-      label: 'ระบบและข้อมูล',
+      title: 'เทคโนโลยีและธุรกิจ',
+      label: 'เทคโนโลยีและธุรกิจ',
       line: 'พัฒนาระบบอัตโนมัติและแดชบอร์ดเพื่อติดตามผลการดำเนินงาน',
       tags: ['พัฒนาระบบ', 'ระบบอัตโนมัติ', 'วิเคราะห์ข้อมูล'],
       examples: [
@@ -95,7 +95,7 @@ function waveAreaPage(area) {
     .split(/(?=และ)/)
     .map((part) => `<span class="area-phrase">${e(part)}</span>`)
     .join('');
-  return `<div class="page-head work-area"><div>
+  return `<div class="page-head work-area catalogue-head"><div>
     <a class="back" href="#projects">${icon('arrow-left', 18)} ผลงานทั้งหมด</a>
     <h1>${heading}<span class="cert-count" role="status">${area.rows.length} รายการ</span></h1>
   </div></div>
