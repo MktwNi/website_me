@@ -255,6 +255,42 @@ function guideArt(pose) {
   </span>`;
 }
 
+// Keep the hit area still. The welcome bubble shares its button with the character.
+function followGuidePointer(event) {
+  const button = event.currentTarget;
+  if (event.pointerType !== 'mouse' || !allowEntry.matches) return;
+  const box = button.getBoundingClientRect();
+  const actor = button.querySelector('.guide-actor');
+  const welcome = button.classList.contains('welcome');
+  const cx = welcome ? actor.offsetLeft + actor.offsetWidth / 2 : box.width / 2;
+  const cy = welcome ? actor.offsetTop + actor.offsetHeight / 2 : box.height / 2;
+  const height = Math.min(box.height, actor.offsetHeight);
+  const clamp = (n) => Math.max(-1, Math.min(1, n));
+  const pull = Math.min(10, height * 0.08);
+  // Leave room for both the sideways movement and the tilt near the right edge.
+  const rightLimit = Math.max(0, innerWidth - box.right - 2) / (2 * pull);
+  const dx = (event.clientX - box.left - cx) / Math.min(cx, actor.offsetWidth / 2);
+  const x = Math.min(clamp(dx), rightLimit);
+  const y = clamp((event.clientY - box.top - cy) / (height / 2));
+  button.style.setProperty(
+    '--guide-pull',
+    `translate(${x * pull}px, ${(y * 0.7 - 0.2) * pull}px) rotate(${x * 4}deg) scale(1.035)`,
+  );
+}
+
+function releaseGuide(event) {
+  event.currentTarget.style.removeProperty('--guide-pull');
+}
+
+function bindGuideMotion(button) {
+  button.style.removeProperty('--guide-pull');
+  button.onpointerenter = followGuidePointer;
+  button.onpointermove = followGuidePointer;
+  button.onpointerleave = releaseGuide;
+  button.onpointercancel = releaseGuide;
+  button.onpointerdown = releaseGuide;
+}
+
 // Let a short greeting finish even when the pointer moves away.
 function greetVisitor(event) {
   const button = event.target.closest('[data-action="guide"]');
@@ -994,6 +1030,8 @@ function syncGuide() {
   const launcher = $('#companion'),
     welcome = $('.welcome');
   guideObserver.disconnect();
+  bindGuideMotion(launcher);
+  if (welcome) bindGuideMotion(welcome);
   launcher.classList.toggle('compact', compactGuide || page === 'education');
   const pose = guidePoses[page];
   if (launcher.dataset.pose !== pose) {
