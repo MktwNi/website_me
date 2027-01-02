@@ -13,8 +13,8 @@
   text-wrap: pretty;
   margin: 0;
 }
-/* Project details share the reader layout, but use the active site palette. */
-[data-theme='dark'] .web-story .reader {
+/* Detail cards follow the selected site theme, including their headings. */
+[data-theme='dark'] .reading .reader {
   --ink: inherit;
   --body: var(--text);
   --teal: var(--blue);
@@ -29,7 +29,8 @@
 .reader h3 { font-size: clamp(19px,1.5vw,23px) }
 .reader a:where(:not(.primary)) { color: var(--teal); text-underline-offset: .25em; text-decoration-thickness: 1px }
 .reader a:focus-visible { outline: 3px solid #dc9220; outline-offset: 4px }
-.reader :is(header,.lead,.details), .reader.simple { width: var(--measure); margin-inline:auto }
+/* Only the standalone role pages have a full-width intro. In detail cards .lead is a paragraph. */
+body.reader :is(header,.lead,.details), .reader.simple { width: var(--measure); margin-inline:auto }
 .reader header, .reader header a, .reader header nav, .reader .reach, .reader footer {
   display: flex;
   align-items: center;
@@ -38,7 +39,7 @@
 .reader header { min-height: 76px; justify-content: space-between; font-size: 16px }
 .reader header a { color: var(--ink); font-weight: 500; text-decoration: none; gap: 9px; padding: 9px 0 }
 .reader header a[aria-current] { color:var(--teal); box-shadow: inset 0 -3px var(--teal) }
-.reader .lead {
+body.reader .lead {
   display: grid;
   grid-template-columns: 1.16fr 1fr;
   background: var(--wash);
@@ -47,7 +48,7 @@
   gap: 5%;
   padding-block: clamp(32px,4vw,64px);
 }
-.reader .lead img {
+body.reader .lead img {
   width: 100%; height: 100%; min-height: 0;
   aspect-ratio: 3/2; object-fit: cover;
   border-radius: 18px;
@@ -96,8 +97,8 @@
 .reader.simple section, .reader.simple .reach { margin-top:24px; padding-top:18px; border-top:1px solid var(--line) }
 .reader.simple section p[lang], .reader.simple > p[lang] { color:var(--teal); margin:5px 0 }
 @media (max-width:860px) {
-  .reader .lead, .reader .details { grid-template-columns:1fr; gap:26px }
-  .reader .lead img { height:auto; aspect-ratio: 16/9; object-position: 50% 38% }
+  body.reader .lead, .reader .details { grid-template-columns:1fr; gap:26px }
+  body.reader .lead img { height:auto; aspect-ratio: 16/9; object-position: 50% 38% }
   .reader .details { margin-block:32px 40px }
   .reader .details > div { border:0; border-top: 1px solid var(--line); padding:26px 0 0 }
 }
@@ -106,9 +107,9 @@
   .reader header { align-items:start; flex-direction:column; gap:0; padding-top:6px }
   .reader header nav { width:100%; gap:8px; justify-content:space-between; font-size:15px }
   .reader .topic { font-size:14px }
-  .reader .lead { padding-block:23px; gap:22px }
+  body.reader .lead { padding-block:23px; gap:22px }
   .reader .byline { margin-bottom:12px }
-  .reader .lead img { border-radius:12px }
+  body.reader .lead img { border-radius:12px }
   .reader .reach { flex-direction:column; align-items:start }
   .reader footer { flex-direction:column; align-items:start }
 }
