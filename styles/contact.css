@@ -52,7 +52,7 @@ footer:has(#contact:not([hidden])) {
   align-items: center;
 }
 .contact-intro {
-  gap: 4px 15px;
+  gap: 4px 18px;
   flex-wrap: wrap;
 }
 .contact-intro h2 {
@@ -63,10 +63,8 @@ footer:has(#contact:not([hidden])) {
 .contact-intro .profile-location {
   font-size: 14px;
   color: var(--foam);
-  border-inline-start: 1px solid #b6e9e866;
   font-weight: 400;
   margin: 1px 0 0;
-  padding-inline-start: 13px;
 }
 .contact-lead {
   color: #e2f3f5;
@@ -119,11 +117,11 @@ footer:has(#contact:not([hidden])) {
   flex: none;
   border-radius: 50%;
   color: var(--foam);
-  border: 1px solid #b5eeea7d;
+  background: #98eee015;
 }
 .contact-social {
   flex-wrap: wrap;
-  gap: 2px 18px;
+  gap: 2px 28px;
   margin-top: 5px;
 }
 .contact-social > * {
@@ -145,18 +143,6 @@ footer:has(#contact:not([hidden])) {
   color: #d1e7eb;
   font-weight: 300;
 }
-.contact-social > * + * {
-  position: relative;
-  padding-left: 18px;
-}
-.contact-social > * + *:before {
-  content: '';
-  position: absolute;
-  left: 0;
-  height: 18px;
-  width: 1px;
-  background: #b6e9e866;
-}
 .edit-contact {
   color: var(--foam);
   gap: 6px;
@@ -171,8 +157,6 @@ footer:has(#contact:not([hidden])) {
 #contact a:hover,
 .edit-contact:hover {
   color: var(--foam);
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 .contact-mail button:hover {
   color: var(--sea);
@@ -257,12 +241,6 @@ footer:has(#contact:not([hidden])) {
     font-size: 15px;
     text-wrap: balance;
   }
-  .contact-social {
-    column-gap: 14px;
-  }
-  .contact-social > * + * {
-    padding-left: 14px;
-  }
   .contact-social > * {
     font-size: 15px;
   }
@@ -273,19 +251,6 @@ footer:has(#contact:not([hidden])) {
 @media (max-width: 780px) {
   .contact-social {
     gap: 1px 16px;
-  }
-  .contact-social > * + * {
-    padding-left: 0;
-  }
-  .contact-social > * + *:before {
-    display: none;
-  }
-  .contact-intro {
-    gap: 9px;
-  }
-  .contact-intro .profile-location {
-    font-size: 14px;
-    padding-left: 9px;
   }
   .contact-intro h2 {
     font-size: 26px;
@@ -331,8 +296,6 @@ footer:has(#contact:not([hidden])) {
   }
   .contact-intro .profile-location {
     font-size: 13px;
-    border: none;
-    padding: 0;
     gap: 4px;
   }
   .contact-lead {
@@ -416,19 +379,39 @@ footer:has(#contact:not([hidden])) {
 #contact .role-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25em;
+  gap: 4px 26px;
   margin-block: 6px;
 }
 #contact .role-links a {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  margin-inline: -8px;
+  padding: 5px 8px;
+  border-radius: 8px;
   color: var(--foam);
-  padding-block: 5px;
-  text-decoration: underline;
-  text-decoration-color: #98eee072;
-  text-underline-offset: .3em;
-  text-decoration-thickness: 1px;
 }
-#contact .role-links a:is(:hover,:focus-visible) { color: white; text-decoration-color: currentColor }
-@media (max-width: 650px) {
-  #contact .role-links { display: grid; justify-items: start; }
-  #contact .role-links a { padding-block: 8px; font-size: 16px; }
+#contact .role-links a:is(:hover, :focus-visible, :active) {
+  background: #98eee020;
+  color: white;
+}
+@media (max-width: 900px) {
+  #contact .role-links {
+    display: grid;
+    justify-items: start;
+    row-gap: 0;
+  }
+  #contact .role-links a {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  #contact .role-links a,
+  .contact-mail button {
+    min-height: 44px;
+  }
+  .contact-mail button {
+    width: 44px;
+  }
 }
