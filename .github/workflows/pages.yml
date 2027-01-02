@@ -32,6 +32,12 @@ jobs:
         run: |
           mkdir public
           cp -R index.html .nojekyll assets data fonts scripts styles public/
+          if test -f sitemap.xml; then
+            cp -R speaker consultant verifier sitemap.xml llms.txt public/
+            for role in speaker consultant verifier; do
+              test -s "public/$role/index.html"
+            done
+          fi
           test -s public/index.html
           test -s public/data/projects.js
 
