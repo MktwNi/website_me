@@ -2,6 +2,13 @@
 
 > วิทยากร ที่ปรึกษาคาร์บอนฟุตพริ้นท์ และหัวหน้าผู้ทวนสอบ CFO ที่ Global Carbon Corporation (GCC)
 
+## เส้นทางอาชีพ
+
+- [สาธารณสุข](https://mktwni.github.io/website_me/#projects/area/health) ลงพื้นที่ช่วงเรียนและทำสื่อสุขภาพสำหรับผู้สูงอายุ
+- [ความปลอดภัย](https://mktwni.github.io/website_me/#projects/area/safety) ประเมินความเสี่ยงและฝึกอบรมทีมสายส่งไฟฟ้า
+- [เทคโนโลยีและธุรกิจ](https://mktwni.github.io/website_me/#projects/area/digital) พัฒนาระบบติดตามงานขาย ระบบอัตโนมัติ และแดชบอร์ด
+- [คาร์บอน](https://mktwni.github.io/website_me/#projects/area/carbon) งานบรรยาย ที่ปรึกษา และทวนสอบก๊าซเรือนกระจก
+
 ## บทบาทและตัวอย่างผลงาน
 
 - [ประวัติและผลงาน](https://mktwni.github.io/website_me/)

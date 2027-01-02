@@ -1,7 +1,51 @@
 // Project IDs are shared with the catalogue. Do not duplicate its editable titles.
 const expertiseTopics = [
   {
-    group: 'คาร์บอนและมาตรฐาน',
+    group: 'สาธารณสุข',
+    label: 'การสื่อสารสุขภาพในชุมชน',
+    icon: 'graduation-cap',
+    heading: 'ทำสื่อสุขภาพให้ผู้สูงอายุที่บางกะพี้',
+    detail:
+      'ตอนเรียนสาธารณสุขชุมชน ผมสรุปข้อมูลจากการลงพื้นที่ เลือกภาษาที่ผู้สูงอายุเข้าใจง่าย และนำสื่อที่ทำไปใช้จัดกิจกรรมให้ความรู้ในชุมชน',
+    projects: ['r5'],
+  },
+  {
+    group: 'ความปลอดภัย',
+    label: 'ความปลอดภัยและอาชีวอนามัย',
+    icon: 'shield-check',
+    heading: 'ประเมินความเสี่ยงก่อนเริ่มงาน',
+    detail:
+      'วิเคราะห์อันตรายในแต่ละขั้นตอนของงานก่อสร้างและงานสายส่งไฟฟ้า จัดทำเอกสารความปลอดภัย และวางแผนฝึกอบรมให้ตรงกับความเสี่ยงของแต่ละงาน',
+    photo: ['p2', 'pole'],
+    projects: ['p2', 'p7', 'gulf-safety'],
+  },
+  {
+    group: 'เทคโนโลยีและธุรกิจ',
+    label: 'การพัฒนาระบบรายงาน',
+    icon: 'database',
+    heading: 'พัฒนาระบบรายงานคาร์บอน',
+    detail:
+      'กำหนดข้อมูลที่ต้องเก็บจากแต่ละกิจกรรม จัดทำฐานข้อมูลค่าการปล่อยก๊าซ อธิบายวิธีคำนวณให้ทีมพัฒนา และตรวจหน่วยกับผลลัพธ์ที่ระบบแสดงก่อนเปิดใช้งาน',
+    projects: ['set-carbon', 'ghg-platform', 'report-uat'],
+  },
+  {
+    label: 'AI และระบบอัตโนมัติ',
+    icon: 'automation',
+    heading: 'ลดงานซ้ำในการติดตามข้อมูล',
+    detail:
+      'ใช้ n8n, Make, AppSheet และ Python ช่วยรวบรวมข้อมูลและจัดการเอกสาร ตัวอย่างหนึ่งคือระบบที่แจ้งเตือนเมื่อมีรายการรับรองคาร์บอนฟุตพริ้นท์ใหม่และส่งออกข้อมูลเป็น Excel ได้',
+    projects: ['p1', 'cases'],
+  },
+  {
+    label: 'การวิเคราะห์ธุรกิจและข้อมูล',
+    icon: 'line-chart',
+    heading: 'วิเคราะห์ข้อมูลเพื่อวางแผนงาน',
+    detail:
+      'ผมศึกษาตลาดบริการคาร์บอนและออกแบบระบบให้ฝ่ายขายติดตามใบเสนอราคาได้จากประวัติลูกค้า ส่วนงานวิเคราะห์ข้อมูล ผมใช้ Excel, SQL และ Power BI จัดทำรายงานให้ทีมเทียบตัวเลขรายปีและแยกดูแต่ละกิจกรรม',
+    projects: ['tourism', 'sme-cluster', 'gcc-operations'],
+  },
+  {
+    group: 'คาร์บอน',
     label: 'การทวนสอบก๊าซเรือนกระจก',
     icon: 'clipboard-check',
     heading: 'ตรวจสอบที่มาของตัวเลขคาร์บอน',
@@ -28,82 +72,49 @@ const expertiseTopics = [
     projects: ['quality', 'cases'],
   },
   {
-    group: 'เทคโนโลยีและข้อมูล',
-    label: 'การพัฒนาระบบรายงาน',
-    icon: 'database',
-    heading: 'พัฒนาระบบรายงานคาร์บอน',
-    detail:
-      'กำหนดข้อมูลที่ต้องเก็บจากแต่ละกิจกรรม จัดทำฐานข้อมูลค่าการปล่อยก๊าซ อธิบายวิธีคำนวณให้ทีมพัฒนา และตรวจหน่วยกับผลลัพธ์ที่ระบบแสดงก่อนเปิดใช้งาน',
-    projects: ['set-carbon', 'ghg-platform', 'report-uat'],
-  },
-  {
-    label: 'AI และระบบอัตโนมัติ',
-    icon: 'automation',
-    heading: 'ลดงานซ้ำในการติดตามข้อมูล',
-    detail:
-      'ใช้ n8n, Make, AppSheet และ Python ช่วยรวบรวมข้อมูลและจัดการเอกสาร ตัวอย่างหนึ่งคือระบบที่แจ้งเตือนเมื่อมีรายการรับรองคาร์บอนฟุตพริ้นท์ใหม่และส่งออกข้อมูลเป็น Excel ได้',
-    projects: ['p1', 'cases'],
-  },
-  {
-    label: 'การวิเคราะห์ธุรกิจและข้อมูล',
-    icon: 'line-chart',
-    heading: 'วิเคราะห์ข้อมูลเพื่อวางแผนงาน',
-    detail:
-      'ใช้ Excel, SQL, Power BI, SPSS และ Python วิเคราะห์ต้นทุน กำลังคน และการใช้ไฟฟ้า ตัวอย่างงานคือแดชบอร์ดที่แสดงปริมาณการปล่อยก๊าซแยกตามขอบเขตและกิจกรรม',
-    projects: ['tourism', 'sme-cluster', 'gcc-operations'],
-  },
-  {
-    group: 'งานภาคสนามและการสอน',
-    label: 'ความปลอดภัยและอาชีวอนามัย',
-    icon: 'shield-check',
-    heading: 'ประเมินความเสี่ยงก่อนเริ่มงาน',
-    detail:
-      'วิเคราะห์อันตรายในแต่ละขั้นตอนของงานก่อสร้างและงานสายส่งไฟฟ้า จัดทำเอกสารความปลอดภัย และวางแผนฝึกอบรมให้ตรงกับความเสี่ยงของแต่ละงาน',
-    photo: ['p2', 'pole'],
-    projects: ['p2', 'p7'],
-  },
-  {
-    label: 'งานสอนและวิทยากร',
+    label: 'วิทยากรด้านคาร์บอน',
     icon: 'microphone',
     heading: 'ฝึกเตรียมข้อมูลให้พร้อมรับการทวนสอบ',
     detail:
-      'สอนการจัดการก๊าซเรือนกระจกผ่านการฝึกจัดชุดหลักฐานและนำเสนอต่อทีมทวนสอบ รวมถึงบรรยายเรื่องความปลอดภัยในงานไฟฟ้าแรงสูงและการใช้ AI ในการทำงาน',
+      'สอนการจัดการก๊าซเรือนกระจกผ่านการฝึกจัดชุดหลักฐานและนำเสนอต่อทีมทวนสอบ และจัดเวิร์กช็อปคำนวณคาร์บอนฟุตพริ้นท์ขององค์กรและผลิตภัณฑ์',
     photo: ['current', 'job-guidance'],
-    projects: ['green-skills', 'gulf-safety'],
+    projects: ['green-skills', 'sa-kaeo'],
   },
 ];
 let activeTopic = 0;
 function expertiseSection() {
   const available = new Map(published().map((r) => [r.id, r]));
-  const rows = expertiseTopics
+  const topics = expertiseTopics.filter((topic) => topic.projects.some((id) => available.has(id)));
+  const rows = topics
     .map((topic, i) => {
       const toggle = `<h4><button type="button" id="topic-${i}" aria-controls="example-${i}" aria-expanded="false">
       ${icon(topic.icon, 22)}<span>${e(topic.label)}</span>${icon('arrow-right', 20)}</button></h4>`;
       const examples = topic.projects
         .map((id) => available.get(id))
-        .filter((r) => r?.kind === 'projects');
+        .filter((r) => r?.kind === 'projects' || r?.kind === 'education');
       // A hidden assignment or a replaced gallery cannot supply a field photograph.
       const [owner, key] = topic.photo || [];
       const field = available.get(owner)?.gallery?.find(([id]) => id === key);
       const poster = examples.find((r) => r.poster && thumb({ cover: r.poster }));
-      const src = field ? thumb({ cover: key }) : poster ? thumb({ cover: poster.poster }) : '';
+      const community = examples.some((r) => r.id === 'r5');
+      const src = community ? assets.fieldwork : field ? thumb({ cover: key }) : poster ? thumb({ cover: poster.poster }) : '';
       const links = examples
-        .map((r) => `<a href="#projects/${e(r.id)}">${e(r.title)}</a>`)
+        .map((r) => `<a href="#${r.kind}/${e(r.id)}">${e(r.title)}</a>`)
         .join('');
       return `${topic.group ? `<h3>${e(topic.group)}</h3>` : ''}${toggle}
       <div class="topic-view" id="example-${i}" role="region" aria-labelledby="topic-${i}" hidden>
         <div class="topic-visual">
-          ${src ? `<img src="${e(src)}" alt="${e(field?.[1] || '')}"${field ? ` data-scene="${key}"` : ''}>` : ''}
+          ${src ? `<img src="${e(src)}" alt="${e(community ? 'ลงพื้นที่ชุมชนบางกะพี้' : field?.[1] || '')}"${field ? ` data-scene="${key}"` : ''}>` : ''}
           <strong>${e(topic.heading)}</strong>
         </div>
         <p>${e(topic.detail).replace(/ISO(?:\/IEC)? [0-9-]+/g, (s) => s.replace(' ', '&nbsp;'))}</p>
-        ${links ? `<div class="topic-work"><h5>ผลงานที่เกี่ยวข้อง</h5>${links}</div>` : ''}
+        ${links ? `<div class="topic-work"><h5>${community ? 'การศึกษาที่เกี่ยวข้อง' : 'ผลงานที่เกี่ยวข้อง'}</h5>${links}</div>` : ''}
       </div>`;
     })
     .join('');
-  const rowCount = expertiseTopics.length + expertiseTopics.filter((t) => t.group).length;
+  const rowCount = topics.length + topics.filter((t) => t.group).length;
   return `<section id="expertise" aria-labelledby="expertise-title">
-    <div class="expertise-heading"><h2 id="expertise-title">ความเชี่ยวชาญและงานสอน</h2>
+    <div class="expertise-heading"><h2 id="expertise-title">ทักษะจาก 4 สายอาชีพ</h2>
       ${published('certificates').length ? `<a href="#certificates">${icon('medal', 19)} ดูใบรับรอง ${icon('arrow-right', 17)}</a>` : ''}
     </div>
     <div class="expertise-grid" style="--topic-rows:${rowCount}">${rows}</div>
@@ -112,6 +123,7 @@ function expertiseSection() {
 const inlineTopics = matchMedia('(max-width:780px)');
 function updateTopics(folded = false) {
   const buttons = main.querySelectorAll('#expertise button[aria-controls]');
+  if (activeTopic >= buttons.length) activeTopic = 0;
   buttons.forEach((button, i) => {
     const open = i === activeTopic && !folded;
     button.setAttribute('aria-expanded', String(open));

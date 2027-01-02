@@ -16,7 +16,7 @@
 }
 .field-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(14px, 1.8vw, 26px);
 }
 .field-note {
@@ -498,4 +498,35 @@
   84% {
     transform: rotate(168deg) scale(1.08);
   }
+}
+/* สี่ภาพใช้พื้นที่เท่ากันและเรียงตามหมุดในแผนที่ */
+@media (min-width: 821px) and (max-width: 1020px) {
+  .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .field-note { display: grid; grid-template-columns: 54% 46% }
+  .field-link { padding: 22px 0 22px 18px; align-content: center }
+  .field-art { align-self: end; margin: 46px 0 6px }
+  .field-numeral { top: 10px; right: 16px; bottom: auto; font-size: 36px }
+}
+@media (min-width: 1021px) {
+  .field-grid { gap: clamp(14px, 1.4vw, 22px) }
+  .field-note { --inset: clamp(16px, 1.55vw, 22px); border-radius: 20px }
+  .field-link h3 { font-size: clamp(20px, 1.65vw, 24px) }
+  .field-link p { font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6 }
+  .field-numeral { font-size: clamp(38px, 3.6vw, 54px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-art.playing .fn-heart {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fn-beat .74s ease-in-out 2;
+  }
+  .field-art.playing .fn-pulse {
+    stroke-dasharray: 1;
+    animation: fn-draw 1s ease-out;
+  }
+}
+@keyframes fn-beat {
+  22% { transform: scale(1.12) }
+  46% { transform: scale(.97) }
+  68% { transform: scale(1.06) }
 }

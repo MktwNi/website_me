@@ -3481,6 +3481,11 @@ fieldset small {
   transition: transform .2s ease;
 }
 .skill-set :is(.mark-cfo, .mark-cfp, .mark-uat) { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
+.skill-set .mark-health { color: var(--blue) }
+@media (min-width: 1021px) {
+  .skill-set { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .skill-set a { font-size: clamp(19px, 1.58vw, 23px) }
+}
 .skill-set .mark-bi { color: #292b31 }
 .skill-set .mark-excel { color: #166849 }
 .skill-set .mark-tver { color: #0b6d66; font-family: Verdana, sans-serif }

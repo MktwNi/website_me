@@ -352,6 +352,7 @@ function home() {
 }
 // สัญลักษณ์ทักษะสำหรับหน้าแรก วาดจากรูปทรง SVG เพื่อให้แสดงผลแบบออฟไลน์ได้
 const skillMarks = {
+  health: '<g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.8"><path d="M2.5 15V13.5Q2.5 11 5 11H6.5" fill="none" stroke="currentColor"/><path d="M17.5 11H19Q21.5 11 21.5 13.5V15" fill="none" stroke="currentColor"/><circle cx="6" cy="5.5" r="2.5" fill="none" stroke="currentColor" class="m m2"/><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" class="m m3"/><circle cx="12" cy="10" r="2.75" fill="none" stroke="currentColor"/><path d="M6.5 21A5.5 5.5 0 0 1 17.5 21Z" fill="#51c6ad" stroke="currentColor"/></g></g>',
   cfo: '<path d="M41 14A19 19 0 1 0 37 38" fill="none" stroke="var(--cfo)" stroke-width="7"/><path fill="#47af7c" d="M19 34Q15 16 47 16Q43 37 22 34L40 21Z"/>',
   bi: '<rect x="27" y="1" width="16" height="46" rx="3" fill="#ffca29"/><rect x="15" y="12" width="16" height="35" rx="3" fill="#eeae08"/><rect x="3" y="23" width="16" height="24" rx="3" fill="#db8b00"/>',
   cfp: '<path fill="#52bbac" d="M3 13 24 1l21 12-21 12Z"/><path fill="#18769b" d="M3 16 22.5 27v21L3 37Z"/><path fill="var(--cube)" d="M26 27 45 16v21L26 48Z"/>',
@@ -365,23 +366,24 @@ const skillMarks = {
 
 function skillRibbon() {
   // ชื่อย่อ สัญลักษณ์ รายละเอียด และรหัสผลงานเดิม
-  const projects = new Set(published('projects').map(r => r.id));
+  const records = new Map(published().map((r) => [r.id, r]));
   const skills = [
-    ['CFO', 'cfo', 'ทวนสอบ CFO', 'p3'],
+    ['Health', 'health', 'ทำสื่อสุขภาพสำหรับผู้สูงอายุ', 'r5'],
+    ['Safety', 'safety', 'วางระบบความปลอดภัย', 'p2'],
     ['Power BI', 'bi', 'สร้างแดชบอร์ด Power BI', 'tourism'],
-    ['CFP', 'cfp', 'ประเมิน CFP', 'p4'],
     ['Excel', 'excel', 'ทำรายงาน Excel อัตโนมัติ', 'p1'],
+    ['UAT', 'uat', 'ทดสอบระบบก่อนใช้งาน', 'report-uat'],
+    ['Carbon Data', 'data', 'ออกแบบระบบรายงานคาร์บอน', 'set-carbon'],
+    ['CFO', 'cfo', 'ทวนสอบ CFO', 'p3'],
+    ['CFP', 'cfp', 'ประเมิน CFP', 'p4'],
     ['T-VER', 'tver', 'ตรวจสอบความใช้ได้ T-VER', 'solar-roof'],
     ['Net Zero', 'net', 'อบรมเรื่อง Net Zero', 'sa-kaeo'],
-    ['UAT', 'uat', 'ทดสอบระบบก่อนใช้งาน', 'report-uat'],
-    ['Safety', 'safety', 'วางระบบความปลอดภัย', 'p2'],
-    ['Carbon Data', 'data', 'ออกแบบระบบรายงานคาร์บอน', 'set-carbon'],
-  ].filter(([, , , id]) => projects.has(id));
+  ].filter(([, , , id]) => records.has(id));
   if (!skills.length) return '';
 
   // สำเนาชุดที่สองทำให้เลื่อนต่อกันได้ โดยไม่เพิ่มจุดกด Tab ซ้ำ
   const links = (repeat) => skills.map(([name, key, detail, id]) =>
-    `<a class="mark-${key}" href="#projects/${id}" title="${e(detail)}" aria-label="${e(name)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
+    `<a class="mark-${key}" href="#${records.get(id).kind}/${id}" title="${e(detail)}" aria-label="${e(name)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
       <svg class="skill-mark" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">${skillMarks[key]}</svg>
       <span lang="en">${e(name)}</span>
     </a>`,
@@ -445,7 +447,7 @@ function cv() {
     `<div class="cv">
     <div class="cv-lead"><img src="${profile.photo || assets.portrait}" alt=""><div>
     <h2>มกรธวัช นิธิวริศวรกุล</h2><div>Makorntawat Nithiwaritworakun</div>
-    <p>ผู้เชี่ยวชาญด้านก๊าซเรือนกระจกและหัวหน้าผู้ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร</p>
+    <p>หัวหน้าผู้ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร<br>สาธารณสุข · ความปลอดภัย · เทคโนโลยีและธุรกิจ · คาร์บอน</p>
     ${profileLocation()}
     ${profile.email ? e(profile.email) : ''}</div></div>
     ${affiliationCV()}
@@ -1133,10 +1135,12 @@ function search() {
   const field = $('.query input');
   function update() {
     const q = field.value.trim().toLocaleLowerCase('th').split(/\s+/);
+    const areas = typeof waveAreas === 'function' ? waveAreas(published('projects')) : [];
     const rows = published().filter((r) => {
       const haystack = [
         r.title,
         r.tag,
+        r.id === 'r5' ? 'สาสุข สาธารณสุขชุมชน บางกะพี้' : '',
         r.issuer,
         r.course,
         r.summary,
@@ -1166,6 +1170,14 @@ function search() {
         .toLocaleLowerCase('th');
       return q.every((term) => haystack.includes(term));
     });
+    if (q[0]) {
+      const matches = areas.filter((area) => q.every((term) =>
+        (area.label + (area.slug === 'health' ? ' สาสุข' : '')).includes(term)
+      ));
+      rows.unshift(...matches.map((area) => ({
+        kind: 'projects', id: 'area/' + area.slug, title: area.label, tag: 'สายอาชีพ',
+      })));
+    }
     if (
       q[0] &&
       hasGoalRecords() &&

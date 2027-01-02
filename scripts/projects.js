@@ -413,9 +413,11 @@ function projectCatalogue() {
     ? projectCluster(rows, rows.some((r) => r.id === 'p3') ? '' : label, base, group) +
       (group?.slug === 'verification' && hasSectors() ? verificationRelated() : '')
     : groups.map((g) => projectCluster(g.rows, g.slug === 'verification' ? '' : g.title)).join('');
-  return `<div class="page-head catalogue-head">
+  return `<div class="catalogue-top"><div class="page-head catalogue-head">
     <div><a class="back" href="#home">${icon('arrow-left', 18)} หน้าแรก</a><h1>${titles.projects}${count}</h1></div>
     <div class="catalogue-tools">${picker}</div>
+  </div>
+  ${!active && typeof careerNav === 'function' ? careerNav(waveAreas(all)) : ''}
   </div>${all.length ? nav + `<div class="cover-note"><span>ภาพปกใช้ประกอบหัวข้องาน เปิดแต่ละรายการเพื่อดูภาพและเอกสารจริง</span><button type="button" data-action="photo-sources">ที่มาของภาพถ่าย</button></div>` : ''}
   ${consulting ? consultingSummary(group, selected) : !active || active === 'verification' ? goalBand(false, active) : ''}
   <div class="gallery catalogue" id="project-list">${results || empty('ยังไม่มีผลงานในหมวดนี้', 'home')}</div>`;

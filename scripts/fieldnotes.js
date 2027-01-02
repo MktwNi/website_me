@@ -3,7 +3,7 @@ function fieldNotes(notes) {
   if (!notes.length) return '';
   return `<section class="fieldnotes" aria-labelledby="field-title">
     <div class="field-heading">
-      <h2 id="field-title">ขอบเขต<span>งาน</span></h2>
+      <h2 id="field-title">${notes.length} <span>สายอาชีพ</span></h2>
     </div>
     <div class="field-grid">${notes
       .map(
@@ -75,7 +75,7 @@ function mountFieldNotes(motion, signal) {
     });
 }
 
-// Shared registration marks and broken rings give the three illustrations a common scale.
+// Shared registration marks and broken rings give the illustrations a common scale.
 // IconSaga line paths (wind-turbine v2, solar-panel, shield-check, traffic-cone,
 // cloud and database v1), adapted for local animation. Credit in the site footer.
 function fieldMarks(x, y, arc = true) {
@@ -88,6 +88,33 @@ function fieldMarks(x, y, arc = true) {
     <path class="fn-glint" d="M75 15q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z"/>
   </g>`;
 }
+
+// ภาพชุมชนใช้สัญลักษณ์ People ของ IconSaga รุ่น 1 ร่วมกับภาพบ้านและหัวใจ
+function communityHealth() {
+  return `${fieldMarks(159, 100, false)}
+  <g class="fn-lines">
+    <path d="M21 164h224m9 0h15M61 174h81m9 0h30M26 99h29M38 106h12"/>
+    <path class="fn-ink" d="M46 164v-41l31-25 32 25v41Z"/>
+    <path class="fn-cyan" d="m37 121 40-33 40 33-6 7-34-28-34 28z"/>
+    <path d="M59 164v-26h14v26M82 139h12v11H82z"/>
+    <path class="fn-ink" d="M99 164V87l53-43 53 43v77Z"/>
+    <path class="fn-lime" d="m85 87 67-55 67 55-7 9-60-49-60 49z"/>
+    <g transform="translate(109 81) scale(3.6)" stroke-width=".78">
+      <path d="M2.5 15v-1.5Q2.5 11 5 11h1.5m11 0H19q2.5 0 2.5 2.5V15"/>
+      <circle cx="6" cy="5.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/>
+      <circle class="fn-yellow" cx="12" cy="10" r="2.75"/>
+      <path class="fn-cyan" d="M6.5 21a5.5 5.5 0 0 1 11 0Z"/>
+    </g>
+    <path class="fn-lime" d="M215 164c-6-19-17-26-31-26q3 26 31 26Zm0 0q0-42 35-44-4 40-35 44Z"/>
+    <path class="fn-inline" d="m195 148 19 16 24-31"/>
+    <g class="fn-heart">
+      <path class="fn-cyan" d="M231 61c-19-23-54-1-36 25 7 10 19 17 36 30 17-13 29-20 36-30 18-26-17-48-36-25Z"/>
+      <path class="fn-inline fn-pulse" pathLength="1" d="M199 82h18l7-13 10 26 7-16 4 3h17" stroke-width="3.4"/>
+    </g>
+    <path d="m226 38-1-9m20 10 5-11m13 19 9-7"/>
+  </g>`;
+}
+
 
 function cleanEnergy() {
   return `${fieldMarks(171, 100)}

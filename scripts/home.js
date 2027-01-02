@@ -4,101 +4,141 @@ let disposeWave;
 const twoDigits = (n) => String(n).padStart(2, '0');
 const waveHeading = (title, count) =>
   count ? `${title}<span class="wave-count">${twoDigits(count)}</span>` : title;
-// A work area spans several project types (for example, safety and VR research).
-// Only use the public rows and their current cover photographs, including after export.
+// สไลด์ การ์ด และแผนที่ใช้ชื่อและลำดับชุดเดียวกัน
 function waveAreas(projects) {
+  const community = published('education').find((r) => r.id === 'r5');
   const areas = [
     {
-      slug: 'carbon',
-      title: 'งานที่ปรึกษาและทวนสอบก๊าซเรือนกระจก',
-      label: 'งานด้านคาร์บอน',
-      line: 'ให้คำปรึกษาและทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร',
-      tags: ['คาร์บอน', 'งานที่ปรึกษา'],
-      examples: [
-        'p3',
-        'solar-roof',
-        'solar-pond',
-        'biomass',
-        'quality',
-        'p4',
-        'p6',
-        'net-zero',
-        'cfo-build',
-        'cfo-factory',
-        'cfp-roof',
-        'cfo',
-        'cfp',
-        'tver',
-        'p0',
-        'green-skills',
-        'nakhon-nayok',
-        'sa-kaeo',
-        'gcc-four',
-        'gcc-verification',
-        'carbonform',
-        'ghg-lessons',
-      ],
-      scene: 'energy',
-      action: 'ให้กังหันลมหมุนและรถไฟฟ้าขยับ',
-      art: cleanEnergy,
+      slug: 'health',
+      label: 'สาธารณสุข',
+      line: 'สำรวจชุมชนและทำสื่อสุขภาพสำหรับผู้สูงอายุ',
+      slide: 'สาธารณสุขชุมชนที่บางกะพี้',
+      community,
+      examples: [],
+      scene: 'health',
+      action: 'ให้หัวใจเหนือบ้านเต้น',
+      art: communityHealth,
+      stop: {
+        row: community,
+        place: 'campus',
+        photo: 'fieldwork',
+        caption: 'ลงพื้นที่ชุมชนบางกะพี้',
+        story: 'ตอนเรียนสาธารณสุขชุมชน ผมลงพื้นที่บางกะพี้ สรุปข้อมูลสุขภาพเป็นสื่อสำหรับผู้สูงอายุ แล้วนำไปใช้จัดกิจกรรมให้ความรู้ในชุมชน',
+        link: 'ดูประวัติการศึกษา',
+      },
     },
     {
       slug: 'safety',
-      title: 'งานอาชีวอนามัยและความปลอดภัย',
       label: 'ความปลอดภัย',
-      line: 'วิเคราะห์ความเสี่ยง วางระบบความปลอดภัย และฝึกอบรมทีมงาน',
+      line: 'วิเคราะห์อันตรายและฝึกทีมก่อสร้างสายส่งไฟฟ้า',
+      slide: 'ความปลอดภัยในงานสายส่งไฟฟ้า 115 kV',
       tags: ['ความปลอดภัย', 'อาชีวอนามัยและความปลอดภัย'],
       examples: ['p2', 'p7', 'gulf-safety'],
       scene: 'safety',
       action: 'ให้หมวกนิรภัยขยับและทำเครื่องหมายในใบตรวจ',
       art: safetyKit,
+      stop: {
+        id: 'p2',
+        place: 'power',
+        photo: 'classroom',
+        caption: 'อบรมทีมหน้างาน',
+        story: 'ในฐานะเจ้าหน้าที่ความปลอดภัย ผมตั้งแผนกความปลอดภัยในโครงการสายส่งไฟฟ้า 115 kV วิเคราะห์อันตรายทีละขั้นตอน แล้วใช้ผลที่ได้วางแผนอบรมทีมก่อสร้าง',
+        link: 'ดูวิธีประเมินความเสี่ยง',
+      },
     },
     {
       slug: 'digital',
-      title: 'เทคโนโลยีและธุรกิจ',
       label: 'เทคโนโลยีและธุรกิจ',
-      line: 'พัฒนาระบบอัตโนมัติและแดชบอร์ดเพื่อติดตามผลการดำเนินงาน',
+      line: 'พัฒนาระบบให้ทีมขายติดตามใบเสนอราคา',
+      slide: 'ระบบอัตโนมัติและแดชบอร์ดสำหรับธุรกิจ',
       tags: ['พัฒนาระบบ', 'ระบบอัตโนมัติ', 'วิเคราะห์ข้อมูล'],
       examples: [
-        'p1',
-        'cases',
-        'gcc-operations',
-        'set-carbon',
-        'tourism',
-        'sustainchem',
-        'sme-cluster',
-        'p5',
-        'ghg-platform',
-        'report-uat',
-        'erp',
+        'p1', 'cases', 'gcc-operations', 'set-carbon', 'tourism', 'sustainchem',
+        'sme-cluster', 'p5', 'ghg-platform', 'report-uat', 'erp',
       ],
       scene: 'data',
       action: 'ให้กราฟเติบโตและเครื่องบินออกเดินทาง',
       art: tourismChart,
+      stop: {
+        id: 'gcc-operations',
+        place: 'office',
+        photo: 'gcc-dashboard',
+        caption: 'ระบบติดตามงานขายของ GCC ที่ใช้ข้อมูลตัวอย่าง',
+        story: 'ผมศึกษาตลาดบริการคาร์บอนให้ GCC แล้วพัฒนาระบบเชื่อมประวัติลูกค้ากับใบเสนอราคา ทีมขายจึงดูได้ว่าเสนออะไรไปแล้วและควรติดตามเมื่อไร',
+        link: 'ดูระบบติดตามงานขาย',
+      },
+    },
+    {
+      slug: 'carbon',
+      label: 'คาร์บอน',
+      line: 'อบรม ให้คำปรึกษา และทวนสอบคาร์บอนฟุตพริ้นท์',
+      slide: 'วิทยากร ที่ปรึกษา และหัวหน้าผู้ทวนสอบคาร์บอน',
+      tags: ['คาร์บอน', 'งานที่ปรึกษา'],
+      examples: [
+        'p3', 'solar-roof', 'solar-pond', 'biomass', 'quality', 'p4', 'p6',
+        'net-zero', 'cfo-build', 'cfo-factory', 'cfp-roof', 'cfo', 'cfp', 'tver',
+        'p0', 'green-skills', 'nakhon-nayok', 'sa-kaeo', 'gcc-four', 'gcc-verification',
+        'carbonform', 'ghg-lessons',
+      ],
+      scene: 'energy',
+      action: 'ให้กังหันลมหมุนและรถไฟฟ้าขยับ',
+      art: cleanEnergy,
+      stop: {
+        id: 'p3',
+        place: 'factory',
+        photo: 'site-walkthrough',
+        caption: 'ลงพื้นที่ทวนสอบ CFO',
+        story: 'ผมนำทีมทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร (CFO) โดยเทียบรายงานกับอุปกรณ์และบันทึกการเติมสารทำความเย็น หากยอดไม่ตรงกัน ผมติดตามหลักฐานก่อนสรุปผล',
+        link: 'ดูตารางทวนสอบ 13 สาขา',
+      },
     },
   ];
-  return areas
-    .map((area) => {
-      const rows = area.examples.map((id) => projects.find((r) => r.id === id)).filter(Boolean);
-      rows.push(...projects.filter((r) => !rows.includes(r) && area.tags.includes(r.tag)));
-      return { ...area, rows, cover: rows[0], href: '#projects/area/' + area.slug };
-    })
-    .filter((area) => area.rows.length);
+  return areas.map((area) => {
+    const rows = area.examples.map((id) => projects.find((r) => r.id === id)).filter(Boolean);
+    rows.push(...projects.filter((r) => !rows.includes(r) && area.tags?.includes(r.tag)));
+    const row = area.community || rows.find((r) => r.id === area.stop.id);
+    return {
+      ...area, rows, title: area.label, href: '#projects/area/' + area.slug,
+      stop: { ...area.stop, title: area.label, row },
+    };
+  }).filter((area) => area.community || area.rows.length);
+}
+
+// ให้ผู้ชมเลือกตามสายอาชีพได้โดยไม่เปลี่ยนหมวดงานหรือยอดโครงการ
+function careerNav(areas, active = '') {
+  if (!areas.length) return '';
+  return `<nav class="career-nav" aria-label="ดูตามสายอาชีพ">${areas.map((area, i) =>
+    `<a href="${area.href}"${area.slug === active ? ' aria-current="page"' : ''}><span>${twoDigits(i + 1)}</span>${e(area.label)}</a>`
+  ).join('')}</nav>`;
+}
+
+// งานภาคสนามเป็นส่วนหนึ่งของการศึกษา ไม่นับเป็นโครงการรับจ้างเพิ่ม
+function communityStory(course) {
+  return `<article class="community-story">
+    ${assets.fieldwork ? `<figure><img src="${assets.fieldwork}" alt="ลงพื้นที่สำรวจชุมชนบางกะพี้"><figcaption>ชุมชนบางกะพี้ · ${e(course.tag)}</figcaption></figure>` : ''}
+    <div>
+      <h2>จากข้อมูลชุมชนสู่สื่อสุขภาพสำหรับผู้สูงอายุ</h2>
+      <p>ระหว่างเรียนสาธารณสุขชุมชน ผมลงพื้นที่บางกะพี้เพื่อสำรวจข้อมูลสุขภาพ แล้วเลือกประเด็นที่เกี่ยวข้องกับผู้สูงอายุมาทำสื่อการสอน</p>
+      <p>ผมใช้สื่อนี้จัดกิจกรรมให้ความรู้ในชุมชน และนำเสนอผลงานต่อประชาชนกับผู้บริหารโรงพยาบาล การเล่าเรื่องเดียวกันให้คนสองกลุ่มฟังทำให้ผมฝึกเลือกภาษาและรายละเอียดให้เหมาะกับผู้ฟัง</p>
+      <a class="back" href="#education/${e(course.id)}">ดูการศึกษาและทักษะที่ได้รับ ${icon('arrow-right', 17)}</a>
+    </div>
+  </article>`;
 }
 
 function waveAreaPage(area) {
-  // In a subject area, show practical work first and related talks together below.
   const groups = projectGroups(area.rows).sort(
     (a, b) => Number(a.slug === 'speaking') - Number(b.slug === 'speaking'),
   );
-  const heading = area.title
-    .split(/(?=และ)/)
-    .map((part) => `<span class="area-phrase">${e(part)}</span>`)
-    .join('');
-  return `<div class="page-head work-area catalogue-head"><div>
-    <a class="back" href="#projects">${icon('arrow-left', 18)} ผลงานทั้งหมด</a>
-    <h1>${heading}<span class="cert-count" role="status">${area.rows.length} รายการ</span></h1>
-  </div></div>
+  const count = area.rows.length ? `<span class="cert-count" role="status">${area.rows.length} รายการ</span>` : '';
+  const header = `<div class="work-area">
+    <div class="page-head catalogue-head"><div>
+      <a class="back" href="#projects">${icon('arrow-left', 18)} ผลงานทั้งหมด</a>
+      <h1>${e(area.label)}${count}</h1>
+    </div></div>
+    ${careerNav(waveAreas(published('projects')), area.slug)}
+  </div>`;
+  if (area.community) return header + communityStory(area.community);
+  return `${header}
   ${area.slug === 'carbon' ? goalBand() : ''}
   <div class="gallery catalogue">${groups.map((g) => projectCluster(g.rows, g.slug === 'speaking' || (area.slug === 'carbon' && g.slug !== 'verification') ? g.title : '', area.href)).join('')}</div>`;
 }
@@ -106,68 +146,20 @@ function waveAreaPage(area) {
 function waveHome() {
   const projects = published('projects');
   const areas = waveAreas(projects);
-  const slides = [
-    {
-      src: assets.city,
-      alt: '',
-      href: '#about',
-      title: 'วิทยากรและที่ปรึกษาด้านคาร์บอน\nหัวหน้าผู้ทวนสอบก๊าซเรือนกระจกขององค์กร',
-    },
-  ];
-  for (const { title, href, cover } of areas) {
+  const slides = [{
+    src: assets.city, alt: '', href: '#about',
+    title: 'สาธารณสุข · ความปลอดภัย\nเทคโนโลยีและธุรกิจ · คาร์บอน',
+  }];
+  for (const { slide, href, rows, community } of areas) {
+    const cover = rows[0];
+    const src = community ? assets.fieldwork : projectArt(cover);
+    if (!src) continue;
     slides.push({
-      src: projectArt(cover),
-      alt: '',
-      href,
-      title,
-      photo: cover.poster?.startsWith('poster-') ? cover.poster.slice(7) : 'custom',
+      src, alt: '', href, title: slide,
+      photo: community ? 'fieldwork' : cover.poster?.startsWith('poster-') ? cover.poster.slice(7) : 'custom',
     });
   }
-  // Each chapter has its own destination, independent of the featured projects.
-  const degree = published('education').find((r) => r.id === 'r5');
-  const stops = [
-    {
-      row: degree,
-      place: 'campus',
-      title: 'เจ้าหน้าที่สาธารณสุข',
-      photo: 'fieldwork',
-      caption: 'ลงพื้นที่ชุมชนบางกะพี้',
-      story:
-        degree &&
-        `ตอนเรียน${courseInfo(degree).field} ผมลงพื้นที่สำรวจชุมชนบางกะพี้และทำสื่อสุขภาพสำหรับผู้สูงอายุ`,
-      link: 'ดูประวัติการศึกษา',
-    },
-    {
-      row: projects.find((r) => r.id === 'p2'),
-      place: 'power',
-      title: 'เจ้าหน้าที่ความปลอดภัย',
-      photo: 'classroom',
-      caption: 'อบรมทีมหน้างาน',
-      story:
-        'ผมตั้งแผนกความปลอดภัย วิเคราะห์อันตรายก่อนเริ่มงาน และวางแผนอบรมทีมก่อสร้างสายส่งไฟฟ้า 115 kV',
-      link: 'ดูงานความปลอดภัย',
-    },
-    {
-      row: projects.find((r) => r.id === 'gcc-operations'),
-      place: 'office',
-      title: 'ที่ปรึกษาด้านพัฒนาธุรกิจ',
-      photo: 'gcc-dashboard',
-      caption: 'ระบบติดตามงานขายของ GCC ที่ใช้ข้อมูลตัวอย่าง',
-      story:
-        'ผมศึกษาตลาดบริการคาร์บอนให้ GCC และพัฒนาระบบให้ทีมขายดูได้ว่าเสนอราคาอะไรไปแล้ว และต้องติดตามลูกค้าเมื่อไร',
-      link: 'ดูระบบติดตามงานขาย',
-    },
-    {
-      row: projects.find((r) => r.id === 'p3'),
-      place: 'factory',
-      title: 'ผู้ทวนสอบก๊าซเรือนกระจก',
-      photo: 'site-walkthrough',
-      caption: 'ลงพื้นที่ทวนสอบ CFO',
-      story:
-        'ผมนำทีมลงพื้นที่ทวนสอบ CFO โดยเทียบตัวเลขในรายงานกับหลักฐานหน้างาน เช่น บันทึกการเติมสารทำความเย็น',
-      link: 'ดูตารางทวนสอบ 13 สาขา',
-    },
-  ].filter((stop) => stop.row);
+  const stops = areas.map((area) => area.stop).filter((stop) => stop.row);
   const groups = projectGroups(projects);
   const showcase = groups.flatMap((g) => g.rows);
   const landscape = windFarm();
@@ -179,7 +171,7 @@ function waveHome() {
       aria-label="${twoDigits(i + 1)} ${e(stop.title)}" aria-controls="chapter-${i}" aria-pressed="${i === 0}">
       <span>${twoDigits(i + 1)}</span></button>`;
   const storyPhoto = ({ row, photo, caption }) => {
-    const campus = row === degree;
+    const campus = row.kind === 'education';
     if (!assets[photo] || (!campus && !row.gallery?.some(([id]) => id === photo))) return '';
     const action = campus ? 'data-community-photo' : `data-item="${row.id}" data-file="${photo}"`;
     return `<button class="journey-print" type="button" ${action} aria-label="ขยายภาพ${caption}">
