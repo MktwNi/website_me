@@ -175,7 +175,7 @@ function waveHome() {
     if (!assets[photo] || (!campus && !row.gallery?.some(([id]) => id === photo))) return '';
     const action = campus ? 'data-community-photo' : `data-item="${row.id}" data-file="${photo}"`;
     return `<button class="journey-print" type="button" ${action} aria-label="ขยายภาพ${caption}">
-      <img src="${assets[photo]}" alt=""><span aria-hidden="true">${icon('search', 15)}</span></button>`;
+      <img src="${assets[photo]}" alt=""></button>`;
   };
   return `<div class="seaside${notes ? ' with-grove' : ''}">
     <section class="hero vista introducing" role="region" aria-label="แนะนำตัวและผลงาน" aria-roledescription="สไลด์">
