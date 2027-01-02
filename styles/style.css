@@ -3441,135 +3441,120 @@ fieldset small {
   .writer-link { display: none; }
 }
 
-/* Home skills — keep the stationary title and controls outside the moving links. */
+/* Skill logos. Grid by default for keyboards, reduced motion and print. */
 .skill-ribbon {
-  --skill-accent: #066e64;
+  --cfo: #136b69;
+  --cube: #143b60;
+  --check: #0c8276;
+  --mark-size: clamp(24px, 2.3vw, 32px);
   width: min(1160px, 100% - 2 * var(--pad));
-  margin: auto;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 20px;
-  padding: 16px 22px;
-  border-radius: 14px;
-  color: var(--ink);
-  background: #eaf7f5;
+  margin: 6px auto 0;
+  padding-block: 12px;
+  position: relative;
 }
 [data-theme='dark'] .skill-ribbon {
-  --skill-accent: #83ead2;
-  background: #13353f;
+  --cfo: #70ded2;
+  --cube: #60aecf;
+  --check: #62dac5;
 }
-.skill-ribbon h2 {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.skill-ribbon h2::before {
-  content: '';
-  width: 5px;
-  height: 1.1em;
-  border-radius: 4px;
-  background: #ffbd3e;
-}
-.skill-controls, .skill-controls button {
-  display: flex;
-  align-items: center;
-  color: var(--skill-accent);
-  gap: 5px;
-}
-.skill-controls { grid-column: -2; grid-row: 1; gap: 13px }
-.skill-controls button { min-height: 44px; font-size: .94rem; font-weight: 500 }
-.skill-controls button:hover { color: var(--ink) }
-.skill-controls .icon { transform: rotate(90deg) }
-.skill-ribbon.is-open .skill-controls .icon { transform: rotate(-90deg) }
-.skill-controls [data-action="skill-motion"] {
-  width: 44px;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--paper);
-}
-.skill-controls i { width: 11px; height: 14px; border-inline: 4px solid }
-.skill-ribbon.is-paused .skill-controls i {
-  width: 0;
-  border: 8px solid transparent;
-  border-left: 12px solid currentColor;
-  border-right: none;
-  margin-left: 3px;
-}
-.skill-ribbon.is-open [data-action="skill-motion"] { display: none }
-
-/* Static links are also the keyboard, reduced-motion and print layouts. */
-.skill-window { grid-column: 1 / -1; grid-row: 2; min-width: 0 }
 .skill-set {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 20px;
+  gap: 14px 10px;
 }
-:where(.skill-set)[aria-hidden] { display: none }
+.skill-set[aria-hidden], .skill-toggle { display: none }
 .skill-set a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 48px;
-  padding-block: 5px;
-  font-size: 1rem;
-  font-weight: 500;
+  justify-content: center;
+  gap: .3em;
+  color: var(--ink);
+  min-height: 60px;
+  font: 700 var(--mark-size)/1.15 Arial, sans-serif;
+  white-space: nowrap;
   scroll-margin-top: var(--head);
 }
-.skill-set .icon, .skill-set a:hover { color: var(--skill-accent) }
-.skill-set a:hover { text-decoration: underline; text-underline-offset: 5px }
-.skill-set a:focus-visible { outline-offset: -2px }
-@media (max-width: 960px) {
+.skill-mark {
+  flex: none;
+  width: 1.46em;
+  height: 1.46em;
+  transition: transform .2s ease;
+}
+.skill-set :is(.mark-cfo, .mark-cfp, .mark-uat) { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
+.skill-set .mark-bi { color: #292b31 }
+.skill-set .mark-excel { color: #166849 }
+.skill-set .mark-tver { color: #0b6d66; font-family: Verdana, sans-serif }
+.skill-set .mark-uat { color: #344982 }
+.skill-set .mark-data { color: var(--cfo) }
+.skill-set :is(.mark-net, .mark-safety, .mark-data) { font-family: 'Trebuchet MS', sans-serif }
+[data-theme='dark'] .skill-set .mark-bi { color: #f8fafc }
+[data-theme='dark'] .skill-set .mark-excel { color: #79dfa7 }
+[data-theme='dark'] .skill-set .mark-tver { color: #76e4ce }
+[data-theme='dark'] .skill-set .mark-uat { color: #a7befc }
+@media (max-width: 760px) {
   .skill-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-}
-@media (max-width: 640px) {
-  .skill-set { grid-template-columns: 1fr }
-}
-@media (prefers-reduced-motion: reduce), print {
-  .skill-controls { display: none }
+  .skill-set a { font-size: clamp(16px, 4.3vw, 23px); min-height: 48px }
 }
 @keyframes skills-scroll { to { transform: translateX(-50%) } }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :where(.skill-ribbon:not(.is-open)) .skill-window:where(:not(:has(a:focus-visible))) {
+  .skill-ribbon.can-scroll { padding-right: 42px }
+  .skill-toggle {
+    position: absolute;
+    right: -4px;
+    top: 20px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+  .skill-toggle::before {
+    content: '';
+    width: 10px;
+    height: 14px;
+    border-inline: 3px solid;
+    box-sizing: border-box;
+  }
+  .skill-toggle:is(:hover, :focus-visible) { color: var(--blue) }
+  .skill-toggle[aria-expanded="true"]::before {
+    width: 0;
+    border: 8px solid transparent;
+    border-left: 12px solid currentColor;
+    border-right: 0;
+  }
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-window {
     overflow: clip;
-    mask-image: linear-gradient(90deg, transparent, #000 21px, #000 calc(100% - 21px), transparent);
+    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
   }
-  @media (min-width: 861px) {
-    :where(.skill-ribbon:not(.is-open)) .skill-window:where(:not(:has(a:focus-visible))) { grid-column: 2; grid-row: 1 }
-  }
-  :where(.skill-ribbon:not(.is-open)) .skill-track:where(:not(:has(a:focus-visible))) {
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-track {
     display: flex;
     width: max-content;
-    animation: skills-scroll 56s linear infinite;
+    animation: skills-scroll 44s linear infinite;
   }
-  :where(.skill-ribbon:not(.is-open)) .skill-track:where(:not(:has(a:focus-visible))) .skill-set {
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set {
     display: flex;
     gap: 0;
+    justify-content: space-around;
   }
-  :where(.skill-ribbon:not(.is-open)) .skill-track:where(:not(:has(a:focus-visible))) a {
-    padding-inline: 23px;
-    font-size: var(--skill-size, 1.09rem);
-    white-space: nowrap;
-    position: relative;
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a {
+    font-size: var(--mark-size);
+    min-height: 60px;
+    padding-inline: clamp(25px, 2.6vw, 40px);
   }
-  :where(.skill-ribbon:not(.is-open)) .skill-track:where(:not(:has(a:focus-visible))) a::after {
-    content: '';
-    position: absolute;
-    right: -3px;
-    width: 6px;
-    height: 6px;
-    border-radius: 2px;
-    background: #e9b03a;
-    transform: rotate(45deg);
-  }
-  .skill-ribbon.is-paused .skill-track, .skill-ribbon .skill-track:active { animation-play-state: paused }
+  .skill-set .mark-bi span { font-size: .92em }
+  .can-scroll .skill-window:active .skill-track { animation-play-state: paused }
   @media (hover: hover) {
-    .skill-ribbon .skill-window:hover .skill-track { animation-play-state: paused }
+    .can-scroll .skill-window:hover .skill-track { animation-play-state: paused }
+    .skill-set a:hover .skill-mark { transform: translateY(-2px) }
+  }
+  @media (max-width: 760px) {
+    .skill-ribbon.can-scroll { padding-right: 36px }
+    .skill-toggle { right: -8px }
+    .can-scroll:is(.is-open, :has(a:focus-visible)) { padding: 50px 0 0 }
+    .can-scroll:is(.is-open, :has(a:focus-visible)) .skill-toggle { top: 0 }
   }
 }
+
 .skill-ribbon + .indexes {
   justify-content: center;
   gap: clamp(28px, 6vw, 92px);
@@ -3584,12 +3569,6 @@ fieldset small {
 }
 .skill-ribbon + .indexes .icon { width: 20px; height: 20px }
 @media (max-width: 860px) {
-  .skill-ribbon { padding: 10px 16px; gap: 3px 8px }
-  .skill-window { grid-column: 1 / -1; grid-row: 2 }
-  .skill-ribbon h2 { font-size: 1.125rem; gap: 8px }
-  .skill-ribbon { --skill-size: 1rem }
-  .skill-controls { gap: 8px }
-  .skill-controls button { font-size: .875rem }
   .skill-ribbon + .indexes { gap: 6px; padding-top: 16px }
   .skill-ribbon + .indexes a { flex: 1; font-size: .81rem; gap: 5px }
 }

@@ -350,35 +350,50 @@ const sectionHead = (title, kind) =>
 function home() {
   return waveHome() + homeArchive(waveHeading);
 }
-// ชื่อทักษะ ไอคอน และรหัสผลงานที่กดดูได้จากหน้าแรก
+// สัญลักษณ์ทักษะสำหรับหน้าแรก วาดจากรูปทรง SVG เพื่อให้แสดงผลแบบออฟไลน์ได้
+const skillMarks = {
+  cfo: '<path d="M41 14A19 19 0 1 0 37 38" fill="none" stroke="var(--cfo)" stroke-width="7"/><path fill="#47af7c" d="M19 34Q15 16 47 16Q43 37 22 34L40 21Z"/>',
+  bi: '<rect x="27" y="1" width="16" height="46" rx="3" fill="#ffca29"/><rect x="15" y="12" width="16" height="35" rx="3" fill="#eeae08"/><rect x="3" y="23" width="16" height="24" rx="3" fill="#db8b00"/>',
+  cfp: '<path fill="#52bbac" d="M3 13 24 1l21 12-21 12Z"/><path fill="#18769b" d="M3 16 22.5 27v21L3 37Z"/><path fill="var(--cube)" d="M26 27 45 16v21L26 48Z"/>',
+  excel: '<rect x="11" y="3" width="35" height="42" rx="2" fill="#087449"/><path fill="#39b777" d="M12 3h32q2 0 2 2v9H12Z"/><path fill="#14975f" d="M11 14h35v11H11Z"/><path fill="#0c8150" d="M11 25h35v10H11Z"/><path fill="#15985f" d="M12 3h17v32H12Z"/><rect x="1" y="10" width="28" height="28" rx="2" fill="#07603f"/><path fill="white" d="M8 16h4l3 5.5 3-5.5h4l-5 8 5 8h-4l-3-5.5-3 5.5H8l5-8Z"/>',
+  tver: '<path fill="#76b849" d="M15 26Q10 3 46 1Q42 29 18 26L38 7Z"/><path fill="none" stroke="var(--check)" stroke-width="6" d="M3 25 17 41 42 15"/>',
+  net: '<circle cx="22" cy="25" r="17.5" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="22" cy="25" r="7" fill="#48b6b5"/><path d="M22 25 42 5" stroke="#158581" stroke-width="3"/><path d="m32 14 2-10 9-4-1 6 6-1-6 8Z" fill="#158581"/>',
+  uat: '<path d="M5 5h38q4 0 4 4v6H1V9q0-4 4-4Z"/><rect x="2.5" y="6.5" width="43" height="35" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="m14 26 7 7 13-13" stroke="currentColor" fill="none" stroke-width="4"/><path d="M6 10h3m2 0h3m2 0h3" stroke="white" stroke-width="2"/>',
+  safety: '<path fill="#158374" d="M24 1 44 8v12q0 17-20 27Q4 37 4 20V8Z"/><path fill="white" d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>',
+  data: '<g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="23" cy="10" rx="18" ry="7"/><path d="M5 10v25c0 9 25 10 35 4M41 10v8M5 22q6 7 18 7"/></g><path d="M24 37Q21 20 47 21Q46 40 26 38l14-11Z" fill="#39ac82"/>',
+};
+
 function skillRibbon() {
+  // ชื่อย่อ สัญลักษณ์ รายละเอียด และรหัสผลงานเดิม
+  const projects = new Set(published('projects').map(r => r.id));
   const skills = [
-    ['ทวนสอบ CFO', 'clipboard-check', 'p3'],
-    ['สร้างแดชบอร์ด Power BI', 'line-chart', 'tourism'],
-    ['อบรมเรื่อง Net Zero', 'microphone', 'sa-kaeo'],
-    ['ประเมิน CFP', 'leaf', 'p4'],
-    ['ออกแบบระบบรายงานคาร์บอน', 'database', 'set-carbon'],
-    ['ตรวจสอบความใช้ได้ T-VER', 'seedling', 'solar-roof'],
-    ['ทำรายงาน Excel อัตโนมัติ', 'automation', 'p1'],
-    ['วางระบบความปลอดภัย', 'shield-check', 'p2'],
-    ['ทดสอบระบบก่อนใช้งาน', 'grid-view', 'report-uat'],
-  ].filter(([, , id]) => published('projects').some((r) => r.id === id));
+    ['CFO', 'cfo', 'ทวนสอบ CFO', 'p3'],
+    ['Power BI', 'bi', 'สร้างแดชบอร์ด Power BI', 'tourism'],
+    ['CFP', 'cfp', 'ประเมิน CFP', 'p4'],
+    ['Excel', 'excel', 'ทำรายงาน Excel อัตโนมัติ', 'p1'],
+    ['T-VER', 'tver', 'ตรวจสอบความใช้ได้ T-VER', 'solar-roof'],
+    ['Net Zero', 'net', 'อบรมเรื่อง Net Zero', 'sa-kaeo'],
+    ['UAT', 'uat', 'ทดสอบระบบก่อนใช้งาน', 'report-uat'],
+    ['Safety', 'safety', 'วางระบบความปลอดภัย', 'p2'],
+    ['Carbon Data', 'data', 'ออกแบบระบบรายงานคาร์บอน', 'set-carbon'],
+  ].filter(([, , , id]) => projects.has(id));
   if (!skills.length) return '';
 
-  // The second copy closes the loop without duplicating screen-reader or tab stops.
-  const links = (repeat) => skills.map(([label, glyph, id]) =>
-    `<a href="#projects/${id}"${repeat ? ' tabindex="-1"' : ''}>${icon(glyph, 23)}${e(label)}</a>`,
+  // สำเนาชุดที่สองทำให้เลื่อนต่อกันได้ โดยไม่เพิ่มจุดกด Tab ซ้ำ
+  const links = (repeat) => skills.map(([name, key, detail, id]) =>
+    `<a class="mark-${key}" href="#projects/${id}" title="${e(detail)}" aria-label="${e(name)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
+      <svg class="skill-mark" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">${skillMarks[key]}</svg>
+      <span lang="en">${e(name)}</span>
+    </a>`,
   ).join('');
-  return `<section class="skill-ribbon" aria-labelledby="skill-title">
-    <h2 id="skill-title">ทักษะของผม</h2>
-    <div class="skill-controls">
-      <button type="button" data-action="skill-motion" aria-label="หยุดเลื่อนทักษะ" title="หยุดเลื่อนทักษะ" aria-controls="skill-links"><i aria-hidden="true"></i></button>
-      <button type="button" data-action="skill-list" aria-expanded="false" aria-controls="skill-links"><span>ดูทั้งหมด</span>${icon('chevron', 17)}</button>
-    </div>
+  const scroll = skills.length >= 7;
+  return `<section class="skill-ribbon${scroll ? ' can-scroll' : ''}" aria-label="ทักษะและเครื่องมือ">
+    ${scroll ? `<button class="skill-toggle" type="button" data-action="skill-motion" aria-controls="skill-links"
+      aria-expanded="false" title="หยุดและดูทักษะทั้งหมด" aria-label="หยุดและดูทักษะทั้งหมด"></button>` : ''}
     <div class="skill-window" id="skill-links">
       <div class="skill-track">
         <div class="skill-set">${links(false)}</div>
-        <div class="skill-set" aria-hidden="true">${links(true)}</div>
+        ${scroll ? `<div class="skill-set" aria-hidden="true">${links(true)}</div>` : ''}
       </div>
     </div>
   </section>`;
@@ -1312,15 +1327,10 @@ document.addEventListener('click', (event) => {
       panel.requestClose ? panel.requestClose() : panel.close();
       break;
     case 'skill-motion': {
-      const paused = el.closest('.skill-ribbon').classList.toggle('is-paused');
-      el.title = paused ? 'เลื่อนทักษะต่อ' : 'หยุดเลื่อนทักษะ';
-      el.setAttribute('aria-label', el.title);
-      break;
-    }
-    case 'skill-list': {
       const expanded = el.closest('.skill-ribbon').classList.toggle('is-open');
       el.setAttribute('aria-expanded', String(expanded));
-      $('span', el).textContent = expanded ? 'ย่อรายการ' : 'ดูทั้งหมด';
+      el.title = expanded ? 'เลื่อนโลโก้ทักษะต่อ' : 'หยุดและดูทักษะทั้งหมด';
+      el.setAttribute('aria-label', el.title);
       break;
     }
     case 'cv':
