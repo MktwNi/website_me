@@ -3322,3 +3322,64 @@ fieldset small {
     display: none !important;
   }
 }
+
+/* ลิงก์ผู้เขียนพาไปล็อกอินที่ GitHub เท่านั้น */
+.page-head .writer-link,
+.site-meta .writer-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.page-head .writer-link {
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 8px 15px;
+  color: var(--blue);
+  background: var(--tint);
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.page-head .writer-link:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.site-meta .writer-link {
+  min-height: 38px;
+  font-size: 13px;
+}
+#contact:not([hidden]) + .site-meta .writer-link {
+  color: var(--foam);
+}
+@media (max-width: 780px) {
+  .site-meta:has(.writer-link) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    text-align: left;
+  }
+  .site-meta .writer-link {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    min-height: 44px;
+  }
+  .site-meta [data-action='photo-sources'] {
+    justify-self: start;
+  }
+  .site-meta a:not(.writer-link) {
+    justify-self: end;
+  }
+  .page-head .writer-link {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .site-meta:has(.writer-link) {
+    gap: 0 6px;
+  }
+}
+@media print {
+  .writer-link { display: none; }
+}

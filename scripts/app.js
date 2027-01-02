@@ -794,6 +794,7 @@ function empty(message, kind) {
 }
 function subHead(kind, count = '') {
   return `<div class="page-head"><div><a class="back" href="#home">${icon('arrow-left', 18)} หน้าแรก</a><h1>${titles[kind]}${count}</h1></div>
+    ${kind === 'blog' ? `<a class="writer-link" href="https://github.com/login?return_to=%2FMktwNi%2Fmakorntawat-portfolio%2Fissues%2Fnew%3Ftemplate%3Darticle.yml" rel="noopener noreferrer" target="_blank" aria-label="เขียนบทความ ลงชื่อเข้าใช้ด้วย GitHub ในแท็บใหม่">${icon('edit', 18)} เขียนบทความ</a>` : ''}
 
     </div>`;
 }
