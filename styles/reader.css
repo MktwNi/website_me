@@ -13,13 +13,21 @@
   text-wrap: pretty;
   margin: 0;
 }
+/* Project details share the reader layout, but use the active site palette. */
+[data-theme='dark'] .web-story .reader {
+  --ink: inherit;
+  --body: var(--text);
+  --teal: var(--blue);
+  --line: inherit;
+  --wash: inherit;
+}
 .reader * { box-sizing: border-box }
 .reader :is(h1,h2,h3,p,ul,ol) { margin: 0 }
 .reader :is(h1,h2,h3) { color: var(--ink); line-height: 1.35; font-weight: 600; text-wrap: balance }
 .reader h1 { font-size: clamp(32px,3.25vw,49px); letter-spacing: -.02em }
 .reader h2 { font-size: clamp(23px,2vw,30px) }
 .reader h3 { font-size: clamp(19px,1.5vw,23px) }
-.reader a { color: var(--teal); text-underline-offset: .25em; text-decoration-thickness: 1px }
+.reader a:where(:not(.primary)) { color: var(--teal); text-underline-offset: .25em; text-decoration-thickness: 1px }
 .reader a:focus-visible { outline: 3px solid #dc9220; outline-offset: 4px }
 .reader :is(header,.lead,.details), .reader.simple { width: var(--measure); margin-inline:auto }
 .reader header, .reader header a, .reader header nav, .reader .reach, .reader footer {
