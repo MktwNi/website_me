@@ -110,8 +110,8 @@ function careerComparison() {
   const verification = published('projects').some((r) => r.id === 'p3');
   if (!community || !verification || !assets['career-public-health'] || !assets['career-verifier']) return '';
   return `<div class="career-compare">
-      <img src="${assets['career-verifier']}" alt="ภาพจำลองมกรสวมหมวกนิรภัยและเสื้อสะท้อนแสง ตรวจข้อมูลก๊าซเรือนกระจกในโรงงาน">
-      <img class="career-community" src="${assets['career-public-health']}" alt="ภาพจำลองมกรในชุดเจ้าหน้าที่สาธารณสุขลงพื้นที่ชุมชน">
+      <img src="${assets['career-verifier']}" alt="ภาพจำลองมกรอ่านค่ามิเตอร์ในโรงงานและบันทึกข้อมูลลงแท็บเล็ต">
+      <img class="career-community" src="${assets['career-public-health']}" alt="ภาพจำลองมกรพูดคุยกับชาวบ้านและจดข้อมูลลงในแบบสำรวจ">
       <span class="career-then">สาธารณสุขชุมชน</span>
       <span class="career-now">ผู้ทวนสอบคาร์บอน</span>
       <input type="range" min="0" max="100" value="50" title="เลื่อนเพื่อเปรียบเทียบภาพ"
@@ -119,7 +119,7 @@ function careerComparison() {
       <span class="career-divider" aria-hidden="true">
         <span>${icon('chevron', 24)}${icon('chevron', 24)}</span>
       </span>
-      <span class="career-disclosure">ภาพจำลองด้วย AI</span>
+      <span class="career-disclosure">ภาพ<span>จำลองด้วย</span> AI</span>
     </div>
     <div class="career-lead">
       <h2>จากเจ้าหน้าที่สาธารณสุข<span>สู่ผู้ทวนสอบก๊าซเรือนกระจก</span></h2>
