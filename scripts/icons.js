@@ -103,9 +103,6 @@ const skillBrands = {
 // https://thaicarbonlabel.tgo.or.th/ และ https://ghgreduction.tgo.or.th/
 const skillMarks = {
   sql: '<g stroke-width="1.8"><path d="M4 5.5v13c0 3.3 16 3.3 16 0v-13" fill="none" stroke="currentColor"/><path d="M4 10c0 3.3 16 3.3 16 0" stroke="currentColor" fill="none"/><path d="M4 14.5c0 3.3 16 3.3 16 0" stroke="currentColor" fill="none"/><ellipse rx="8" ry="2.5" cx="12" cy="5.5" fill="#27A4E7" stroke="currentColor"/></g>',
-  cfo: '<g stroke-width="1.8"><path d="M3.5 21V13.5L9 10V13.5L14.5 10V13.5H20.5V21z" fill="#57C8AC" stroke="currentColor"/><path d="M17 13.5V7.5H20.5V13.5" fill="none" stroke="currentColor"/><path d="M11 21V17.5H14V21" fill="none" stroke="currentColor"/><path d="M16.9 5.5A1.3 1.3 0 0 1 17.3 3.1A1.8 1.8 0 0 1 20.5 3.4A1.1 1.1 0 0 1 20.7 5.5z" fill="none" stroke="currentColor"/></g>',
-  cfp: '<g stroke-width="1.8"><path d="M17.5 4H19L21.5 6.5V17H18" fill="none" stroke="currentColor"/><path d="M19 4V6.5H21.5" fill="none" stroke="currentColor"/><path d="M6.5 8.5V6A1 1 0 0 1 7.5 5H10.5A1 1 0 0 1 11.5 6V8.5" fill="none" stroke="currentColor"/><rect x="2" y="8.5" width="13" height="12" rx="2" fill="#57C8AC" stroke="currentColor"/><path d="M5.5 14L8.3 16.8 13 12.1" fill="none" stroke="currentColor" class="d" pathLength="1"/></g>',
-  tver: '<g stroke-width="1.8"><path d="M11.5 18.5V22" stroke="currentColor" fill="none"/><path d="M8 22h7" stroke="currentColor" fill="none"/><path d="M5.8 9.15l14.4 2.7q.8.15.65.95l-1.2 6.4q-.15.8-.95.65l-14.4-2.7q-.8-.15-.65-.95l1.2-6.4q.15-.8.95-.65z" fill="#E8B000" stroke="currentColor"/><path d="M13 10.5l-1.5 8" stroke="currentColor" fill="none"/><path d="M4.25 13l16 3" stroke="currentColor" fill="none"/><circle cx="17" cy="4.5" r="1.5" fill="none" stroke="currentColor"/><path d="M12.5 4.5h.5M21 4.5h.5M14 7.5l.5-.5M20 7.5l-.5-.5" fill="none" stroke="currentColor"/></g>',
   erp: '<g stroke-width="1.8"><path d="M8 5.5H12V9.5M14.5 12H18.5V16" fill="none" stroke="currentColor" class="d" pathLength="1"/><rect x="3" y="3" width="5" height="5" rx="1" fill="none" stroke="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="none" stroke="currentColor"/><rect x="16" y="16" width="5" height="5" rx="1" fill="#57C8AC" stroke="currentColor"/></g>',
   training: '<g stroke-width="1.8"><path d="M8.5 7V6a2 2 0 0 1 2-2H19.5a2 2 0 0 1 2 2V12.5a2 2 0 0 1-2 2H18.5" fill="none" stroke="currentColor"/><path d="M5.5 10V9a2 2 0 0 1 2-2H16.5a2 2 0 0 1 2 2V15.5a2 2 0 0 1-2 2H15.5" fill="none" stroke="currentColor"/><rect x="2.5" y="10" width="13" height="10.5" rx="2" fill="#57C8AC" stroke="currentColor"/><path d="M5.3 14h6.4M5.3 17.2h3.6" fill="none" stroke="currentColor"/></g>',
   charts: '<g stroke-width="1.8"><rect x="4" y="3.5" width="10" height="3.5" rx="1" fill="none" stroke="currentColor"/><rect x="4" y="10.25" width="16" height="3.5" rx="1" fill="#57C8AC" stroke="currentColor" class="m m2"/><rect x="4" y="17" width="6" height="3.5" rx="1" fill="none" stroke="currentColor" class="m m3"/></g>',
@@ -114,7 +111,6 @@ const skillMarks = {
   ml: '<g stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="#58BFAF" stroke="currentColor"/><path d="M2 8h3" stroke="currentColor" fill="none"/><path d="M2 16h3" stroke="currentColor" fill="none"/><path d="M19 8h3" stroke="currentColor" fill="none"/><path d="M19 16h3" stroke="currentColor" fill="none"/><path d="M8.5 15.5h7" fill="none" stroke="currentColor"/><path d="M8.5 12h7" fill="none" stroke="currentColor" class="m m2"/><path d="M8.5 8.5h7" fill="none" stroke="currentColor" class="m m3"/></g>',
   lca: '<g stroke-width="1.8"><path d="M9.53 7.77L10.7 5.75Q12 3.5 13.3 5.75L15.78 10.05L16.51 7.35L15.78 10.05L13.08 9.33" fill="none" stroke="currentColor"/><path d="M17.76 13.48L18.93 15.5Q20.23 17.75 17.63 17.75L12.66 17.75L14.64 19.73L12.66 17.75L14.64 15.77" fill="none" stroke="currentColor"/><path d="M8.71 17.75L6.37 17.75Q3.77 17.75 5.07 15.5L7.56 11.19L4.85 11.92L7.56 11.19L8.28 13.9" fill="none" stroke="currentColor"/></g>',
   scope: '<g stroke-width="1.8"><circle cx="12" cy="12" r="2" fill="none" stroke="currentColor"/><path d="M6.11 14.21L10.11 11.36M8.00 16.86L12.00 14.00" fill="none" stroke="currentColor" class="m m2"/><circle cx="5" cy="17" r="3" fill="#58BFAF" stroke="currentColor" class="m m2"/><path d="M12.00 10.00L16.00 7.14M13.89 12.64L17.89 9.79" fill="none" stroke="currentColor" class="m m3"/><circle cx="19" cy="7" r="3" fill="#58BFAF" stroke="currentColor" class="m m3"/></g>',
-  health: '<g transform="scale(.5)"><g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.8"><path d="M2.5 15V13.5Q2.5 11 5 11H6.5" fill="none" stroke="currentColor"/><path d="M17.5 11H19Q21.5 11 21.5 13.5V15" fill="none" stroke="currentColor"/><circle cx="6" cy="5.5" r="2.5" fill="none" stroke="currentColor" class="m m2"/><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" class="m m3"/><circle cx="12" cy="10" r="2.75" fill="none" stroke="currentColor"/><path d="M6.5 21A5.5 5.5 0 0 1 17.5 21Z" fill="#51c6ad" stroke="currentColor"/></g></g></g>',
   safety: '<g transform="scale(.5)"><path fill="#158374" d="M24 1 44 8v12q0 17-20 27Q4 37 4 20V8Z"/><path fill="white" d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/></g>',
   net: '<g transform="scale(.5)"><circle cx="22" cy="25" r="17.5" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="22" cy="25" r="7" fill="#48b6b5"/><path d="M22 25 42 5" stroke="#158581" stroke-width="3"/><path d="m32 14 2-10 9-4-1 6 6-1-6 8Z" fill="#158581"/></g>',
   data: '<g transform="scale(.5)"><g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="23" cy="10" rx="18" ry="7"/><path d="M5 10v25c0 9 25 10 35 4M41 10v8M5 22q6 7 18 7"/></g><path d="M24 37Q21 20 47 21Q46 40 26 38l14-11Z" fill="#39ac82"/></g>',
@@ -125,4 +121,35 @@ const skillMarks = {
   finance: paths['coin'],
   jsa: paths['shield-check'],
   business: paths['briefcase'],
+};
+
+// โลโก้ตัวอักษรสี่แบบสำหรับแถบทักษะ ไม่ใช่เครื่องหมายรับรองของ อบก.
+// ใช้พิกัดแนวตั้งร่วมกันเพื่อให้ตัวอักษรทั้งหมดอยู่บนเส้นฐานเดียวกัน
+function skillWordmark(width, shapes) {
+  return `<svg class="skill-mark skill-wordmark" viewBox="0 -2 ${width} 58" aria-hidden="true">${shapes}</svg>`;
+}
+
+const skillWordmarks = {
+  health: skillWordmark(131,
+    '<g fill="var(--wordmark-health)">' +
+    '<path d="M1 11h9v11h13V11h9v33h-9V30H10v14H1Z"/>' +
+    '<path d="M23 8Q24 0 36 0Q35 9 23 8Z" fill="#82be3b"/></g>' +
+    '<text x="34" y="44" font-size="42" font-weight="bold" letter-spacing="-2" font-family="Arial, sans-serif" textLength="91" lengthAdjust="spacingAndGlyphs" fill="currentColor">ealth</text>'),
+  cfo: skillWordmark(114,
+    '<path fill="var(--wordmark-teal)" d="M34 14A18 18 0 1 0 34 40L28 34A10 10 0 1 1 28 20Z"/>' +
+    '<path d="M37 10H64V18H46V24H61V32H46V44H37Z" fill="currentColor"/>' +
+    '<circle cx="86" cy="27" r="18" fill="#138889"/>' +
+    '<path fill="white" d="M76 36V24h5v12ZM83 36V18h6v18ZM91 36V26h5v10Z"/>' +
+    '<path d="M95 12Q96 0 112 1Q110 14 95 12Z" stroke="var(--page)" stroke-width="1.6" fill="#8ac63f"/>'),
+  cfp: skillWordmark(111,
+    '<path fill="var(--wordmark-teal)" d="M34 14A18 18 0 1 0 34 40L28 34A10 10 0 1 1 28 20Z"/>' +
+    '<path d="M37 10H64V18H46V24H61V32H46V44H37Z" fill="currentColor"/>' +
+    '<path d="M69 44V10H87C109 10 109 36 87 36H78V44Z" fill="#138889"/>' +
+    '<path fill="white" d="m79 19 7-4 7 4-7 4Zm0 2 6 3.5v7L79 28Zm8 3.5 6-3.5v7l-6 3.5Z"/>' +
+    '<path d="M92 12Q93 0 109 1Q107 14 92 12Z" stroke="var(--page)" stroke-width="1.6" fill="#8ac63f"/>'),
+  tver: skillWordmark(139,
+    '<path fill="currentColor" d="M0 10h29v8H19v26h-9V18H0ZM23 25H38V32H23Z"/>' +
+    '<path fill="#1684ac" d="M32 10h10l9 21L59 44H48Z"/>' +
+    '<path fill="#79bb36" d="M48 44Q55 20 74 3Q68 15 58 44Z"/>' +
+    '<path fill="currentColor" fill-rule="evenodd" d="M73 10h26v8H82v5h15v7H82v6h18v8H73Zm31 0h16c18 0 19 17 9 21l8 13h-11l-7-11h-6v11h-9Zm9 8v8h7c6 0 6-8 0-8Z"/>'),
 };

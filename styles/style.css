@@ -3482,9 +3482,32 @@ fieldset small {
   object-fit: contain;
   transition: transform .2s ease;
 }
-.skill-set :is(.mark-cfo, .mark-cfp, .mark-uat) { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
-.skill-set :is(.mark-health, .mark-chat, .mark-charts) { color: var(--blue) }
-.skill-set :is(.mark-cfo, .mark-cfp, .mark-tver, .mark-iso, .mark-less, .mark-lca, .mark-scope) { color: var(--cfo) }
+.skill-mark.skill-wordmark {
+  --wordmark-teal: #0a807b;
+  --wordmark-health: #129487;
+  color: #15354d;
+  width: auto;
+  max-width: 100%;
+  height: 1.55em;
+}
+[data-theme='dark'] .skill-wordmark {
+  --wordmark-teal: #69dbc9;
+  --wordmark-health: #59d9c1;
+  color: #edf6ff;
+}
+/* ชื่อทักษะอยู่ในโลโก้แล้ว เก็บข้อความเดิมไว้สำหรับค้นหาและอ่านออกเสียง */
+.skill-wordmark + span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.skill-set .mark-uat { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
+.skill-set :is(.mark-chat, .mark-charts) { color: var(--blue) }
+.skill-set :is(.mark-iso, .mark-less, .mark-lca, .mark-scope) { color: var(--cfo) }
 .skill-set .mark-sql { color: #1369a4 }
 .skill-set .mark-node { color: #347335 }
 .skill-set .mark-n8n { color: #b42a52 }
@@ -3501,13 +3524,11 @@ fieldset small {
 }
 .skill-set .mark-bi { color: #292b31 }
 .skill-set .mark-excel { color: #166849 }
-.skill-set .mark-tver { color: #0b6d66; font-family: Verdana, sans-serif }
 .skill-set .mark-uat { color: #344982 }
 .skill-set .mark-data { color: var(--cfo) }
 .skill-set :is(.mark-net, .mark-safety, .mark-data) { font-family: 'Trebuchet MS', sans-serif }
 [data-theme='dark'] .skill-set .mark-bi { color: #f8fafc }
 [data-theme='dark'] .skill-set .mark-excel { color: #79dfa7 }
-[data-theme='dark'] .skill-set .mark-tver { color: #76e4ce }
 [data-theme='dark'] .skill-set .mark-uat { color: #a7befc }
 @media (max-width: 760px) {
   .skill-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }

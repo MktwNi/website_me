@@ -401,10 +401,15 @@ function skillRibbon() {
   if (!rows.length) return '';
   const scroll = rows.every(row => row.length >= 7);
 
-  function link([label, key, id, detail], repeat) {
-    const mark = skillBrands[key]
+  function logo(key) {
+    if (skillWordmarks[key]) return skillWordmarks[key];
+    return skillBrands[key]
       ? `<img class="skill-mark" src="${skillBrands[key]}" alt="">`
       : `<svg class="skill-mark" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">${skillMarks[key]}</svg>`;
+  }
+
+  function link([label, key, id, detail], repeat) {
+    const mark = logo(key);
     return `<a class="mark-${key}" href="${e(targets.get(id))}" title="${e(detail)}" aria-label="${e(label)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
       ${mark}<span lang="en">${e(label)}</span>
     </a>`;
