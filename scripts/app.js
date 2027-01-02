@@ -350,56 +350,79 @@ const sectionHead = (title, kind) =>
 function home() {
   return waveHome() + homeArchive(waveHeading);
 }
-// สัญลักษณ์ทักษะสำหรับหน้าแรก วาดจากรูปทรง SVG เพื่อให้แสดงผลแบบออฟไลน์ได้
-const skillMarks = {
-  health: '<g transform="scale(2)" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.8"><path d="M2.5 15V13.5Q2.5 11 5 11H6.5" fill="none" stroke="currentColor"/><path d="M17.5 11H19Q21.5 11 21.5 13.5V15" fill="none" stroke="currentColor"/><circle cx="6" cy="5.5" r="2.5" fill="none" stroke="currentColor" class="m m2"/><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" class="m m3"/><circle cx="12" cy="10" r="2.75" fill="none" stroke="currentColor"/><path d="M6.5 21A5.5 5.5 0 0 1 17.5 21Z" fill="#51c6ad" stroke="currentColor"/></g></g>',
-  cfo: '<path d="M41 14A19 19 0 1 0 37 38" fill="none" stroke="var(--cfo)" stroke-width="7"/><path fill="#47af7c" d="M19 34Q15 16 47 16Q43 37 22 34L40 21Z"/>',
-  bi: '<rect x="27" y="1" width="16" height="46" rx="3" fill="#ffca29"/><rect x="15" y="12" width="16" height="35" rx="3" fill="#eeae08"/><rect x="3" y="23" width="16" height="24" rx="3" fill="#db8b00"/>',
-  cfp: '<path fill="#52bbac" d="M3 13 24 1l21 12-21 12Z"/><path fill="#18769b" d="M3 16 22.5 27v21L3 37Z"/><path fill="var(--cube)" d="M26 27 45 16v21L26 48Z"/>',
-  excel: '<rect x="11" y="3" width="35" height="42" rx="2" fill="#087449"/><path fill="#39b777" d="M12 3h32q2 0 2 2v9H12Z"/><path fill="#14975f" d="M11 14h35v11H11Z"/><path fill="#0c8150" d="M11 25h35v10H11Z"/><path fill="#15985f" d="M12 3h17v32H12Z"/><rect x="1" y="10" width="28" height="28" rx="2" fill="#07603f"/><path fill="white" d="M8 16h4l3 5.5 3-5.5h4l-5 8 5 8h-4l-3-5.5-3 5.5H8l5-8Z"/>',
-  tver: '<path fill="#76b849" d="M15 26Q10 3 46 1Q42 29 18 26L38 7Z"/><path fill="none" stroke="var(--check)" stroke-width="6" d="M3 25 17 41 42 15"/>',
-  net: '<circle cx="22" cy="25" r="17.5" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="22" cy="25" r="7" fill="#48b6b5"/><path d="M22 25 42 5" stroke="#158581" stroke-width="3"/><path d="m32 14 2-10 9-4-1 6 6-1-6 8Z" fill="#158581"/>',
-  uat: '<path d="M5 5h38q4 0 4 4v6H1V9q0-4 4-4Z"/><rect x="2.5" y="6.5" width="43" height="35" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="m14 26 7 7 13-13" stroke="currentColor" fill="none" stroke-width="4"/><path d="M6 10h3m2 0h3m2 0h3" stroke="white" stroke-width="2"/>',
-  safety: '<path fill="#158374" d="M24 1 44 8v12q0 17-20 27Q4 37 4 20V8Z"/><path fill="white" d="M20 12h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>',
-  data: '<g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="23" cy="10" rx="18" ry="7"/><path d="M5 10v25c0 9 25 10 35 4M41 10v8M5 22q6 7 18 7"/></g><path d="M24 37Q21 20 47 21Q46 40 26 38l14-11Z" fill="#39ac82"/>',
-};
+// ป้ายแต่ละรายการใช้ชื่อ ทักษะ/ไอคอน รหัสหลักฐาน และคำอธิบายสำหรับผู้อ่านหน้าจอ
+const skillRows = [
+  [
+    ['SQL', 'sql', 'cert-datarockie', 'ดึงข้อมูลจากฐานข้อมูลด้วย SQL ในหลักสูตร DataRockie'],
+    ['Node.js', 'node', 'automation', 'สร้างและตรวจไฟล์ของเว็บแฟ้มผลงานด้วย Node.js'],
+    ['Next.js', 'next', 'sustainchem', 'พัฒนาเว็บไซต์ Sustainable Chemistry ด้วย Next.js'],
+    ['Python', 'python', 'r7', 'เขียนโปรแกรมวิเคราะห์ข้อมูลด้วย Python'],
+    ['Power BI', 'bi', 'tourism', 'สร้างแดชบอร์ดคาร์บอนด้วย Power BI'],
+    ['Excel', 'excel', 'p1', 'ส่งออกข้อมูลทะเบียนคาร์บอนเป็นรายงาน Excel'],
+    ['React', 'react', 'sustainchem', 'พัฒนาหน้าสถิติด้วย React'],
+    ['Recharts', 'charts', 'sustainchem', 'วางกราฟ Recharts คู่กับตารางสถิติรายปี'],
+    ['R', 'r', 'cert-datarockie', 'วิเคราะห์ข้อมูลด้วย R ในหลักสูตร DataRockie'],
+    ['Looker Studio', 'looker', 'cert-datarockie', 'ฝึกสร้างแดชบอร์ดด้วย Looker Studio'],
+    ['Tableau', 'tableau', 'cert-datarockie', 'ฝึกนำเสนอข้อมูลด้วย Tableau Public'],
+    ['n8n', 'n8n', 'automation', 'ใช้ n8n ช่วยรวบรวมข้อมูลและจัดการเอกสาร'],
+    ['Make', 'make', 'automation', 'เชื่อมขั้นตอนงานอัตโนมัติด้วย Make'],
+    ['AppSheet', 'appsheet', 'automation', 'ใช้ AppSheet ช่วยจัดการข้อมูลและเอกสาร'],
+    ['Discord', 'discord', 'p1', 'แจ้งเตือนเมื่อมีรายการรับรองใหม่ผ่าน Discord'],
+    ['GenAI', 'ai', 'ibm', 'ออกแบบคำสั่งสำหรับ Generative AI'],
+    ['ChatGPT', 'chat', 'cert-ai-research', 'อบรมการประยุกต์ใช้ ChatGPT ในงานวิจัย'],
+    ['ML', 'ml', 'r7', 'ศึกษาหลักการเรียนรู้ของเครื่อง (Machine Learning)'],
+  ],
+  [
+    ['Health', 'health', 'r5', 'ทำสื่อสุขภาพสำหรับผู้สูงอายุ'],
+    ['Safety', 'safety', 'p2', 'วางระบบความปลอดภัยงานสายส่งไฟฟ้า'],
+    ['CFO', 'cfo', 'p3', 'ทวนสอบคาร์บอนฟุตพริ้นท์ขององค์กร'],
+    ['CFP', 'cfp', 'p4', 'ประเมินคาร์บอนฟุตพริ้นท์ของผลิตภัณฑ์'],
+    ['T-VER', 'tver', 'solar-roof', 'ตรวจสอบความใช้ได้ของโครงการ T-VER'],
+    ['Net Zero', 'net', 'sa-kaeo', 'อบรมเรื่อง Net Zero สำหรับผู้ประกอบการ'],
+    ['LESS', 'less', 'tver', 'จัดทำสื่ออบรมเรื่องกลไก T-VER และ LESS'],
+    ['LCA', 'lca', 'r14', 'ประเมินวัฏจักรชีวิตของผลิตภัณฑ์'],
+    ['Scope 3', 'scope', 'set-carbon', 'สรุปค่าการปล่อยก๊าซสำหรับ Scope 3'],
+    ['Carbon Data', 'data', 'set-carbon', 'ออกแบบระบบรายงานคาร์บอน'],
+    ['UAT', 'uat', 'report-uat', 'ทดสอบระบบก่อนใช้งาน'],
+    ['ERP', 'erp', 'erp', 'ออกแบบโมดูลคาร์บอนในระบบ ERP'],
+    ['Business Analysis', 'business', 'r12', 'วิเคราะห์ความต้องการทางธุรกิจ'],
+    ['ISO Audit', 'iso', 'r22', 'อบรมผู้ตรวจติดตามภายใน ISO/IEC 17029 และ ISO 14065'],
+    ['JSA', 'jsa', 'cert-safety-jsa', 'วิเคราะห์อันตรายในแต่ละขั้นตอนของงาน'],
+    ['VR', 'vr', 'p7', 'การฝึกความปลอดภัยด้วย VR'],
+    ['Training', 'training', 'green-skills', 'ฝึกทีมให้เตรียมข้อมูลสำหรับการทวนสอบ'],
+    ['Climate Finance', 'finance', 'cert-finance-professional', 'อบรมด้านการเงินเพื่อการเปลี่ยนแปลงสภาพภูมิอากาศ'],
+  ],
+];
 
 function skillRibbon() {
-  // ชื่อย่อ สัญลักษณ์ รายละเอียด และรหัสผลงานเดิม
-  const records = new Map(published().map((r) => [r.id, r]));
-  const skills = [
-    ['Health', 'health', 'ทำสื่อสุขภาพสำหรับผู้สูงอายุ', 'r5'],
-    ['Safety', 'safety', 'วางระบบความปลอดภัย', 'p2'],
-    ['Power BI', 'bi', 'สร้างแดชบอร์ด Power BI', 'tourism'],
-    ['Excel', 'excel', 'ทำรายงาน Excel อัตโนมัติ', 'p1'],
-    ['UAT', 'uat', 'ทดสอบระบบก่อนใช้งาน', 'report-uat'],
-    ['Carbon Data', 'data', 'ออกแบบระบบรายงานคาร์บอน', 'set-carbon'],
-    ['CFO', 'cfo', 'ทวนสอบ CFO', 'p3'],
-    ['CFP', 'cfp', 'ประเมิน CFP', 'p4'],
-    ['T-VER', 'tver', 'ตรวจสอบความใช้ได้ T-VER', 'solar-roof'],
-    ['Net Zero', 'net', 'อบรมเรื่อง Net Zero', 'sa-kaeo'],
-  ].filter(([, , , id]) => records.has(id));
-  if (!skills.length) return '';
+  const targets = new Map(published().map((r) => [r.id, '#' + r.kind + '/' + r.id]));
+  targets.set('automation', '#about/expertise/automation');
+  const rows = skillRows.map(row => row.filter(([, , id]) => targets.has(id))).filter(row => row.length);
+  if (!rows.length) return '';
+  const scroll = rows.every(row => row.length >= 7);
 
-  // สำเนาชุดที่สองทำให้เลื่อนต่อกันได้ โดยไม่เพิ่มจุดกด Tab ซ้ำ
-  const links = (repeat) => skills.map(([name, key, detail, id]) =>
-    `<a class="mark-${key}" href="#${records.get(id).kind}/${id}" title="${e(detail)}" aria-label="${e(name)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
-      <svg class="skill-mark" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">${skillMarks[key]}</svg>
-      <span lang="en">${e(name)}</span>
-    </a>`,
-  ).join('');
-  const scroll = skills.length >= 7;
+  function link([label, key, id, detail], repeat) {
+    const mark = skillBrands[key]
+      ? `<img class="skill-mark" src="${skillBrands[key]}" alt="">`
+      : `<svg class="skill-mark" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">${skillMarks[key]}</svg>`;
+    return `<a class="mark-${key}" href="${e(targets.get(id))}" title="${e(detail)}" aria-label="${e(label)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
+      ${mark}<span lang="en">${e(label)}</span>
+    </a>`;
+  }
+
+  // สำเนาชุดที่สองใช้วนภาพเท่านั้น ทั้งสองแถวใช้ปุ่มพักเดียวกัน
+  const tracks = rows.map(row => `
+    <div class="skill-track" style="--cycle:${4 * row.length}s">
+      <div class="skill-set">${row.map(item => link(item, false)).join('')}</div>
+      ${scroll ? `<div class="skill-set" aria-hidden="true">${row.map(item => link(item, true)).join('')}</div>` : ''}
+    </div>`).join('');
   return `<section class="skill-ribbon${scroll ? ' can-scroll' : ''}" aria-label="ทักษะและเครื่องมือ">
     ${scroll ? `<button class="skill-toggle" type="button" data-action="skill-motion" aria-controls="skill-links"
       aria-expanded="false" title="หยุดและดูทักษะทั้งหมด" aria-label="หยุดและดูทักษะทั้งหมด"></button>` : ''}
-    <div class="skill-window" id="skill-links">
-      <div class="skill-track">
-        <div class="skill-set">${links(false)}</div>
-        ${scroll ? `<div class="skill-set" aria-hidden="true">${links(true)}</div>` : ''}
-      </div>
-    </div>
+    <div class="skill-window" id="skill-links">${tracks}</div>
   </section>`;
 }
+
 
 function homeArchive(heading = (title) => title) {
   const publishedPosts = published('blog');
@@ -1106,8 +1129,11 @@ function render(reset = false) {
   syncGuide();
   if (page === 'education') mountEducation(r);
   if (page === 'about') {
-    mountExpertise();
-    if (id === 'expertise') $('#expertise').scrollIntoView({ block: 'start' });
+    mountExpertise(id === 'expertise' ? slug : '');
+    if (id === 'expertise') {
+      const topic = inlineTopics.matches && slug && $('#expertise [aria-expanded="true"]');
+      (topic || $('#expertise')).scrollIntoView({ block: 'start' });
+    }
   }
   if (page === 'work' && id === 'affiliations') {
     const section = $('.affiliations', main);

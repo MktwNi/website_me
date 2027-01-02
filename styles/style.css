@@ -3445,9 +3445,7 @@ fieldset small {
 /* Skill logos. Grid by default for keyboards, reduced motion and print. */
 .skill-ribbon {
   --cfo: #136b69;
-  --cube: #143b60;
-  --check: #0c8276;
-  --mark-size: clamp(24px, 2.3vw, 32px);
+  --mark-size: clamp(22px, 2.05vw, 29px);
   width: min(1160px, 100% - 2 * var(--pad));
   margin: 6px auto 0;
   padding-block: 12px;
@@ -3455,37 +3453,51 @@ fieldset small {
 }
 [data-theme='dark'] .skill-ribbon {
   --cfo: #70ded2;
-  --cube: #60aecf;
-  --check: #62dac5;
 }
+.skill-track + .skill-track { margin-top: 10px }
 .skill-set {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 10px;
+  gap: 10px 12px;
 }
 .skill-set[aria-hidden], .skill-toggle { display: none }
 .skill-set a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: .3em;
   color: var(--ink);
   min-height: 60px;
-  font: 700 var(--mark-size)/1.15 Arial, sans-serif;
-  white-space: nowrap;
+  font: 700 clamp(17px, 2.25vw, 21px)/1.15 Arial, sans-serif;
+  text-align: left;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   scroll-margin-top: var(--head);
 }
 .skill-mark {
   flex: none;
-  width: 1.46em;
-  height: 1.46em;
+  width: 1.43em;
+  height: 1.43em;
+  object-fit: contain;
   transition: transform .2s ease;
 }
 .skill-set :is(.mark-cfo, .mark-cfp, .mark-uat) { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
-.skill-set .mark-health { color: var(--blue) }
+.skill-set :is(.mark-health, .mark-chat, .mark-charts) { color: var(--blue) }
+.skill-set :is(.mark-cfo, .mark-cfp, .mark-tver, .mark-iso, .mark-less, .mark-lca, .mark-scope) { color: var(--cfo) }
+.skill-set .mark-sql { color: #1369a4 }
+.skill-set .mark-node { color: #347335 }
+.skill-set .mark-n8n { color: #b42a52 }
+.skill-set .mark-make { color: #7014ac }
+.skill-set .mark-discord { color: #4351bc }
+[data-theme='dark'] .skill-set .mark-next img { background: white; border-radius: 50% }
+[data-theme='dark'] .skill-set :is(.mark-sql,.mark-discord) { color: #a9d6ff }
+[data-theme='dark'] .skill-set .mark-node { color: #99db98 }
+[data-theme='dark'] .skill-set .mark-make { color: #d9aaff }
+[data-theme='dark'] .skill-set .mark-n8n { color: #ffa7bf }
 @media (min-width: 1021px) {
-  .skill-set { grid-template-columns: repeat(5, minmax(0, 1fr)) }
-  .skill-set a { font-size: clamp(19px, 1.58vw, 23px) }
+  .skill-set { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .skill-set a { font-size: clamp(16px, 1.48vw, 21px) }
 }
 .skill-set .mark-bi { color: #292b31 }
 .skill-set .mark-excel { color: #166849 }
@@ -3499,7 +3511,7 @@ fieldset small {
 [data-theme='dark'] .skill-set .mark-uat { color: #a7befc }
 @media (max-width: 760px) {
   .skill-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .skill-set a { font-size: clamp(16px, 4.3vw, 23px); min-height: 48px }
+  .skill-set a { font-size: clamp(15px, 4.25vw, 21px); min-height: 48px }
 }
 @keyframes skills-scroll { to { transform: translateX(-50%) } }
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -3507,7 +3519,7 @@ fieldset small {
   .skill-toggle {
     position: absolute;
     right: -4px;
-    top: 20px;
+    top: 55px;
     width: 44px;
     height: 44px;
     display: grid;
@@ -3528,6 +3540,7 @@ fieldset small {
     border-left: 12px solid currentColor;
     border-right: 0;
   }
+  .skill-ribbon.is-open .skill-toggle { top: 20px }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-window {
     overflow: clip;
     mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
@@ -3535,7 +3548,7 @@ fieldset small {
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-track {
     display: flex;
     width: max-content;
-    animation: skills-scroll 44s linear infinite;
+    animation: skills-scroll var(--cycle) linear infinite;
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set {
     display: flex;
@@ -3543,10 +3556,12 @@ fieldset small {
     justify-content: space-around;
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a {
+    white-space: nowrap;
     font-size: var(--mark-size);
     min-height: 60px;
     padding-inline: clamp(25px, 2.6vw, 40px);
   }
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-track + .skill-track { animation-direction: reverse }
   .skill-set .mark-bi span { font-size: .92em }
   .can-scroll .skill-window:active .skill-track { animation-play-state: paused }
   @media (hover: hover) {
@@ -3555,6 +3570,8 @@ fieldset small {
   }
   @media (max-width: 760px) {
     .skill-ribbon.can-scroll { padding-right: 36px }
+    .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a { min-height: 46px; padding-inline: 18px }
+    .skill-ribbon .skill-toggle { top: 41px }
     .skill-toggle { right: -8px }
     .can-scroll:is(.is-open, :has(a:focus-visible)) { padding: 50px 0 0 }
     .can-scroll:is(.is-open, :has(a:focus-visible)) .skill-toggle { top: 0 }

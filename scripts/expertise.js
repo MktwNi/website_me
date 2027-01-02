@@ -30,10 +30,11 @@ const expertiseTopics = [
   },
   {
     label: 'AI และระบบอัตโนมัติ',
+    key: 'automation',
     icon: 'automation',
     heading: 'ลดงานซ้ำในการติดตามข้อมูล',
     detail:
-      'ใช้ n8n, Make, AppSheet และ Python ช่วยรวบรวมข้อมูลและจัดการเอกสาร ตัวอย่างหนึ่งคือระบบที่แจ้งเตือนเมื่อมีรายการรับรองคาร์บอนฟุตพริ้นท์ใหม่และส่งออกข้อมูลเป็น Excel ได้',
+      'ใช้ n8n, Make, AppSheet และ Python ช่วยรวบรวมข้อมูลและจัดการเอกสาร ตัวอย่างหนึ่งคือระบบที่แจ้งเตือนเมื่อมีรายการรับรองคาร์บอนฟุตพริ้นท์ใหม่และส่งออกข้อมูลเป็น Excel ได้ ส่วนเว็บแฟ้มผลงานนี้ใช้ Node.js ตรวจข้อมูลและสร้างไฟล์เว็บสำหรับเปิดแบบออฟไลน์',
     projects: ['p1', 'cases'],
   },
   {
@@ -87,7 +88,7 @@ function expertiseSection() {
   const topics = expertiseTopics.filter((topic) => topic.projects.some((id) => available.has(id)));
   const rows = topics
     .map((topic, i) => {
-      const toggle = `<h4><button type="button" id="topic-${i}" aria-controls="example-${i}" aria-expanded="false">
+      const toggle = `<h4><button type="button" data-topic="${e(topic.key || '')}" id="topic-${i}" aria-controls="example-${i}" aria-expanded="false">
       ${icon(topic.icon, 22)}<span>${e(topic.label)}</span>${icon('arrow-right', 20)}</button></h4>`;
       const examples = topic.projects
         .map((id) => available.get(id))
@@ -133,9 +134,13 @@ function updateTopics(folded = false) {
 }
 // A collapsed mobile list always has a selected detail again on a wide screen.
 inlineTopics.addEventListener('change', () => updateTopics());
-function mountExpertise() {
+function mountExpertise(topicKey) {
   const section = $('#expertise', main);
   const buttons = [...section.querySelectorAll('button[aria-controls]')];
+  if (topicKey) {
+    const selected = buttons.findIndex(button => button.dataset.topic === topicKey);
+    if (selected >= 0) activeTopic = selected;
+  }
   updateTopics();
   function select(button) {
     const index = buttons.indexOf(button);
