@@ -164,6 +164,61 @@
   line-height: 1.32;
   letter-spacing: -0.02em;
 }
+/* The name is a heading, not a link. Only the letters respond to the pointer. */
+.vista-copy h1 {
+  width: fit-content;
+  pointer-events: auto;
+  word-spacing: 0.06em;
+}
+@media (max-width: 600px) {
+  .vista-copy h1 { margin-inline: auto; }
+}
+.name-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.name-word > span {
+  display: inline-block;
+}
+.name-word:first-child::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 1%;
+  bottom: -0.055em;
+  width: 97%;
+  height: 0.17em;
+  border-top: 0.065em solid var(--hero-accent);
+  border-radius: 50%;
+  transform: rotate(-1deg);
+  transform-origin: left center;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .name-word > span {
+    --lift: 0;
+    translate: 0 calc(-0.18em * var(--lift));
+    color: color-mix(in srgb, var(--name), var(--hero-accent) calc(100% * var(--lift)));
+    transition: translate 160ms ease-out, color 160ms ease-out;
+    animation: name-rise 570ms cubic-bezier(0.22, 0.8, 0.32, 1) calc(220ms + 23ms * var(--order)) backwards;
+  }
+  .name-word:first-child::after {
+    animation: name-stroke 560ms ease-out 650ms backwards;
+  }
+  .vista-copy .signature {
+    animation: name-rise 520ms ease-out 770ms backwards;
+  }
+}
+@keyframes name-rise {
+  from { opacity: 0; transform: translateY(0.36em); }
+  60% { opacity: 1; color: var(--hero-accent); transform: translateY(-0.06em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes name-stroke {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+
 .signature {
   font: 400 var(--type-section) / 1.4 var(--typeface);
   color: var(--signature);

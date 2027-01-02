@@ -317,6 +317,75 @@ function revealWaveArt(signal, motion) {
   signal.addEventListener('abort', stop, { once: true });
   motion.addEventListener('change', stop, { signal, once: true });
 }
+// Keep the heading as real, selectable text. Only split English letters so
+// Thai vowels and tone marks stay together on the second line.
+function mountNameWave(title, motion, signal) {
+  if (!title) return;
+  const name = title.textContent;
+  const letters = [];
+  title.setAttribute('aria-label', name);
+  title.replaceChildren();
+  for (const word of name.split(' ')) {
+    const part = document.createElement('span');
+    part.className = 'name-word';
+    part.setAttribute('aria-hidden', 'true');
+    if (letters.length) title.append(' ');
+    for (const char of word) {
+      const letter = document.createElement('span');
+      letter.textContent = char;
+      letter.style.setProperty('--order', letters.length);
+      letters.push(letter);
+      part.append(letter);
+    }
+    title.append(part);
+  }
+
+  // A single crest follows the pointer. Read positions before writing styles.
+  let frame, pointerX;
+  function follow() {
+    frame = 0;
+    const radius = letters[0].offsetHeight * 1.4;
+    const distances = letters.map((letter) => {
+      const { left, width } = letter.getBoundingClientRect();
+      return Math.abs(left + width / 2 - pointerX) / radius;
+    });
+    letters.forEach((letter, i) => {
+      const lift = distances[i] < 1 ? (1 + Math.cos(Math.PI * distances[i])) / 2 : 0;
+      letter.style.setProperty('--lift', lift.toFixed(3));
+    });
+  }
+  function settle() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    for (const letter of letters) letter.style.removeProperty('--lift');
+  }
+  title.addEventListener('pointermove', (event) => {
+    if (motion.matches || event.pointerType !== 'mouse' || event.buttons) return;
+    pointerX = event.clientX;
+    if (!frame) frame = requestAnimationFrame(follow);
+  }, { signal });
+  title.addEventListener('pointerleave', settle, { signal });
+  signal.addEventListener('abort', settle, { once: true });
+
+  // Touch plays one ripple from the tapped letter, without blocking scroll.
+  let ripple = [];
+  function stopRipple() {
+    for (const animation of ripple) animation.cancel();
+    ripple = [];
+  }
+  title.addEventListener('click', (event) => {
+    if (motion.matches || event.pointerType === 'mouse' || !title.animate) return;
+    const origin = Math.max(0, letters.indexOf(event.target));
+    stopRipple();
+    ripple = letters.map((letter, i) => letter.animate([
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(-0.18em)', color: 'var(--hero-accent)', offset: 0.4 },
+      { transform: 'translateY(0)' }
+    ], { duration: 440, delay: Math.abs(i - origin) * 26, easing: 'ease-in-out' }));
+  }, { signal });
+  motion.addEventListener('change', () => { settle(); stopRipple(); }, { signal });
+}
+
 function mountWave() {
   disposeWave?.();
   document.body.classList.toggle('wave-home', page === 'home');
@@ -335,6 +404,7 @@ function mountWave() {
   const portrait = $('.vista-portrait', hero);
   const pictures = [...hero.querySelectorAll('.scene')],
     captions = $('.captions');
+  mountNameWave($('.vista-copy h1', hero), motion, signal);
   mountWindFarm(hero, motion, signal);
   mountFieldNotes(motion, signal);
   const visitStop = animateIsland($('.island'), motion, signal, (index) => {
