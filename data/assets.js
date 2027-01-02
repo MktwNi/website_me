@@ -39,6 +39,7 @@ portfolio.assets = {
   "cert-finance-transition": "assets/certificates/cert-finance-transition.webp",
   "cert-gstc": "assets/certificates/cert-gstc.webp",
   "cert-hydrogen": "assets/certificates/cert-hydrogen.webp",
+  "cert-datarockie": "assets/certificates/cert-datarockie.webp",
   "cert-ibm-cyber": "assets/certificates/cert-ibm-cyber.webp",
   "cert-information": "assets/certificates/cert-information.webp",
   "cert-interview": "assets/certificates/cert-interview.webp",

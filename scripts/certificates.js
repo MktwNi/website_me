@@ -90,7 +90,7 @@ function courseMatches(rows) {
   return rows.filter((row) => {
     if (courseView.year && courseYear(row) !== courseView.year) return false;
     if (!terms.length) return true;
-    const text = [row.title, row.issuer, row.tag, row.date, row.skills, row.application, row.body]
+    const text = [row.title, row.issuer, row.course, row.tag, row.date, row.skills, row.application, row.body]
       .join(' ')
       .toLocaleLowerCase('th');
     return terms.every((word) => text.includes(word));

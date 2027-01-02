@@ -780,3 +780,58 @@
     transition: none;
   }
 }
+
+/* Transparent digital badges have their own silhouette. */
+.digital-badge .certificate-photo img,
+.course-results .digital-badge .certificate-photo img {
+  box-shadow: none;
+  filter: drop-shadow(0 4px 5px #102e4321);
+}
+.badge-proof {
+  display: flex;
+  gap: clamp(18px, 3vw, 32px);
+  align-items: center;
+  line-height: 1.55;
+}
+.badge-proof button {
+  background: none;
+  padding: 0;
+  border: 0;
+  flex: 0 0 152px;
+  cursor: zoom-in;
+}
+.badge-proof img {
+  display: block;
+  width: 100%;
+}
+.badge-proof strong,
+.badge-proof span {
+  display: block;
+}
+.badge-proof strong {
+  font-size: 1.22em;
+  color: var(--blue);
+}
+.badge-proof a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cert-spread .badge-proof button {
+  display: none;
+}
+@media (max-width: 600px) {
+  .badge-proof {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .badge-proof button {
+    width: 116px;
+    flex-basis: auto;
+    align-self: center;
+  }
+}

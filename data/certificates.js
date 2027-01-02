@@ -121,6 +121,25 @@ portfolio.certificates = [
     "application": "ในการทบทวนแผนงานก่อสร้าง จะนำตารางงานกลางแจ้งมาเทียบกับช่วงที่มีความเสี่ยงจากอากาศร้อนจัด แล้วชวนหัวหน้างานทบทวนช่องทางแจ้งเตือนและผู้ประสานงานของแต่ละทีม"
   },
   {
+    "id": "cert-datarockie",
+    "cover": "cert-datarockie",
+    "kind": "certificates",
+    "added": 3,
+    "badge": true,
+    "title": "Certified Professional Data Analyst",
+    "tag": "ข้อมูลและ AI",
+    "date": "29 เม.ย. 2567",
+    "issuer": "DataRockie School",
+    "code": "parchment/lJiieZytRuivTCxuaMckLQ",
+    "course": "Data Science Bootcamp",
+    "criteria": "เรียน 6 เดือน รวม 100 ชั่วโมง และผ่านการสอบปลายหลักสูตร",
+    "body": "",
+    "skills": "ใช้ SQL ดึงข้อมูลจากฐานข้อมูล แล้วจัดรูปแบบและวิเคราะห์ข้อมูลด้วยสเปรดชีต R และ Python\nเลือกกราฟให้เหมาะกับคำถามและสร้างแดชบอร์ดด้วย Looker Studio และ Tableau Public",
+    "applicationType": "actual",
+    "application": "ในงานแดชบอร์ดคาร์บอน ผมแยกยอดขององค์กรออกจากยอดกิจกรรม แล้วเปรียบเทียบการปล่อยก๊าซแต่ละ Scope ย้อนหลัง 3 ปี ผมเรียงแหล่งปล่อยจากมากไปน้อยไว้ข้างกราฟ ทีมจึงเห็นทั้งแนวโน้มและจุดที่ควรตรวจต่อ",
+    "skillWork": "tourism"
+  },
+  {
     "id": "cert-ibm-cyber",
     "cover": "cert-ibm-cyber",
     "kind": "certificates",

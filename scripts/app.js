@@ -427,7 +427,7 @@ function linkedProjectCard(r, href) {
 }
 function certificateCard(r, eager = false) {
   const hasPhoto = !!thumb(r);
-  return `<article class="certificate-card">
+  return `<article class="certificate-card${parchmentUrl(r) ? ' digital-badge' : ''}">
     ${hasPhoto ? `<button class="certificate-photo" data-file="certificate" data-item="${r.id}" aria-label="ขยายใบรับรอง ${e(r.title)}"><img loading="${eager === true ? 'eager' : 'lazy'}" decoding="async" src="${thumb(r)}" alt="${e(r.title)}"></button>` : ''}
     <a class="certificate-caption" href="#certificates/${r.id}">
       <div class="meta"><span>${e(r.tag)}</span>${r.date ? `<span>${e(r.date)}</span>` : ''}</div>
@@ -607,6 +607,29 @@ function evidence(r) {
   }
   return '';
 }
+// Keep only the public assertion ID. Shared URLs can include a recipient email.
+function parchmentUrl(r) {
+  if (r.kind !== 'certificates' || !r.badge) return '';
+  const match = /^parchment\/([A-Za-z0-9_-]+)$/.exec(r.code || '');
+  return match ? 'https://badges.parchment.com/public/assertions/' + match[1] : '';
+}
+
+function badgeProof(r) {
+  const url = parchmentUrl(r);
+  if (!url) return '';
+  return `<div class="badge-proof">
+    <button type="button" data-file="certificate" data-item="${e(r.id)}" aria-label="ขยายตรารับรอง ${e(r.title)}">
+      <img src="${thumb(r)}" alt="${e(r.title)}">
+    </button>
+    <div>
+      <strong>${e(r.course)}</strong>
+      <span>${e(r.issuer)}</span>
+      <span>${e(r.criteria)}</span>
+      <a href="${url}" target="_blank" rel="noopener noreferrer">ตรวจสอบใบรับรองกับ Parchment</a>
+    </div>
+  </div>`;
+}
+
 function certificateLearning(r) {
   if (r.kind !== 'certificates') return '';
   const skills = (r.skills || '')
@@ -625,6 +648,7 @@ function certificateLearning(r) {
   if (!skills.length && !application && !links) return '';
   const heading = r.applicationType === 'actual' ? 'การนำไปใช้ในงานจริง' : 'แนวทางนำไปใช้ในงาน';
   return `<section class="cert-learning" aria-label="ทักษะและการนำไปใช้">
+    ${badgeProof(r)}
     ${skills.length ? `<div><h2>ทักษะที่ได้รับ</h2><ul>${skills.map((skill) => `<li>${e(skill)}</li>`).join('')}</ul></div>` : ''}
     ${application || links ? `<div>${application ? `<h2>${heading}</h2><p>${e(application)}</p>` : ''}${links}</div>` : ''}
   </section>`;
@@ -761,7 +785,7 @@ function details(record) {
       ${gov ? `<p class="agency">${e(r.agency)}</p>` : ''}
       ${website ? `</div><a href="${e(website)}" class="primary visit-website" rel="noopener noreferrer" target="_blank">เปิดเว็บไซต์โครงการ</a></div>` : ''}
       ${r.summary && !r.role ? `<p class="lead">${e(r.summary)}</p>` : ''}
-      ${cert ? `<p class="lead">${e(r.issuer || (r.badge ? 'ใบรับรองการเรียนจบหลักสูตร' : 'ประวัติการอบรม'))}</p>` : ''}
+      ${cert && !parchmentUrl(r) ? `<p class="lead">${e(r.issuer || (r.badge ? 'ใบรับรองการเรียนจบหลักสูตร' : 'ประวัติการอบรม'))}</p>` : ''}
       ${link ? `<a class="source-link" target="_blank" rel="noopener noreferrer" href="https://coursera.org/verify/${r.code}">ตรวจสอบใบรับรองกับ Coursera</a>` : ''}
       ${eventPhotos(r, photos)}
       ${certificateLearning(r)}
@@ -774,7 +798,7 @@ function details(record) {
       ${speaker ? '</div>' : ''}
       ${spread ? '<div class="cluster-spread">' + (cluster ? clusterHistory(r) : `<div><div class="prose">${paragraphs(r.body)}</div>${flow}</div>`) + '<div class="cluster-evidence">' : ''}
       ${showcase ? '<div class="web-showcase"><div>' : ''}
-      ${speaker ? '' : lessons || leadMedia}
+      ${speaker || parchmentUrl(r) ? '' : lessons || leadMedia}
       ${showcase ? '</div>' : ''}
       ${talk || spread || label ? '' : `<div class="prose">${article && typeof articleBody === 'function' ? articleBody(r.body) : paragraphs(r.body)}</div>`}
       ${showcase ? '</div>' : ''}
@@ -1049,6 +1073,7 @@ function search() {
         r.title,
         r.tag,
         r.issuer,
+        r.course,
         r.summary,
         r.challenge,
         r.method,
