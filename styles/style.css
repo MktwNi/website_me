@@ -3474,7 +3474,31 @@ fieldset small {
 [data-theme='dark'] .skill-ribbon {
   --cfo: #70ded2;
 }
-.skill-track + .skill-track { margin-top: 10px }
+.skill-band + .skill-band { margin-top: 10px }
+.skill-band h3 {
+  margin: 0 0 6px;
+  padding-block: 8px;
+  font: 500 1.1rem/1.5 var(--typeface);
+  color: var(--cfo);
+  border-bottom: 1px solid var(--line);
+}
+.skill-band .skill-set a:has([lang="th"]) {
+  font-family: var(--typeface);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: normal;
+  gap: .45em;
+}
+.skill-band + .skill-band .skill-set {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1021px) {
+  .skill-band + .skill-band .skill-set { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .skill-band + .skill-band .skill-set a { font-size: clamp(16px, 1.45vw, 19px) }
+}
+@media (max-width: 480px) {
+  .skill-band + .skill-band .skill-set { grid-template-columns: 1fr; row-gap: 0 }
+}
 .skill-set {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3601,14 +3625,15 @@ fieldset small {
     border-right: 0;
   }
   .skill-ribbon.is-open .skill-toggle { top: 20px }
-  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-window {
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-band h3 { display: none }
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-lane {
     overflow: clip;
-    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 3%, black 97%, transparent);
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-track {
     display: flex;
     width: max-content;
-    animation: skills-scroll var(--cycle) linear infinite;
+    animation: skills-scroll var(--cycle) linear 2s infinite;
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set {
     display: flex;
@@ -3621,7 +3646,7 @@ fieldset small {
     min-height: 60px;
     padding-inline: clamp(25px, 2.6vw, 40px);
   }
-  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-track + .skill-track { animation-direction: reverse }
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-band + .skill-band .skill-track { animation-direction: reverse }
   .skill-set .mark-bi span { font-size: .92em }
   .can-scroll .skill-window:active .skill-track { animation-play-state: paused }
   @media (hover: hover) {
@@ -3630,7 +3655,7 @@ fieldset small {
   }
   @media (max-width: 760px) {
     .skill-ribbon.can-scroll { padding-right: 36px }
-    .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a { min-height: 46px; padding-inline: 18px }
+    .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a { min-height: 46px; padding-inline: 14px; font-size: clamp(17px, 5.1vw, 22px) }
     .skill-ribbon .skill-toggle { top: 41px }
     .skill-toggle { right: -8px }
     .can-scroll:is(.is-open, :has(a:focus-visible)) { padding: 50px 0 0 }
