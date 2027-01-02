@@ -508,10 +508,58 @@
     top: 27%;
   }
 }
-/* Four stops on the river. The map and its motion canvas share one frame. */
-.journey {
+/* The home summary shares the map's palette. Keep the project pages independent. */
+.journey,
+.seaside > .goal-band {
   --route: #08767b;
   --track: #acd0d2;
+}
+[data-theme='dark'] :is(.journey, .seaside > .goal-band) {
+  --route: #78dfd2;
+  --track: #416b74;
+}
+.seaside > .goal-band {
+  --goal-line: color-mix(in srgb, var(--track) 78%, transparent);
+  background: #e3f5f2;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--goal-line);
+}
+[data-theme='dark'] .seaside > .goal-band {
+  background: #163744;
+}
+.seaside > .goal-band :is(.goal-intro, .goal-metric) {
+  border-color: var(--goal-line);
+}
+.seaside > .goal-band :is(.goal-intro p, .goal-caption, .annual-value > span, .goal-value > span, .validation-value) {
+  color: var(--text);
+}
+.seaside > .goal-band :is(.goal-intro a, .goal-label svg, .retype) {
+  color: var(--route);
+}
+.seaside > .goal-band .validation-value .retype {
+  background: none;
+  padding: 0;
+}
+.seaside > .goal-band .validation-value .retype i {
+  left: 0;
+}
+.seaside > .goal-band .retype.typing i::after {
+  background: currentColor;
+}
+.seaside > .goal-band .goal-track {
+  background: var(--goal-line);
+}
+.seaside > .goal-band .goal-track span {
+  background: var(--route);
+}
+.seaside > .goal-band .cfp-panel {
+  --cfp-accent: var(--route);
+  --cfp-sub: var(--text);
+  --cfp-line: var(--goal-line);
+}
+
+/* Four stops on the river. The map and its motion canvas share one frame. */
+.journey {
   --station: #fff;
   --node: 36px;
   --row: 60px;
@@ -528,8 +576,6 @@
   padding: clamp(24px, 2.4vw, 42px) 0 clamp(32px, 3.4vw, 54px);
 }
 [data-theme='dark'] .journey {
-  --route: #78dfd2;
-  --track: #416b74;
   --station: #163744;
 }
 .map-copy {
