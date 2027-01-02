@@ -3567,38 +3567,34 @@ fieldset small {
 }
 @keyframes skills-scroll { to { transform: translateX(-50%) } }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .skill-ribbon.can-scroll { padding-right: 42px }
+  /* แสดงทางลัดสำหรับคีย์บอร์ดเมื่อโฟกัสหรือเปิดรายการอยู่ */
   .skill-toggle {
+    display: block;
+    color: var(--tool-accent);
+    font-weight: 600;
+    min-height: 44px;
+    margin: 0 auto 8px;
+  }
+  .skill-toggle[aria-expanded="false"]:not(:focus-visible) {
     position: absolute;
-    right: -4px;
-    top: calc(50% - 22px);
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
   }
-  .skill-toggle::before {
-    content: '';
-    width: 10px;
-    height: 14px;
-    border-inline: 3px solid;
-    box-sizing: border-box;
-  }
-  .skill-toggle:is(:hover, :focus-visible) { color: var(--blue) }
-  .skill-toggle[aria-expanded="true"]::before {
-    width: 0;
-    border: 8px solid transparent;
-    border-left: 12px solid currentColor;
-    border-right: 0;
-  }
-  .skill-ribbon.is-open .skill-toggle { top: 20px }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-window {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 8px;
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-band h3 { display: none }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-lane {
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     overflow: clip;
     mask-image: linear-gradient(90deg, transparent, black 3%, black 97%, transparent);
   }
@@ -3620,16 +3616,13 @@ fieldset small {
   }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-band + .skill-band .skill-track { animation-direction: reverse }
   .skill-set .mark-bi span { font-size: .92em }
-  .can-scroll .skill-window:active .skill-track { animation-play-state: paused }
+  .skill-ribbon.can-scroll.is-held .skill-track { animation-play-state: paused }
+  .can-scroll.is-held .skill-track a { cursor: grabbing }
   @media (hover: hover) {
     .skill-set a:hover .skill-mark { transform: translateY(-2px) }
   }
   @media (max-width: 760px) {
-    .skill-ribbon.can-scroll { padding-right: 36px }
     .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-set a { min-height: 44px; padding-inline: 12px; font-size: clamp(15px, 4.1vw, 18px) }
-    .skill-toggle { right: -8px }
-    .can-scroll:is(.is-open, :has(a:focus-visible)) { padding: 50px 0 0 }
-    .can-scroll:is(.is-open, :has(a:focus-visible)) .skill-toggle { top: 0 }
   }
 }
 

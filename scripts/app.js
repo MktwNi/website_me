@@ -455,7 +455,7 @@ function skillRibbon() {
     </a>`;
   }
 
-  // สำเนาชุดที่สองใช้วนภาพเท่านั้น ทั้งสองแถวใช้ปุ่มพักเดียวกัน
+  // สำเนาชุดที่สองใช้วนภาพเท่านั้น
   const tracks = rows.map(({ title, items }) => `
     <div class="skill-band" role="group" aria-label="${e(title)}">
       <h3>${e(title)}</h3>
@@ -468,9 +468,61 @@ function skillRibbon() {
     </div>`).join('');
   return `<section class="skill-ribbon${scroll ? ' can-scroll' : ''}" aria-label="โปรแกรมและเครื่องมือที่ใช้">
     ${scroll ? `<button class="skill-toggle" type="button" data-action="skill-motion" aria-controls="skill-links"
-      aria-expanded="false" title="หยุดและดูเครื่องมือทั้งหมด" aria-label="หยุดและดูเครื่องมือทั้งหมด"></button>` : ''}
+      aria-expanded="false">ดูเครื่องมือทั้งหมด</button>` : ''}
     <div class="skill-window" id="skill-links">${tracks}</div>
   </section>`;
+}
+
+// เลื่อนจากตำแหน่งเดิมในรอบวิ่ง เพื่อให้ปล่อยมือแล้วแถบเดินต่อโดยไม่กระโดด
+function mountSkillRibbon() {
+  const ribbon = document.querySelector('.skill-ribbon.can-scroll');
+  if (!ribbon) return;
+  let skipClick = false;
+
+  ribbon.addEventListener('dragstart', event => {
+    if (ribbon.classList.contains('is-held')) event.preventDefault();
+  });
+  ribbon.addEventListener('click', event => {
+    if (!skipClick || event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  ribbon.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || ribbon.classList.contains('is-held')) return;
+    skipClick = false;
+    const track = event.target.closest('.skill-track');
+    const motion = track?.getAnimations().find(a => a.animationName === 'skills-scroll');
+    if (!motion) return; // รายการนิ่งเมื่อเปิดดูทั้งหมดหรือตั้งค่าลดการเคลื่อนไหว
+
+    const { pointerId, clientX, timeStamp } = event;
+    const { duration, direction } = motion.effect.getTiming();
+    const start = motion.currentTime;
+    const loopWidth = track.getBoundingClientRect().width / 2;
+    const sign = direction === 'reverse' ? 1 : -1;
+    const target = event.target.closest('a') || track;
+    target.setPointerCapture(pointerId);
+    ribbon.classList.add('is-held');
+
+    function move(e) {
+      if (e.pointerId !== pointerId) return;
+      const dx = e.clientX - clientX;
+      if (!skipClick && Math.abs(dx) < 6) return;
+      skipClick = true;
+      const time = start + sign * dx * duration / loopWidth;
+      motion.currentTime = ((time % duration) + duration) % duration;
+    }
+    function release(e) {
+      if (e.pointerId !== pointerId) return;
+      // การกดค้างเพื่ออ่านและการลากต้องไม่เปิดลิงก์เมื่อปล่อย
+      if (e.timeStamp - timeStamp > 450) skipClick = true;
+      ribbon.classList.remove('is-held');
+      target.removeEventListener('pointermove', move);
+      target.removeEventListener('lostpointercapture', release);
+    }
+    target.addEventListener('pointermove', move);
+    target.addEventListener('lostpointercapture', release);
+  });
 }
 
 
@@ -1176,6 +1228,7 @@ function render(reset = false) {
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }
+  if (page === 'home') mountSkillRibbon();
   mountGoals();
   mountWave();
   syncGuide();
@@ -1425,8 +1478,7 @@ document.addEventListener('click', (event) => {
     case 'skill-motion': {
       const expanded = el.closest('.skill-ribbon').classList.toggle('is-open');
       el.setAttribute('aria-expanded', String(expanded));
-      el.title = expanded ? 'เลื่อนรายการเครื่องมือต่อ' : 'หยุดและดูเครื่องมือทั้งหมด';
-      el.setAttribute('aria-label', el.title);
+      el.textContent = expanded ? 'เลื่อนอัตโนมัติ' : 'ดูเครื่องมือทั้งหมด';
       break;
     }
     case 'cv':
