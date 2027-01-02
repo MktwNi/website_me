@@ -1,7 +1,7 @@
 // การเคลื่อนไหวของเมืองในเส้นทางอาชีพ
 // A deterministic miniature scene, shared by the offline page and the movie export.
 // Mobile and movie exports use the island. Wide screens use the riverfront.
-function islandScene(ctx, sky = '#f0fbff', wide = false) {
+function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
   const cycle = 24,
     TAU = 2 * Math.PI,
     { sin, cos, abs, hypot, PI } = Math;
@@ -1193,175 +1193,215 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
     ctx.restore();
   }
 
-  // ตัวมกรใช้หน่วยพิกัดเดียวกับแผนที่ จุดกำเนิดอยู่บนพื้นระหว่างรองเท้า
-  // วาดแยกศีรษะ แขน ขา และเครื่องมือ เพื่อให้แต่ละอาชีพมีท่าทางของตัวเอง
-  const ink = '#122b42', skin = '#ffcb94', white = '#fffefa';
-  // Only the static outlines are cached. Limb positions change on every frame.
-  const paths = new Map();
-  function shape(d, fill, stroke = ink, width = 2.6) {
-    if (!paths.has(d)) paths.set(d, new Path2D(d));
-    const p = paths.get(d);
-    if (fill) draw(p, fill);
-    if (stroke) draw(p, stroke, width);
+  // ใช้ภาพมกรโบกมือและจุดขยับชุดเดียวกับผู้ช่วยที่มุมเว็บ (210 × 432)
+  // ชุดและเครื่องมือวาดทับในพิกัดของภาพ เท้าสัมผัสทางเดินที่ (127, 424)
+  const ink = '#0d1227', white = '#fffefa';
+  const parts = new Map();
+  function outline(d) {
+    if (!parts.has(d)) parts.set(d, new Path2D(d));
+    return parts.get(d);
   }
-  function limb(points, color, size) {
-    line(points, ink, size + 4);
-    line(points, color, size);
+  function shape(d, fill, stroke = ink, width = 4) {
+    const path = outline(d);
+    if (fill) draw(path, fill);
+    if (stroke) draw(path, stroke, width);
   }
-  function hand(x, y) {
-    dot(x, y, 6.4, 6.5, ink);
-    dot(x, y, 4.4, 4.5, skin);
-  }
-  function head(job, t, working) {
-    const helmet = job === 1 || job === 2;
-    const glance = working && job !== 1;
+  function layer(mask) {
     ctx.save();
-    ctx.translate(1, -85);
-    ctx.rotate(working ? (glance ? .085 : -.13) + .045 * sin(3.1*t) : .025);
-    // Side part, tortoiseshell glasses and smile shared by all outfits.
-    shape('M-27 3Q-39-37-5-39Q32-43 28 1L23 12H-20Z', '#172036');
-    shape('M-23 0C-34-9-34 12-22 11Q-16 23 2 24Q24 23 27 8L26-12Q15-28-5-24Q-23-24-23 0Z', skin);
-    shape('M-24 5L-29-10Q-35-34-9-37Q18-43 27-21L29-10Q18-12 9-22L13-15Q0-17-7-26Q-13-17-20-14Z', '#172036');
-    shape('M-25-16Q-22-33 0-34Q-19-29-18-19L-12-26Q-13-18-25-16Z', '#3b4860', null);
-    shape('M-4-33Q13-35 22-20Q11-29-4-33Z', '#39465a', null);
-    if (helmet) {
-      const shell = job === 1 ? '#ffbd24' : white;
-      const shade = job === 1 ? '#e68612' : '#aeced7';
-      shape('M-30-14Q-29-42-4-43Q22-45 29-20L27-15Z', shell);
-      shape('M-27-16Q-27-34-15-36L-19-24L16-24L25-17Z', shade, null);
-      shape('M-5-42Q-1-48 8-44L12-25H2Z', shell, ink, 2);
-      shape('M-32-20Q-1-26 31-21L37-16Q34-12-1-13L-31-12Q-36-14-32-20Z', shell);
-      line([[-25,-17],[-8,-19],[22,-18]],white,2.3);
-    }
-    for (const x of [-8, 16]) {
-      dot(x, 10, 5.5, 2.8, '#f49472');
-      dot(x, 1, 10, 7.6, '#ffdeba');
-      const eye = glance ? 4 : job === 1 && working ? -1 : 1;
-      if (wrap(t,3.5) > 3.35) line([[x-2,eye],[x+3,eye]],ink,2);
-      else {
-        dot(x+1, eye, 2.9, 3.9, '#161529');
-        dot(x+2, eye-1.5, .95, .95, white);
+    ctx.clip(outline(mask));
+    ctx.drawImage(guide.art, 0, 0, guide.rig.width, 432);
+    ctx.restore();
+  }
+  function turn(x, y, radians) {
+    ctx.translate(x, y);
+    ctx.rotate(radians);
+    ctx.translate(-x, -y);
+  }
+  function hardHat(safety) {
+    const gloss = safety ? '#fff4a5' : white;
+    const base = safety ? '#ffbf22' : '#f3f7ff';
+    const shadow = safety ? '#df790c' : '#9db6cf';
+    shape('M47 70Q48 5 119 1Q192 -1 199 66Z', gradient(124,5,122,72,gloss,base,shadow));
+    shape('M109 51L111 4Q111 -5 134 -4L142 50', base, ink, 3);
+    shape('M62 54Q71 23 94 18Q79 38 80 53Z', gloss, null);
+    shape('M45 60Q119 47 199 56L215 68Q216 75 192 74Q135 68 50 79Q40 78 45 60Z',
+      gradient(120,54,120,77,gloss,base,shadow));
+  }
+  function portrait(job, time, walking) {
+    const { head, eyes, neck } = guide.rig;
+    ctx.save();
+    const nod = walking ? 0 : (job === 1 ? -.07 : .075) + .024 * sin(time * 3);
+    turn(...neck, nod);
+    layer(head);
+    if (wrap(time, 3.5) > 3.36) {
+      for (const [x, y, angle] of eyes) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle * PI / 180);
+        shape('M-14 3Q-12-8 0-8T14 3Q13 7 0 7T-14 3', '#ffc58f', null);
+        shape('M-11 0Q0 7 11 0', null, '#40241f', 3);
+        ctx.restore();
       }
     }
-    shape('M-18-4Q-9-8 1-4Q3 9-7 9Q-18 9-18-4ZM7-4Q17-8 26-4Q26 9 16 9Q6 9 7-4ZM1 0Q4-2 7 0M-18-2L-25-4',null,'#172032',2.4);
-    shape('M-16-9Q-10-13-4-10M10-10Q15-13 22-10',null,ink,2.4);
-    shape('M-3 13Q4 16 11 12Q5 23-3 13Z','#d56452','#903a32',1.5);
+    if (job === 1 || job === 2) hardHat(job === 1);
     ctx.restore();
   }
 
+  // ขณะยืนใช้กางเกงกับรองเท้าจากต้นฉบับ ขณะเดินงอเข่าเฉพาะขาที่กำลังก้าว
+  function trousers(job, walking, phase) {
+    const left = 'M77 278H127V360L125 432H50V355L80 328Z';
+    const right = 'M127 278H174L172 336L210 354V432H125L127 360Z';
+    const shoe = (side) => {
+      if (job !== 1 && job !== 2) return;
+      ctx.save();
+      ctx.translate(side < 0 ? 103 : 153, 391);
+      ctx.scale(side, 1);
+      shape('M-21-8H17L23 4Q35 8 34 26H-22Z',
+        gradient(0,-7,0,27,'#643b2a','#a26843','#61372b'));
+      shape('M-23 23H35V32H-23Z','#393748');
+      line([[8,2],[18,2]],'#ffda92',3);
+      line([[12,10],[23,10]],'#ffda92',3);
+      ctx.restore();
+    };
+    if (!walking) {
+      layer('M77 278H174L172 336L210 354V432H50V355L80 328Z');
+      shoe(-1);
+      shoe(1);
+      return;
+    }
+    for (const [hip, mask, angle] of [[151, right, phase + PI], [104, left, phase]]) {
+      const lift = Math.max(0, -sin(angle));
+      const swing = -.34 * cos(angle) - .37 * lift;
+      ctx.save();
+      // Keep the supporting shoe on the pavement as the hips shift.
+      ctx.translate(0, (1 - cos(swing)) * 131 - 10 * lift);
+      turn(hip, 285, swing);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 260, 210, 102);
+      ctx.clip();
+      layer(mask);
+      ctx.restore();
+      turn(hip, 352, .82 * lift);
+      ctx.beginPath();
+      ctx.rect(0, 342, 210, 90);
+      ctx.clip();
+      layer(mask);
+      shoe(hip === 104 ? -1 : 1);
+      ctx.restore();
+    }
+  }
   function uniform(job) {
-    const shirt = ['#84d9fa', '#f8772b', '#c1e83c', '#29456b'][job];
-    shape('M-17-53Q-14-63 0-64Q14-63 17-53L19-26Q1-22-18-26Z',shirt);
-    if (job === 0) {
-      shape('M-12-60L0-51L11-60L9-52L1-48L-8-51Z','#155387',null);
-      line([[0,-52],[0,-43]],ink,2);
-      line([[-9,-47],[-9,-39]],'#067969',3.6);
-      line([[-13,-43],[-5,-43]],'#067969',3.6);
-    } else if (job === 3) {
-      shape('M-8-61L1-33L9-60Z','#101f32',null);
-      shape('M-12-58L-7-55L-11-50L1-33L-6-59M11-57L8-53L11-50L1-34L7-58','#547198',null);
-      shape('M6-46Q7-54 16-52Q15-44 6-46','#85f1a8',null);
+    if (job === 3) {
+      layer('M78 174L110 157H146L176 175L181 228L175 298L154 305H60L78 222Z');
+      return;
+    }
+    const polo = job === 0;
+    const colors = polo ? ['#459ccc','#9edff7','#5eaad5'] :
+      job === 1 ? ['#ca4f17','#ffa43a','#ec6521'] : ['#76a723','#d5ed47','#91be28'];
+    shape('M79 174L109 160H146L177 174L185 300Q136 314 69 300Z',
+      gradient(70,219,185,219,...colors));
+    shape('M104 161H151L129 196Z','#ffba86',ink,3);
+    if (polo) {
+      shape('M107 158L129 186L111 198L91 170ZM147 158L129 186L143 198L162 168Z','#203960');
+      line([[129,188],[129,224]],'#29638a',4);
+      shape('M151 205H159V213H167V221H159V229H151V221H143V213H151Z','#087a72',null);
     } else {
-      shape('M-9-61L0-41L9-61Z',ink,null);
-      line([[-10,-54],[-11,-32]],white,4);
-      line([[11,-54],[12,-32]],white,4);
-      line([[-16,-34],[16,-34]],white,4.5);
-      line([[0,-43],[0,-25]],ink,2);
+      shape('M99 165L128 186L154 165L129 243Z','#192540');
+      line([[92,179],[94,247],[162,247],[162,179]],'#f4f5e6',11);
+      line([[129,242],[129,305]],ink,3);
+      line([[74,286],[181,286]],'#f5f5ef',10);
     }
   }
 
-  // A lifted heel and a bending knee on the swing leg keep the other foot planted.
-  function leg(side, phase, walking, boots) {
-    const a = phase + (side < 0 ? PI : 0);
-    const lift = walking ? Math.max(0, -sin(a)) : 0;
-    const x = walking ? 15*cos(a) : side*9;
-    const y = -5 - 9*lift;
-    limb([[side*6,-28],[x*.5+side*3+lift*8,-17-lift*4],[x,y]],side<0?'#1d3048':'#354f71',9);
+  function sleeve(job, points) {
+    line(points, ink, 42);
+    line(points, job === 0 ? '#539bc3' : '#1a213b', 34);
+    line(points, job === 0 ? '#94d9f7' : '#2a3255', 25);
+  }
+  function hand(x, y, angle = 0) {
     ctx.save();
     ctx.translate(x,y);
-    ctx.rotate(lift*.38);
-    shape('M-6-3Q-1-7 4-4L10 0L10 4H-6Z',boots?'#754427':white,ink,2.5);
-    line([[-5,3],[9,3]],boots?'#dd9655':'#9dcadd',1.8);
+    ctx.rotate(angle);
+    shape('M-14-11Q-8-20 6-15Q21-12 15-1Q20 11 9 16Q-2 21-13 12Q-19 5-14-11Z',
+      gradient(0,-14,0,16,'#ffdcad','#ffbf86','#dd8354'),ink,3.5);
+    line([[14,-4],[3,-3]],'#a65632',2.5);
+    line([[13,5],[4,6]],'#a65632',2.5);
     ctx.restore();
   }
-
-  const sleeves = ['#84d9fa', '#213d5b', '#1a4461', '#29456b'];
-  function arms(job, t, walking, phase) {
-    const arm = (points) => limb(points, sleeves[job], 9.5);
-    if (walking) {
-      const swing = 17*cos(phase);
-      const y = -32 - 5*abs(cos(phase));
-      arm([[-13,-52],[-14-swing*.6,-41],[-7-swing,y]]);
-      hand(-7-swing,y);
-    } else if (job === 1) {
-      // Signal a lift with one arm and hold the radio in the other.
-      const y = -64 + 9*sin(t*3);
-      arm([[15,-52],[26,-51],[36,y]]);
-      hand(37,y);
-      limb([[37,y],[42,y-8]],skin,4);
-      line([[-22,-54],[-27,-68]],ink,3);
-      shape('M-24-57H-10V-35H-24Z','#345968');
-      line([[-21,-52],[-13,-52]],'#ffe569',3);
-      arm([[-16,-51],[-24,-37],[-16,-43]]);
-      hand(-15,-43);
+  function arms(job, t) {
+    if (job === 1) {
+      // ส่งสัญญาณให้ทีมยกของด้วยมือข้างเดียวกับที่โบกทักทาย
+      sleeve(job, [[82,195],[52,211]]);
+      ctx.save();
+      turn(...guide.rig.elbow, .15 * sin(3*t));
+      layer(guide.rig.gesture);
+      ctx.restore();
+      sleeve(job, [[173,194],[194,253],[162,238]]);
+      line([[168,210],[178,178]],ink,7);
+      shape('M140 204H177V259H140Z','#334365');
+      line([[148,215],[167,215]],'#ffda69',6);
+      hand(168,245,2.8);
     } else if (job === 3) {
-      // Type on the keyboard. The display faces Makorn.
-      arm([[16,-50],[22,-33],[32,-30]]);
-      hand(32,-30);
-      arm([[-14,-49],[-16,-33],[1,-35+sin(9*t)*3]]);
-      hand(4,-35+sin(9*t)*3);
-      shape('M-6-30H38V-24H0Z','#b9dbe5');
-      shape('M12-30L16-53H45L39-30Z','#dff4fc');
-      shape('M23-37L24-42H27L26-37ZM28-37L30-46H33L31-37ZM34-37L36-49H39L37-37Z','#0b837b',null);
+      sleeve(job, [[182,205],[197,250],[173,268]]);
+      sleeve(job, [[80,194],[64,255],[114,258]]);
+      hand(119,257+6*sin(9*t));
+      shape('M91 269H241L233 282H103Z','#a4b4cd');
+      shape('M135 269L149 212H244L231 269Z',gradient(150,200,239,269,white,'#a5c4d2'));
+      shape('M168 255L171 240H180L177 255ZM184 255L189 232H198L193 255ZM200 255L207 222H216L209 255Z','#097d76',null);
     } else {
       const tablet = job === 2;
-      arm([[15,-50],[23,-41],[27,-32]]);
-      shape('M0-29L9-53L37-54L29-28Z',tablet?'#296482':'#ae6740');
+      sleeve(job, [[173,194],[196,234],[202,266]]);
+      shape(tablet ? 'M126 275L151 209L229 212L202 279Z' : 'M111 277L141 202L230 205L202 282Z',tablet?'#284459':'#a4673b');
       if (tablet) {
-        shape('M14-36Q12-47 26-47Q26-36 14-36Z','#a0ec82',null);
-        line([[13,-36],[21,-42]],'#12745f',1.6);
+        shape('M151 254Q149 221 198 224Q190 263 151 254Z','#b4ea81',null);
+        line([[149,257],[179,237]],'#16816b',4);
       } else {
-        shape('M4-32L11-50L33-51L27-31Z','#fffcdf',null);
-        line([[17,-50],[25,-50]],ink,4);
-        for (let j=0; j<3; j++) line([[12-j,-45+j*5],[26-j,-45+j*5]],'#6899ac',1.8);
+        shape('M122 270L146 210L218 212L196 274Z','#fffcf3',null);
+        line([[169,207],[192,208]],'#33425b',10);
+        for (let j=0;j<3;j++) line([[151-j*5,228+j*13],[202-j*5,230+j*13]],'#81a2af',4);
       }
-      hand(28,-31);
-      const x = 4 + 5*sin(t*4), y = -40 + 2.5*sin(8*t);
-      arm([[-15,-51],[-17,-35],[x,y]]);
-      limb([[x-10,y-11],[x+8,y+2]],tablet?white:'#ffd64c',2.3);
+      hand(205,264,2.95);
+      const x = 131+13*sin(t*4), y = 246+6*sin(t*8);
+      sleeve(job, [[79,198],[63,265],[x-11,y+4]]);
+      line([[x-27,y-36],[x+25,y+4]],ink,12);
+      line([[x-27,y-36],[x+20,y]],tablet?white:'#ffbd32',6);
       hand(x,y);
     }
   }
 
   function drawMakorn(p, pose, t) {
+    if (!guide?.art.naturalWidth) return;
     const { job, walking, direction, age } = pose;
-    const size = wide ? 1.16 : 1.39;
+    const size = wide ? .42 : .47;
     const step = p.stride * direction;
-    const facing = walking ? (p.backwards ? -direction : direction) : (job === 1 || job === 3 ? -1 : 1);
+    const facing = walking ? (p.backwards ? -direction : direction) : 1;
     const change = !walking && age < .52 ? sin(PI*age/.52) : 0;
-    const bounce = walking ? 2.6*abs(sin(step)) : 1.1*sin(t*3);
+    const bounce = walking ? 7*abs(sin(step)) : 2.6*sin(t*3);
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.scale(facing*size, size);
-    dot(0,0,25,5,night?'#01142291':'#104b5f47');
-    ctx.translate(0,-change*5);
-    leg(-1,step,walking,job===1 || job===2);
-    leg(1,step,walking,job===1 || job===2);
+    dot(0,0,79,13,night?'#01142291':'#104b5f47');
+    ctx.translate(-127,-424-change*14);
+    ctx.imageSmoothingQuality = 'high';
+    trousers(job, walking, step);
     ctx.translate(0,-bounce);
+    const swing = 39*cos(step);
     if (walking) {
-      // The far arm swings behind the torso and opposite the near arm.
-      const swing = 17*cos(step);
-      limb([[11,-52],[12+swing*.65,-41],[15+swing,-36]],sleeves[job],9.5);
-      hand(15+swing,-36);
+      sleeve(job, [[173,197],[186+swing*.4,247],[177+swing,279]]);
+      hand(177+swing,288,1.4);
     }
     uniform(job);
-    arms(job,t,walking,step);
-    head(job,t,!walking);
+    if (walking) {
+      sleeve(job, [[83,194],[67-swing*.4,242],[81-swing,274]]);
+      hand(81-swing,285,1.4);
+    } else arms(job,t);
+    portrait(job,t,walking);
     if (change > 0) {
       ctx.globalAlpha = change;
-      for (const [x,y,r] of [[-39,-76,8],[41,-99,7],[-28,-116,5]]) {
+      for (const [x,y,r] of [[14,154,22],[245,95,19],[51,11,14]]) {
         ctx.save();
-        ctx.translate(x,y-10*age);
+        ctx.translate(x,y-26*age);
         ctx.scale(r*change,r*change);
         shape('M0-1Q0 0 1 0Q0 0 0 1Q0 0-1 0Q0 0 0-1','#ffe46b',white,.18);
         ctx.restore();
@@ -1375,7 +1415,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
   function walkingPath(road) {
     if (wide) {
       const pavement = route([-90,407], road, 34, true);
-      const stops = [.194, .352, .675, .796];
+      const stops = [.194, .359, .675, .796];
       return (part, fraction) => pavement(mix(stops[part], stops[part+1], fraction));
     }
     const ramp = [525, 704], landing = [941, 401];
@@ -1389,7 +1429,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false) {
     const reverse = (origin, curves) => curves.map(([x1,y1,x2,y2],i) =>
       [x2,y2,x1,y1,...(i ? curves[i-1].slice(-2) : origin)]).reverse();
     const lanes = [
-      route([337,816], [[461,818,498,746,...ramp], ...bridge, ...northBank], 0, true),
+      route([385,816], [[461,818,498,746,...ramp], ...bridge, ...northBank], 0, true),
       route([612,399], [[767,382,976,410,1163,377]], 0, true),
       route([1163,377], [[1060,372,998,379,...landing], ...reverse(ramp,bridge),
         [552,797,699,764,829,756], [946,734,967,706,1030,743]], 0, true),
@@ -1561,13 +1601,17 @@ function animateIsland(map, motion, signal, onArrival) {
     control.title = playing ? 'หยุดภาพเคลื่อนไหวในเมือง' : 'เล่นภาพเคลื่อนไหวในเมือง';
     control.setAttribute('aria-label', control.title);
   }
+  const guide = { art: new Image(), rig: guideRig.wave };
+  // A paused scene needs a redraw, too, when the shared artwork finishes loading.
+  guide.art.addEventListener('load', () => renderFrame(elapsed, tour.state), { once: true, signal });
+  guide.art.src = assets['guide-wave'];
   const panorama = matchMedia($('source', map).media);
   panorama.addEventListener('change', paint, { signal });
   function paint() {
     const wide = panorama.matches;
     canvas.width = wide ? 2640 : 1536;
     canvas.height = wide ? 576 : 1024;
-    renderFrame = islandScene(ctx, getComputedStyle(map).getPropertyValue('--sky').trim(), wide);
+    renderFrame = islandScene(ctx, getComputedStyle(map).getPropertyValue('--sky').trim(), wide, guide);
     renderFrame(elapsed, tour.state);
   }
   paint();
