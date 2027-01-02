@@ -29,12 +29,22 @@ const expertiseTopics = [
     projects: ['set-carbon', 'ghg-platform', 'report-uat'],
   },
   {
+    label: 'การพัฒนาเว็บไซต์',
+    key: 'frontend',
+    icon: 'grid-view',
+    heading: 'พัฒนาและเผยแพร่เว็บไซต์',
+    detail:
+      'ผมพัฒนาเว็บ Sustainable Chemistry ด้วย Next.js และ React ส่วนเว็บแฟ้มผลงานนี้ใช้ HTML วางโครงสร้าง ใช้ CSS จัดหน้าสำหรับคอมพิวเตอร์และมือถือ และใช้ JavaScript ทำระบบค้นหา ผมใช้ Codex ช่วยแก้โค้ดและทดสอบ ใช้ Node.js ตรวจข้อมูลและสร้างไฟล์ออฟไลน์ เก็บโค้ดบน GitHub และเผยแพร่ผ่าน GitHub Pages',
+    photo: ['sustainchem', 'diw-home'],
+    projects: ['sustainchem'],
+  },
+  {
     label: 'AI และระบบอัตโนมัติ',
     key: 'automation',
     icon: 'automation',
     heading: 'ลดงานซ้ำในการติดตามข้อมูล',
     detail:
-      'เครื่องมือ AI ที่ผมใช้มีทั้ง Claude และ ChatGPT ส่วนงานอัตโนมัติ ผมใช้ n8n, Make, AppSheet และ Python ช่วยรวบรวมข้อมูลและจัดการเอกสาร ตัวอย่างหนึ่งคือระบบที่แจ้งเตือนเมื่อมีรายการรับรองคาร์บอนฟุตพริ้นท์ใหม่และส่งออกข้อมูลเป็น Excel ได้ ส่วนเว็บแฟ้มผลงานนี้ใช้ Node.js ตรวจข้อมูลและสร้างไฟล์เว็บสำหรับเปิดแบบออฟไลน์',
+      'ผมใช้ Gemini, Claude และ ChatGPT เป็นผู้ช่วย AI ส่วนงานอัตโนมัติ ผมใช้ n8n, Make, AppSheet และ Python ช่วยรวบรวมข้อมูลและจัดการเอกสาร ตัวอย่างหนึ่งคือระบบที่แจ้งเตือนเมื่อมีรายการรับรองคาร์บอนฟุตพริ้นท์ใหม่และส่งออกข้อมูลเป็น Excel ได้',
     projects: ['p1', 'cases'],
   },
   {
