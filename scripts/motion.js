@@ -1167,6 +1167,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     cityLights(t);
   }
   function cityLights(t) {
+    const opacity = ctx.globalAlpha;
     for (const [x, y, cols, rows] of [
       [497, 214, 3, 2],
       [605, 199, 4, 6],
@@ -1181,7 +1182,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
           const n = sin(72 * i + 31 * j + x);
           if (n < 0.06) continue;
           ctx.save();
-          ctx.globalAlpha = 0.72 + 0.16 * cos((t * PI) / 3 + x + n * 24);
+          ctx.globalAlpha = opacity * (0.72 + 0.16 * cos((t * PI) / 3 + x + n * 24));
           ctx.fillStyle = n > 0.67 ? '#ffdb8f' : '#92e4e0';
           ctx.fillRect(x + i * 11, y + j * 11, 5, 6);
           ctx.restore();
@@ -1352,10 +1353,6 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
   // มุมด้านข้างใช้เส้นผม แว่น และสีเดียวกับตัวโบกมือ หันตามแนวทางเดิน
   // down คือส่วนของทิศเดินที่หันเข้าหาผู้ชม (-1 หันหลัง, +1 หันหน้า)
   function walkingHead(job, down, time, pitch) {
-    if (down > .74) {
-      portrait(job, time, true);
-      return;
-    }
     ctx.save();
     turn(127, 161, pitch);
     const hair = gradient(101, 8, 117, 142, '#343544', '#12131c', '#060914');
@@ -1399,18 +1396,19 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
   }
 
   // Draw from the hip down to the ankle. The ankle follows the shoe, not a pendulum.
-  function walkingLeg(job, foot, near, side, down, hipY) {
-    const hipX = 127 - side * down * 19;
+  function walkingLeg(job, foot, near, side, down, hipY, sway) {
+    const hipX = 127 + sway - side * down * 19;
     const ankleY = foot.y - 24, dx = foot.x - hipX, dy = ankleY - hipY;
     const reach = Math.max(1, hypot(dx,dy));
     const bend = Math.sqrt(Math.max(0, 66 * 66 - reach * reach / 4)) * near;
-    const kneeX = hipX + dx / 2 + bend * dy / reach;
+    const kneeX = hipX + dx / 2 + bend * dy / reach - side * down * foot.lift*.25;
     const kneeY = hipY + dy / 2 - bend * dx / reach;
     const leg = [[hipX,hipY],[kneeX,kneeY],[foot.x,ankleY]];
     line(leg, ink, 41);
     line(leg, side > 0 ? '#242b45' : '#15192c', 34);
     line([[hipX-8,hipY],[kneeX-8,kneeY],[foot.x-7,ankleY]],'#ffffff12',5);
 
+    if (down > .74) return forwardShoe(job,foot);
     ctx.save();
     ctx.translate(foot.x, foot.y);
     ctx.rotate(foot.roll);
@@ -1459,6 +1457,54 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     hand(wrist + 6*sin(swing+.42), end+9, 1.28-swing);
   }
 
+  // Looking down the path, the near hand comes forward and across the chest.
+  // Draw the trailing arm first so the jacket can hide its return swing.
+  function frontArm(job, side, reach) {
+    const forward = Math.max(0, reach);
+    const x = offset => 127 + side * offset;
+    const shoulder = [x(48 - 5*reach), 196 + 5*reach];
+    const elbow = [x(65 - 9*forward), 249 - 9*reach*reach];
+    const wrist = [x(59 - 31*forward + 6*reach), 293 - 35*forward - 13*reach*reach];
+    sleeve(job, [shoulder,elbow,wrist]);
+    ctx.save();
+    ctx.translate(wrist[0]-side*(2 + 8*forward),wrist[1]+8);
+    ctx.scale(side*(1+.18*reach),1+.18*reach);
+    hand(0,0,-1.55-.6*forward);
+    ctx.restore();
+  }
+
+  function facingViewer(job, time, swing, look, nod) {
+    const ahead = swing > 0 ? -1 : 1;
+    const reach = abs(swing);
+    frontArm(job, -ahead, -reach);
+    ctx.save();
+    turn(127, 267, -.047*swing);
+    uniform(job);
+    ctx.restore();
+    frontArm(job, ahead, reach);
+    ctx.translate(look*7, 0);
+    turn(127, 160, nod + look*.065);
+    portrait(job, time, true);
+  }
+
+  function forwardShoe(job, foot) {
+    const boot = job === role.safety || job === role.verifier;
+    const leather = boot ? '#985b37' : '#fffefa';
+    const sole = boot ? '#38354a' : '#e9f0f8';
+    const scale = 1 + .0028*foot.depth;
+    ctx.save();
+    ctx.translate(foot.x,foot.y);
+    ctx.scale(scale,scale);
+    ctx.rotate(foot.roll*.32);
+    shape('M-17-39H17Q26-22 25-5Q22 1 0 0Q-22 1-25-5Q-26-22-17-39Z',
+      gradient(0,-38,0,0,boot?'#4c2e29':'#8998b5',leather,leather));
+    shape('M-25-10Q0-5 25-10L25-3Q0 4-25-3Z',sole,ink,3);
+    line([[-10,-26],[10,-26]],boot?'#ffd493':'#7a8ba7',3);
+    line([[-12,-20],[12,-20]],boot?'#ffd493':'#7a8ba7',3);
+    ctx.restore();
+  }
+
+
   // Each contact is at a fixed point on the pavement. The other foot swings
   // from the previous footprint to the next, lifting the heel first.
   function walkCycle(at, distance, pose, t, size) {
@@ -1492,40 +1538,62 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       const prev = footprint(moving ? beat-1 : beat,leg);
       const next = moving ? footprint(beat+1,leg) : prev;
       const k = moving ? ease(f) : 0;
-      const lift = moving ? (22+10*near)*sin(PI*f)**2 : 0;
+      const lift = moving ? (24+10*near)*sin(PI*f)**2 : 0;
+      const depth = (mix(prev.y,next.y,k)-p.y)/size;
       return {
         x: 127 + facing*(mix(prev.x,next.x,k)-p.x)/size,
-        y: 424 + (mix(prev.y,next.y,k)-p.y)/size - lift,
+        depth, lift, y: 424 + depth - lift,
         roll: moving ? .32*near*sin(TAU*f) : 0,
       };
     }
+    // Weight passes over the planted leg, with the opposite shoulder leading.
+    // The pelvis sways around the fixed footprints, never dragging either shoe.
+    const step = PI*u;
     const weight = 2*PI*f;
-    const rise = 4 - 4*cos(weight);
+    const shift = -sin(step) * turnIn;
+    const sway = 9 * shift * down * facing;
+    const rise = (5 - 5*cos(weight-.28)) * turnIn;
     const hipY = 286 - rise;
-    const arm = -.67*cos(PI*u) * turnIn * facing;
+    const swing = -cos(step-.21)*turnIn;
+    const arm = .68 * swing * facing;
+    const nod = .026 * sin(weight-.86) + .028 * sin(2.6*t);
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.scale(size*facing,size);
-    dot(0,0,74,12,night?'#01142291':'#104b5f47');
+    dot(0,0,74-rise,12,night?'#01142291':'#104b5f47');
     ctx.translate(-127,-424);
     ctx.imageSmoothingQuality = 'high';
-    walkingLeg(pose.job,foot(-1),near,-1,down,hipY);
-    walkingLeg(pose.job,foot(1),near,1,down,hipY);
-    ctx.translate(0,-rise);
-    turn(127,286,.045*turnIn+.022*sin(weight));
-    if (down < .74) walkingArm(pose.job,-1,down,-arm);
-    if (down < -.74) walkingArm(pose.job,1,down,arm);
-    ctx.save();
-    ctx.translate(127,0);
-    ctx.scale(1-.25*near,1);
-    ctx.translate(-127,0);
-    walkingShirt(pose.job,down);
-    ctx.restore();
-    if (down >= .74) walkingArm(pose.job,-1,down,-arm);
-    if (down >= -.74) walkingArm(pose.job,1,down,arm);
-    walkingHead(pose.job,down,t,.045*down+.012*sin(weight));
+    const left = foot(-1), right = foot(1);
+    const front = down > .74;
+    const first = front && left.depth > right.depth ? 1 : -1;
+    for (const side of [first, -first]) {
+      walkingLeg(pose.job, side === -1 ? left : right, near, side, down, hipY, sway);
+    }
+    ctx.translate(sway,-rise);
+    if (front) {
+      // Keep the same hand, lapel and hair part when crossing the camera axis.
+      ctx.translate(127,0);
+      ctx.scale(facing,1);
+      ctx.translate(-127,0);
+      turn(127,286,.032*shift);
+      const lookAhead = heading(d + pose.direction * 32);
+      facingViewer(pose.job,t,swing,sin(lookAhead)*turnIn,nod);
+    } else {
+      turn(127,286,.06*near*turnIn + .024*sin(weight) - sway*.004);
+      walkingArm(pose.job,-1,down,-arm);
+      if (down < -.74) walkingArm(pose.job,1,down,arm);
+      ctx.save();
+      ctx.translate(127,0);
+      ctx.scale(1-.25*near,1);
+      ctx.translate(-127,0);
+      walkingShirt(pose.job,down);
+      ctx.restore();
+      if (down >= -.74) walkingArm(pose.job,1,down,arm);
+      walkingHead(pose.job,down,t,.045*down+nod-.055*sin(PI*pose.progress));
+    }
     ctx.restore();
   }
+
 
   function drawMakorn(p, pose, t, size) {
     const { job, age } = pose;
@@ -1606,6 +1674,8 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     walkLengths = { distance, position, step: size * 114 };
     return (pose, seconds) => {
       if (!pose || !guide?.art.naturalWidth) return;
+      const d = distance(pose.position);
+      breeze(pose, seconds, at(d), at(d + pose.direction*72));
       if (pose.walking && pose.steps) walkCycle(at,distance,pose,seconds,size);
       else drawMakorn(at(distance(pose.position)),pose,seconds,size);
     };
@@ -1625,6 +1695,135 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     at(...factory, wind, t);
     at(...factory, steam, t);
   }
+
+  // The four stops share one continuous sky. Paint behind the transparent
+  // skyline and let the outer edges fade into the page, including on mobile.
+  const backdrop = ctx.canvas?.parentElement?.querySelector('picture');
+  const daylight = ['#ffe1a4', '#a6e7f4', '#addef6', '#ffb377'];
+  const nightfall = ['#1c5a66', '#1b4c64', '#314974', '#574872'];
+  let skyStep = -1;
+  function skyLight(pose, t, street) {
+    const progress = pose?.position ?? 0;
+    const i = Math.min(2, Math.floor(progress));
+    const fraction = ease(progress-i);
+    const dusk = ease((progress-2)/.95);
+    const key = Math.round((i+fraction)*60);
+    if (backdrop && key !== skyStep) {
+      skyStep = key;
+      const colors = night ? nightfall : daylight;
+      const color = (a,b) => {
+        const channel = (hex, j) => parseInt(hex.slice(j,j+2),16);
+        const rgb = [1,3,5].map(j=>Math.round(mix(channel(a,j),channel(b,j),fraction)));
+        return 'rgb('+rgb.join(',')+')';
+      };
+      const hue = color(colors[i], colors[i+1]);
+      const skyBand = wide ? '55% 34% at 50% 34%' : '54% 24% at 50% 24%';
+      backdrop.style.background = 'radial-gradient(ellipse '+skyBand+','+hue+' 5%, transparent 100%)';
+    }
+    const x = wide ? 1418 : 903, y = wide ? 143 : 161;
+    const radius = wide ? 101 : 83;
+    ctx.save();
+    if (night) {
+      // A quiet arc of stars, clear of the moon and pins.
+      for(let n=0; n<16; n++) {
+        const px = wide ? 54 + (n*383)%2530 : 56 + (n*307)%1420;
+        const py = 25 + (n*67)%93;
+        const twinkle = .5+.5*sin(n*4 + TAU*t/6);
+        ctx.globalAlpha = .34+.60*twinkle;
+        dot(px,py,2.4,2.4,'#fffad6');
+        if(n%3 === 0) glint(px,py,4+twinkle*4);
+      }
+    } else {
+      const warmth = .5*(1-ease(progress)) + dusk;
+      const gold = ctx.createRadialGradient(x,y,0,x,y,radius+39);
+      gold.addColorStop(0,'#fff5a6');
+      gold.addColorStop(.65, 'rgb(255,'+Math.round(204-51*dusk)+','+Math.round(81+17*dusk)+')');
+      gold.addColorStop(1,'#ffd46800');
+      ctx.globalAlpha = .16 + warmth*.53;
+      dot(x,y,radius+39,radius+39,gold);
+      ctx.globalAlpha = .45 + warmth*.5;
+      for(let j=0;j<7;j++) {
+        const a = -2.8 + .41*j;
+        const point = r => [x+r*cos(a),y+r*sin(a)];
+        line([point(radius+11),point(radius+21+4*sin(TAU*t/6+j))],'#ffbd56',4);
+      }
+      if (dusk>0) {
+        ctx.globalAlpha = dusk;
+        for(const [sx,sy] of street) light(sx,sy,23,'#ffb442',.9);
+        ctx.globalAlpha = .86*dusk;
+        if(wide) at(543,0,cityLights,t);
+        else cityLights(t);
+      }
+    }
+    ctx.restore();
+  }
+
+  function glint(x,y,r) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(r,r);
+    shape('M0-1Q.08-.06 .74 0Q.08 .06 0 1Q-.08 .06-.74 0Q-.08-.06 0-1','#fffde6',null);
+    ctx.restore();
+  }
+
+  // Leaves drift on two crosswinds. Their paths stay fixed in the landscape.
+  function windLeaf(x,y,phase,amber) {
+    const a = phase*TAU;
+    ctx.save();
+    ctx.globalAlpha = ease(phase*5)*ease((1-phase)*5);
+    ctx.translate(x+235*phase+20*sin(a),y+118*phase+19*sin(2*a));
+    ctx.rotate(.3+.9*sin(2*a));
+    ctx.scale(1,.5+.5*abs(cos(a)));
+    const edge=amber?'#ba701a':'#187962';
+    shape('M-16 0Q-4-19 18-6Q12 15-16 0Z',amber?'#ffcc58':'#96d972',edge,2);
+    shape('M-21 3Q-6-2 7-3',null,edge,2);
+    ctx.restore();
+  }
+
+  function butterfly(x,y,t,dir) {
+    ctx.save();
+    ctx.translate(x,y);
+    if (night) {
+      light(0,0,31,'#fcf06a',.84);
+      dot(0,0,5,5,'#fffeac');
+    } else {
+      ctx.scale(dir,1);
+      ctx.rotate(-.18+.22*sin(t*5));
+      const flap = .13+.87*(.5+.5*cos(7*PI*t));
+      for(const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(side*(.55+.45*flap),.38+.62*flap);
+        shape('M0-1C4-22 30-25 20-6L14 1C25 16 4 18 0 3Z','#ffaf22','#6f4327',2.5);
+        shape('M3-4Q12-20 18-14Q15-6 3-4','#fff283',null);
+        dot(11,6,4,3,'#fffbd2');
+        ctx.restore();
+      }
+      dot(0,0,2.8,11,'#243945');
+      shape('M0-8Q-1-15-7-16M0-8Q2-15 7-16',null,'#243945',2);
+    }
+    ctx.restore();
+  }
+
+  function breeze(pose,t,p,ahead) {
+    const wind = wrap(t/8 + .16,1);
+    if (!night) {
+      windLeaf(wide?30:62,wide?183:585,wind,false);
+      windLeaf(wide?2115:897,wide?274:644,wrap(wind+.46,1),true);
+    }
+    if (!pose.walking || !pose.steps) return;
+    // The butterfly rises into view at the start and glides away near the stop.
+    const u = pose.progress;
+    const visibility = ease(Math.min(u,1-u)*8);
+    const arc = TAU*u;
+    const lead = (ahead.x - p.x)/72;
+    const x = p.x + lead*(108+22*sin(t*2.3)+22*cos(arc));
+    const y = p.y - (wide?151:175) - 116*(1-abs(lead)) - 24*sin(t*2.6) + 17*cos(arc) - (1-visibility)*60;
+    ctx.save();
+    ctx.globalAlpha = visibility;
+    butterfly(x,y,t,pose.direction);
+    ctx.restore();
+  }
+
 
   // Desktop panorama. The lane coordinates follow #highway in wavePanorama.svg.
   function riverfront() {
@@ -1646,6 +1845,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       const t = wrap(seconds, cycle);
       const phase = t / cycle;
       ctx.clearRect(0, 0, 2640, 576);
+      skyLight(pose,t,lamps);
       for (let i = 0; i < 44; i++) {
         const p = wrap(t / 3 + i * 0.081, 1);
         const x = 1080 + ((i * 139) % 465) + p * 20;
@@ -1678,6 +1878,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
   const render = wide ? riverfront() : (seconds, pose) => {
     const t = wrap(seconds, cycle);
     ctx.clearRect(0, 0, 1536, 1024);
+    skyLight(pose,t,lamps);
     water(t);
     traffic(t);
     lift(t);
