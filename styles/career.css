@@ -932,7 +932,7 @@
   font-size: 14px;
 }
 
-/* Keep both field scenes in frame, including the clipboard and meter. */
+/* Match the two portraits at the eyes, with the grip below the face. */
 .career-opening {
   display: grid;
   grid-template-columns: 55% minmax(0, 1fr);
@@ -942,9 +942,6 @@
   --split: 50%;
   --grip: 52px;
   grid-row: span 2;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 3 / 2;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -958,6 +955,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 0;
   pointer-events: none;
 }
 .career-disclosure {
@@ -1039,7 +1037,7 @@
   --edge: calc(var(--grip) / 2 + 5px);
   position: absolute;
   left: clamp(var(--edge), var(--split), 100% - var(--edge));
-  top: 57%;
+  top: 69%;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
@@ -1117,23 +1115,20 @@
   }
   .career-compare {
     grid-row: auto;
+    width: 100%;
+    aspect-ratio: 1.68;
   }
 }
 @media (max-width: 600px) {
   .career-compare {
     --grip: 42px;
     border-radius: 12px;
-  }
-  .career-disclosure {
-    padding: 2px 7px;
-  }
-  .career-disclosure span {
-    display: none;
+    aspect-ratio: 1.42;
   }
   .career-then,
   .career-now {
-    font-size: clamp(12px, 3.2vw, 13px);
-    padding: 3px 7px;
+    font-size: clamp(12px, 3.5vw, 13px);
+    padding: 4px clamp(6px, 7vw - 17px, 10px);
   }
   .career-then {
     opacity: clamp(0%, (var(--split) - 42%) * 16, 100%);
