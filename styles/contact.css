@@ -136,6 +136,15 @@ footer:has(#contact:not([hidden])) {
   width: 17px;
   height: 17px;
 }
+/* เผื่อพื้นที่ให้ตัวอักษรในฟองคำพูด LINE อ่านได้ชัด */
+.contact-social .i-line {
+  width: 21px;
+  height: 21px;
+}
+.contact-social .i-linkedin {
+  width: 16px;
+  height: 16px;
+}
 .contact-social b {
   font-weight: 500;
 }
