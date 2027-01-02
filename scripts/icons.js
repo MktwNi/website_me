@@ -21,8 +21,8 @@ const paths = {
   leaf: '<g stroke-width="1.8"><path d="M3 21Q4 19 5.5 17" fill="none" stroke="currentColor"/><path d="M5.5 17C3 9 10 3 20.5 3.5C21 14 15 20 5.5 17Z" fill="none" stroke="currentColor" class="m"/><path d="M5.5 17L15 8.5" fill="none" stroke="currentColor" class="m"/></g>',
   'clipboard-check':
     '<g stroke-width="1.8"><path d="M8.5 4.5h-2a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2" fill="none" stroke="currentColor"/><rect x="8.5" y="2.8" width="7" height="3.4" rx="1" fill="none" stroke="currentColor"/><path d="M8 13.5l2.5 2.5L16 10.5" fill="none" stroke="currentColor" class="m d" pathLength="1"/></g>',
-  forest:
-    '<g stroke-width="1.8"><path d="M2.5 18 4.5 11.5Q5 10.5 5.5 11.5L7.5 18Z" fill="none" stroke="currentColor"/><path d="M16 14.5C15.5 11 21 10.5 21 14Q22 17.5 18.5 18Q15.5 18 16 14.5Z" fill="none" stroke="currentColor"/><path d="M5 18V21" stroke="currentColor" fill="none"/><path d="M12 12V21" stroke="currentColor" fill="none"/><path d="M18.5 18V21" stroke="currentColor" fill="none"/><path d="M8.5 12C5.5 11 5.5 7 8.5 6C8 3 12 2 14 4.5C18 4 19 9 15.5 11.5Q12 14 8.5 12Z" fill="none" stroke="currentColor" class="m"/><path d="M12 14 9.5 11.5M12 12 14.5 9.5" fill="none" stroke="currentColor" class="m"/></g>',
+  seedling:
+    '<g stroke-width="1.8"><path d="M5 21Q12 18 19 21" fill="none" stroke="currentColor"/><path d="M12 19.5V10" fill="none" stroke="currentColor" class="m"/><path d="M12 13C6 14 3 11 3.5 6.5C8.5 6 12 8.5 12 13Z" fill="none" stroke="currentColor" class="m"/><path d="M12 10C12 5.5 15 3 20.5 3.5C21 8.5 17.5 11 12 10Z" fill="none" stroke="currentColor" class="m"/></g>',
   database:
     '<g stroke-width="1.8"><path d="M4 5.5v13c0 3.3 16 3.3 16 0v-13" fill="none" stroke="currentColor"/><path d="M4 10c0 3.3 16 3.3 16 0" stroke="currentColor" fill="none"/><path d="M4 14.5c0 3.3 16 3.3 16 0" stroke="currentColor" fill="none"/><ellipse rx="8" ry="2.5" cx="12" cy="5.5" fill="none" stroke="currentColor" class="m"/></g>',
   'shield-check':

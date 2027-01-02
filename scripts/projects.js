@@ -231,7 +231,7 @@ function projectCluster(rows, heading = '', base = '#projects', group = null) {
 const consultingTypes = [
   { code: 'CFO', name: 'คาร์บอนฟุตพริ้นท์ขององค์กร', symbol: 'briefcase' },
   { code: 'CFP', name: 'คาร์บอนฟุตพริ้นท์ของผลิตภัณฑ์', symbol: 'grid-view' },
-  { code: 'T-VER', name: 'โครงการลดก๊าซเรือนกระจกภาคสมัครใจ', symbol: 'leaf' },
+  { code: 'T-VER', name: 'โครงการลดก๊าซเรือนกระจกภาคสมัครใจ', symbol: 'seedling' },
 ];
 // กำหนดขอบเขตใน data/projects.js เมื่อโครงการเดียวครอบคลุมหลายประเภท
 function consultingScopes(project) {
@@ -241,6 +241,38 @@ function consultingScopes(project) {
 }
 function consultingProjects(rows, code) {
   return rows.filter((r) => consultingScopes(r).includes(code));
+}
+// ภาพประกอบหมวด T-VER ระหว่างที่ยังไม่มีตัวเลขงานที่ปรึกษา
+function cleanEnergyScene() {
+  const turbine = (x, y, size, angle) => `
+    <g transform="translate(${x} ${y}) scale(${size})" stroke="var(--energy-line)" stroke-width="1.8">
+      <path d="M-1.2 0h2.4L3 41h-6Z" fill="#fcfffc"/>
+      <g transform="rotate(${angle})" fill="#fcfffc">
+        ${[0, 120, 240].map(turn =>
+          `<path transform="rotate(${turn})" d="M0 0-1.8-7Q-2.5-10 .5-24L2.4-9Z"/>`
+        ).join('')}
+      </g>
+      <circle r="3.1" fill="#ffca56"/>
+    </g>`;
+  return `<svg class="consult-energy" viewBox="0 0 196 76" fill="none"
+    aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="65" cy="29" r="17" fill="#ffda78"/>
+    <path d="M13 32h7a6 6 0 0 1 6-5 10 10 0 0 1 19 0 6 6 0 0 1 6 5h7m5 0h4" stroke="var(--energy-sky)" stroke-width="2"/>
+    <path d="M85 10q4 0 6 3 2-3 6-3m-21 8q3 0 5 2 2-2 5-2" stroke="var(--energy-line)" stroke-width="1.7"/>
+    <path d="M17 64Q45 37 83 46C129 59 142 29 178 55L189 68H9Z" fill="var(--energy-hill)"/>
+    ${turbine(152, 34, 0.72, 8)}
+    <path d="M7 68Q39 52 71 56Q96 59 121 51T190 68" fill="var(--energy-field)"/>
+    ${turbine(113, 27, 1, -19)}
+    <g stroke="var(--energy-line)" stroke-width="2">
+      <path fill="var(--energy-tree)" d="M176 61c-12 0-8-23 0-23s12 23 0 23Z"/>
+      <path d="M176 68V50m0 7 4-4m-4 1-3-3"/>
+      <path d="M12 68a6 6 0 0 1 6-6 8 8 0 0 1 16 1 5 5 0 0 1 5 5m97 0a5 5 0 0 1 5-5 8 8 0 0 1 16-1 6 6 0 0 1 6 6" fill="var(--energy-tree)"/>
+      <path d="M49 68V56h5v12m23 0V56h5v12" fill="#fcfffc"/>
+      <path d="M36 59 44 37H87L95 59Z" fill="#168b92"/>
+      <path d="M41 48h49M58 38l-2.5 20M73 38l2.5 20" stroke="#e1fcf8" stroke-width="1.65"/>
+      <path d="M3 68h190m-158 5h15m6 0h4m59 0h26"/>
+    </g>
+  </svg>`;
 }
 function consultingSummary(group, selected) {
   const panels = consultingTypes
@@ -270,7 +302,7 @@ function consultingSummary(group, selected) {
       <div class="consult-heading"><h2>${icon(symbol, 21)}${code}</h2>${open}</div>
       <p>${name}</p>
       ${total ? `<div class="consult-total">${total}</div>` : ''}
-      ${code === 'T-VER' && !total ? `<div class="consult-forest" aria-hidden="true">${icon('forest', 80)}</div>` : ''}
+      ${code === 'T-VER' && !total ? cleanEnergyScene() : ''}
       ${rows ? `<div class="consult-details" id="${id}" hidden><ul>${rows}</ul></div>` : ''}
     </section>`;
     })
