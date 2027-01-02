@@ -388,44 +388,34 @@ function home() {
 }
 // แต่ละรายการระบุชื่อ ไอคอน รหัสตัวอย่างงานหรือหัวข้อในประวัติ และคำอธิบาย
 const skillRows = [
-  { title: 'เครื่องมือที่ใช้', items: [
-    ['Claude', 'claude', 'automation', 'ดูเครื่องมือ AI และระบบอัตโนมัติที่ใช้'],
-    ['PowerPoint', 'powerpoint', 'presentation', 'ทำสไลด์สำหรับการอบรมด้วย Microsoft PowerPoint (PPTX)'],
-    ['ChatGPT', 'chat', 'cert-ai-research', 'อบรมการประยุกต์ใช้ ChatGPT ในงานวิจัย'],
-    ['Excel', 'excel', 'p1', 'ส่งออกข้อมูลทะเบียนคาร์บอนเป็นรายงาน Excel'],
-    ['Power BI', 'bi', 'tourism', 'สร้างแดชบอร์ดคาร์บอนด้วย Power BI'],
-    ['SQL', 'sql', 'cert-datarockie', 'ดึงข้อมูลจากฐานข้อมูลด้วย SQL ในหลักสูตร DataRockie'],
-    ['Python', 'python', 'r7', 'เขียนโปรแกรมวิเคราะห์ข้อมูลด้วย Python'],
-    ['R', 'r', 'cert-datarockie', 'วิเคราะห์ข้อมูลด้วย R ในหลักสูตร DataRockie'],
-    ['Looker Studio', 'looker', 'cert-datarockie', 'ฝึกสร้างแดชบอร์ดด้วย Looker Studio'],
-    ['Tableau', 'tableau', 'cert-datarockie', 'ฝึกนำเสนอข้อมูลด้วย Tableau Public'],
-    ['Node.js', 'node', 'automation', 'สร้างและตรวจไฟล์ของเว็บแฟ้มผลงานด้วย Node.js'],
-    ['Next.js', 'next', 'sustainchem', 'พัฒนาเว็บไซต์ Sustainable Chemistry ด้วย Next.js'],
-    ['React', 'react', 'sustainchem', 'พัฒนาหน้าสถิติด้วย React'],
-    ['Recharts', 'charts', 'sustainchem', 'วางกราฟ Recharts คู่กับตารางสถิติรายปี'],
-    ['n8n', 'n8n', 'automation', 'ใช้ n8n ช่วยรวบรวมข้อมูลและจัดการเอกสาร'],
-    ['Make', 'make', 'automation', 'เชื่อมขั้นตอนงานอัตโนมัติด้วย Make'],
-    ['AppSheet', 'appsheet', 'automation', 'ใช้ AppSheet ช่วยจัดการข้อมูลและเอกสาร'],
-    ['Discord', 'discord', 'p1', 'แจ้งเตือนเมื่อมีรายการรับรองใหม่ผ่าน Discord'],
-  ] },
-  { title: 'ทักษะที่นำไปใช้', items: [
-    ['วิเคราะห์ข้อมูล', 'analysis', 'tourism', 'เปรียบเทียบการปล่อยก๊าซรายปีและแยกตามกิจกรรม'],
-    ['ประเมินความเสี่ยง', 'safety', 'cert-safety-jsa', 'วิเคราะห์อันตรายในแต่ละขั้นตอนของงาน'],
-    ['ออกแบบสื่อฝึกอบรม', 'training', 'p7', 'จำลองสถานการณ์ให้ผู้เรียนฝึกความปลอดภัย'],
-    ['เขียนคำสั่ง AI', 'prompt', 'ibm', 'ออกแบบคำสั่งสำหรับ Generative AI'],
-    ['วิเคราะห์ความต้องการ', 'business', 'r12', 'วิเคราะห์ความต้องการทางธุรกิจ'],
-    ['ออกแบบระบบ', 'erp', 'erp', 'ออกแบบโมดูลคาร์บอนในระบบ ERP'],
-    ['ทดสอบระบบ', 'uat', 'report-uat', 'ทดสอบการทำงานของระบบก่อนเปิดใช้งาน'],
-    ['สร้างระบบอัตโนมัติ', 'ai', 'automation', 'เชื่อมการรวบรวมข้อมูลกับการแจ้งเตือนและออกรายงาน'],
-    ['ทวนสอบคาร์บอนองค์กร', 'cfo', 'p3', 'ตรวจข้อมูลและหลักฐานการปล่อยก๊าซเรือนกระจกขององค์กร'],
-    ['ประเมินคาร์บอนผลิตภัณฑ์', 'cfp', 'p4', 'ประเมินคาร์บอนฟุตพริ้นท์ของผลิตภัณฑ์'],
-    ['ตรวจสอบโครงการลดก๊าซ', 'tver', 'solar-roof', 'ตรวจสอบความใช้ได้ของโครงการลดก๊าซเรือนกระจก'],
-    ['ประเมินวัฏจักรชีวิต', 'lca', 'r14', 'ประเมินวัฏจักรชีวิตของผลิตภัณฑ์'],
-    ['สื่อสารเรื่องสุขภาพ', 'outreach', 'r5', 'ทำสื่อสุขภาพสำหรับผู้สูงอายุ'],
-    ['จัดเวิร์กช็อป', 'workshop', 'sa-kaeo', 'ฝึกผู้ประกอบการประเมินคาร์บอนฟุตพริ้นท์'],
-    ['ออกแบบบทเรียน', 'lesson', 'tver', 'จัดทำบทเรียนเรื่องโครงการลดก๊าซเรือนกระจก'],
-    ['ตรวจติดตามภายใน', 'iso', 'r22', 'อบรมผู้ตรวจติดตามภายในตามมาตรฐาน ISO/IEC 17029 และ ISO 14065'],
-  ] },
+  {
+    title: 'AI ข้อมูล และงานนำเสนอ',
+    items: [
+      ['Claude', 'claude', 'automation', 'ดูเครื่องมือ AI และระบบอัตโนมัติที่ใช้'],
+      ['PowerPoint', 'powerpoint', 'presentation', 'ทำสไลด์สำหรับการอบรมด้วย Microsoft PowerPoint (PPTX)'],
+      ['ChatGPT', 'chat', 'cert-ai-research', 'อบรมการประยุกต์ใช้ ChatGPT ในงานวิจัย'],
+      ['Excel', 'excel', 'p1', 'ส่งออกข้อมูลทะเบียนคาร์บอนเป็นรายงาน Excel'],
+      ['Power BI', 'bi', 'tourism', 'สร้างแดชบอร์ดคาร์บอนด้วย Power BI'],
+      ['SQL', 'sql', 'cert-datarockie', 'ดึงข้อมูลจากฐานข้อมูลด้วย SQL ในหลักสูตร DataRockie'],
+      ['R', 'r', 'cert-datarockie', 'วิเคราะห์ข้อมูลด้วย R ในหลักสูตร DataRockie'],
+      ['Looker Studio', 'looker', 'cert-datarockie', 'ฝึกสร้างแดชบอร์ดด้วย Looker Studio'],
+      ['Tableau', 'tableau', 'cert-datarockie', 'ฝึกนำเสนอข้อมูลด้วย Tableau Public'],
+    ],
+  },
+  {
+    title: 'โค้ดและระบบอัตโนมัติ',
+    items: [
+      ['Python', 'python', 'r7', 'เขียนโปรแกรมวิเคราะห์ข้อมูลด้วย Python'],
+      ['React', 'react', 'sustainchem', 'พัฒนาหน้าสถิติด้วย React'],
+      ['Next.js', 'next', 'sustainchem', 'พัฒนาเว็บไซต์ Sustainable Chemistry ด้วย Next.js'],
+      ['Node.js', 'node', 'automation', 'สร้างและตรวจไฟล์ของเว็บแฟ้มผลงานด้วย Node.js'],
+      ['Recharts', 'charts', 'sustainchem', 'วางกราฟ Recharts คู่กับตารางสถิติรายปี'],
+      ['n8n', 'n8n', 'automation', 'ใช้ n8n ช่วยรวบรวมข้อมูลและจัดการเอกสาร'],
+      ['Make', 'make', 'automation', 'เชื่อมขั้นตอนงานอัตโนมัติด้วย Make'],
+      ['AppSheet', 'appsheet', 'automation', 'ใช้ AppSheet ช่วยจัดการข้อมูลและเอกสาร'],
+      ['Discord', 'discord', 'p1', 'แจ้งเตือนเมื่อมีรายการรับรองใหม่ผ่าน Discord'],
+    ],
+  },
 ];
 
 function linkedTopics() {
@@ -444,9 +434,6 @@ function skillRibbon() {
 
   function logo(key) {
     if (skillWordmarks[key]) return skillWordmarks[key];
-    // ภาพ อบก. ประกอบลิงก์ไปยังผลงานในแต่ละหัวข้อ
-    // https://thaicarbonlabel.tgo.or.th/assets/img/logos/ (organization, products, netzero)
-    // https://www.tgo.or.th/2023/assets/website/images/logo-t-ver-91ef1bf2.png
     const src = assets['skill-' + key] || skillBrands[key];
     return src
       ? `<img class="skill-mark" src="${e(src)}" alt="">`
@@ -456,7 +443,7 @@ function skillRibbon() {
   function link([label, key, id, detail], repeat) {
     const mark = logo(key);
     return `<a class="mark-${key}" href="${e(targets.get(id))}" title="${e(detail)}" aria-label="${e(label)} — ${e(detail)}"${repeat ? ' tabindex="-1"' : ''}>
-      ${mark}<span lang="${/[ก-๙]/.test(label) ? 'th' : 'en'}">${e(label)}</span>
+      ${mark}<span lang="en">${e(label)}</span>
     </a>`;
   }
 
@@ -471,9 +458,9 @@ function skillRibbon() {
         </div>
       </div>
     </div>`).join('');
-  return `<section class="skill-ribbon${scroll ? ' can-scroll' : ''}" aria-label="ทักษะและเครื่องมือ">
+  return `<section class="skill-ribbon${scroll ? ' can-scroll' : ''}" aria-label="โปรแกรมและเครื่องมือที่ใช้">
     ${scroll ? `<button class="skill-toggle" type="button" data-action="skill-motion" aria-controls="skill-links"
-      aria-expanded="false" title="หยุดและดูเครื่องมือกับทักษะทั้งหมด" aria-label="หยุดและดูเครื่องมือกับทักษะทั้งหมด"></button>` : ''}
+      aria-expanded="false" title="หยุดและดูเครื่องมือทั้งหมด" aria-label="หยุดและดูเครื่องมือทั้งหมด"></button>` : ''}
     <div class="skill-window" id="skill-links">${tracks}</div>
   </section>`;
 }
@@ -1430,7 +1417,7 @@ document.addEventListener('click', (event) => {
     case 'skill-motion': {
       const expanded = el.closest('.skill-ribbon').classList.toggle('is-open');
       el.setAttribute('aria-expanded', String(expanded));
-      el.title = expanded ? 'เลื่อนเครื่องมือและทักษะต่อ' : 'หยุดและดูเครื่องมือกับทักษะทั้งหมด';
+      el.title = expanded ? 'เลื่อนรายการเครื่องมือต่อ' : 'หยุดและดูเครื่องมือทั้งหมด';
       el.setAttribute('aria-label', el.title);
       break;
     }

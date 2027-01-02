@@ -3464,7 +3464,7 @@ fieldset small {
 
 /* Skill logos. Grid by default for keyboards, reduced motion and print. */
 .skill-ribbon {
-  --cfo: #136b69;
+  --tool-accent: #136b69;
   --mark-size: clamp(22px, 2.05vw, 29px);
   width: min(1160px, 100% - 2 * var(--pad));
   margin: 6px auto 0;
@@ -3472,32 +3472,19 @@ fieldset small {
   position: relative;
 }
 [data-theme='dark'] .skill-ribbon {
-  --cfo: #70ded2;
+  --tool-accent: #70ded2;
 }
-.skill-band + .skill-band { margin-top: 10px }
+.skill-window {
+  display: grid;
+  gap: 16px 32px;
+}
+.skill-band { min-width: 0 }
 .skill-band h3 {
   margin: 0 0 6px;
   padding-block: 8px;
   font: 500 1.1rem/1.5 var(--typeface);
-  color: var(--cfo);
+  color: var(--tool-accent);
   border-bottom: 1px solid var(--line);
-}
-.skill-band .skill-set a:has([lang="th"]) {
-  font-family: var(--typeface);
-  font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: normal;
-  gap: .45em;
-}
-.skill-band + .skill-band .skill-set {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (min-width: 1021px) {
-  .skill-band + .skill-band .skill-set { grid-template-columns: repeat(4, minmax(0, 1fr)) }
-  .skill-band + .skill-band .skill-set a { font-size: clamp(16px, 1.45vw, 19px) }
-}
-@media (max-width: 480px) {
-  .skill-band + .skill-band .skill-set { grid-template-columns: 1fr; row-gap: 0 }
 }
 .skill-set {
   display: grid;
@@ -3537,20 +3524,6 @@ fieldset small {
   --wordmark-health: #59d9c1;
   color: #edf6ff;
 }
-/* ใช้ไฟล์ต้นฉบับของ อบก. เว้นพื้นที่ตามขอบโปร่งใสของแต่ละภาพ */
-.skill-set :is(.mark-cfo, .mark-cfp, .mark-tver, .mark-less) { gap: .24em; letter-spacing: -.025em }
-.skill-set .mark-cfo img { width: 2.4em; height: 1.65em; object-fit: cover }
-.skill-set .mark-cfp img { width: 1.8em; height: 1.8em }
-.skill-set .mark-tver img { width: 1.65em; height: 1.65em }
-.skill-set .mark-less img { width: 1.84em; height: 1.86em; border-radius: .2em }
-.skill-set .mark-net img { width: 4em; height: 2.2em; object-fit: cover }
-[data-theme='dark'] .skill-set .mark-tver img { background: white; border-radius: 50% }
-[data-theme='dark'] .skill-set :is(.mark-cfo, .mark-net, .mark-less) img {
-  background: white;
-  border-radius: .32em;
-  box-shadow: 0 0 0 .07em white;
-}
-
 /* ใช้โลโก้ ChatGPT ทั้งชุดตามธีม โดยเก็บพื้นที่ว่างรอบภาพไว้ */
 .skill-mark.skill-chatgpt { width: 6.52em; max-width: 100%; height: 2em }
 .skill-chatgpt img { width: 100%; height: 100%; object-fit: contain; display: block }
@@ -3559,7 +3532,7 @@ fieldset small {
 [data-theme='dark'] .skill-chatgpt img:last-child { display: block }
 
 /* ชื่ออยู่ในภาพแล้ว เก็บข้อความไว้สำหรับค้นหาและอ่านออกเสียง */
-.skill-wordmark + span, .skill-set :is(.mark-net, .mark-chat) span {
+.skill-wordmark + span, .skill-set .mark-chat span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -3568,9 +3541,7 @@ fieldset small {
   clip-path: inset(50%);
 }
 
-.skill-set .mark-uat { font-family: 'Arial Black', Kanit, sans-serif; font-weight: 900 }
 .skill-set .mark-charts { color: var(--blue) }
-.skill-set :is(.mark-iso, .mark-lca, .mark-scope) { color: var(--cfo) }
 .skill-set .mark-sql { color: #1369a4 }
 .skill-set .mark-node { color: #347335 }
 .skill-set .mark-n8n { color: #b42a52 }
@@ -3582,20 +3553,16 @@ fieldset small {
 [data-theme='dark'] .skill-set .mark-make { color: #d9aaff }
 [data-theme='dark'] .skill-set .mark-n8n { color: #ffa7bf }
 @media (min-width: 1021px) {
-  .skill-set { grid-template-columns: repeat(6, minmax(0, 1fr)) }
-  .skill-set a { font-size: clamp(16px, 1.48vw, 21px) }
+  .skill-window { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .skill-set a { font-size: clamp(16px, 1.45vw, 19px) }
 }
 .skill-set .mark-bi { color: #292b31 }
 .skill-set .mark-excel { color: #166849 }
-.skill-set .mark-uat { color: #344982 }
-.skill-set .mark-data { color: var(--cfo) }
-.skill-set :is(.mark-safety, .mark-data) { font-family: 'Trebuchet MS', sans-serif }
 [data-theme='dark'] .skill-set .mark-bi { color: #f8fafc }
 [data-theme='dark'] .skill-set .mark-excel { color: #79dfa7 }
-[data-theme='dark'] .skill-set .mark-uat { color: #a7befc }
 @media (max-width: 760px) {
-  .skill-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .skill-set a { font-size: clamp(15px, 4.25vw, 21px); min-height: 48px }
+  .skill-set { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px }
+  .skill-set a { font-size: clamp(14px, 4.25vw, 21px); min-height: 48px }
 }
 @keyframes skills-scroll { to { transform: translateX(-50%) } }
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -3625,6 +3592,10 @@ fieldset small {
     border-right: 0;
   }
   .skill-ribbon.is-open .skill-toggle { top: 20px }
+  .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-window {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-band h3 { display: none }
   .can-scroll:not(.is-open, :has(a:focus-visible)) .skill-lane {
     overflow: clip;
