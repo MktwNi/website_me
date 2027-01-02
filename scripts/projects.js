@@ -124,6 +124,25 @@ function verificationFacts(r) {
   </dl>`
     : '';
 }
+// ขั้นตอนที่เจ้าของผลงานลงมือทำ แยกจาก workflow ที่อธิบายการใช้งานระบบ
+function projectMethod(project) {
+  const question = project.challenge?.trim();
+  const steps = (project.method || '').split('\n').map(line => line.trim()).filter(Boolean);
+  if (!question && !steps.length) return '';
+  const items = steps.map((line, index) => {
+    const split = line.indexOf('|');
+    const title = split < 0 ? line : line.slice(0, split).trim();
+    const detail = split < 0 ? '' : line.slice(split + 1).trim();
+    return `<li><span aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+      <div><strong>${e(title)}</strong>${detail ? `<p>${e(detail)}</p>` : ''}</div></li>`;
+  });
+  return `<section class="project-method" aria-label="โจทย์และวิธีทำงาน">
+    ${question ? `<h2>โจทย์ของงาน</h2><p>${e(question)}</p>` : ''}
+    ${steps.length ? `<h2>สิ่งที่ผมลงมือทำ</h2><ol role="list">${items.join('')}</ol>` : ''}
+  </section>`;
+}
+
+
 // แสดงเฉพาะข้อมูลที่กรอกไว้ ผลที่เกิดขึ้นจริงแยกจากวิธีที่ผู้อ่านนำไปใช้ได้
 function projectOutcomes(project) {
   if (project.kind !== 'projects') return '';
@@ -131,8 +150,9 @@ function projectOutcomes(project) {
     ['ผลลัพธ์', 'clipboard-check', project.outcome],
     ['ประโยชน์', 'leaf', project.benefit],
   ].filter(([, , text]) => text?.trim());
-  if (!rows.length) return '';
-  return `<dl class="project-outcomes" aria-label="ผลลัพธ์และประโยชน์">
+  const method = projectMethod(project);
+  if (!rows.length) return method;
+  return `${method}<dl class="project-outcomes" aria-label="ผลลัพธ์และประโยชน์">
     ${rows
       .map(
         ([title, glyph, text]) => `<div>

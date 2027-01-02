@@ -2126,3 +2126,100 @@ footer [data-action='photo-sources']:hover {
   aspect-ratio: auto;
   background: white;
 }
+
+/* ขั้นตอนในหน้าผลงาน ใช้ความกว้างของเนื้อหา ไม่ผูกกับจอ */
+.project-method {
+  container-type: inline-size;
+  margin: 1.55rem 0 1.5rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.project-method > h2 {
+  margin: 0 0 .4rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--blue);
+}
+.project-method > p {
+  margin: 0 0 1.4rem;
+  max-width: 78ch;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.project-method > ol {
+  --step-gap: 1.45rem;
+  --dot: 2rem;
+  --step-rule: color-mix(in srgb, var(--blue) 24%, transparent);
+  list-style: none;
+  padding: 0;
+  margin: .85rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--step-gap) 0;
+}
+section.project-method > ol > li {
+  display: grid;
+  position: relative;
+  border: 0;
+  align-content: start;
+  gap: .7rem;
+  margin: 0;
+  padding: 0 var(--step-gap) 0 0;
+  break-inside: avoid;
+}
+section.project-method > ol > li:nth-child(3n), section.project-method > ol > li:last-child { padding-right: 0; }
+section.project-method > ol > li > span {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--tint);
+}
+section.project-method > ol > li:not(:last-child, :nth-child(3n))::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--dot) / 2);
+  left: calc(var(--dot) + .45rem);
+  right: .45rem;
+  border-top: 1px solid var(--step-rule);
+}
+.project-method strong {
+  display: block;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+section.project-method > ol > li p {
+  margin: .3rem 0 0;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+@container (max-width: 41rem) {
+  .project-method > ol { grid-template-columns: 1fr; --step-gap: 1rem; }
+  section.project-method > ol > li { grid-template-columns: var(--dot) minmax(0, 1fr); gap: .85rem; padding-right: 0; }
+  .project-method strong { padding-top: .16rem; }
+  section.project-method > ol > li p { font-size: .975rem; margin-top: .14rem; }
+  section.project-method > ol > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--dot) / 2);
+    top: calc(var(--dot) + .25rem);
+    right: auto;
+    bottom: calc(.25rem - var(--step-gap));
+    border-left: 1px solid var(--step-rule);
+    border-top: 0;
+  }
+}
+@media print {
+  .sector-page .project-method { display: none; }
+  .project-method { break-inside: avoid; }
+}

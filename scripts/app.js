@@ -1050,6 +1050,8 @@ function search() {
         r.tag,
         r.issuer,
         r.summary,
+        r.challenge,
+        r.method,
         r.outcome,
         r.benefit,
         r.date,
