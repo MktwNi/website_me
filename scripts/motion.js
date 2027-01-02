@@ -80,7 +80,8 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       });
       if (lane < 0) samples.reverse();
     }
-    const projection = walking ? 1 : slope;
+    // Perspective shortens steps up and down the ramps.
+    const projection = walking ? .58 : slope;
     const distance = [0],
       time = [0];
     for (let j = 1; j < samples.length; j++) {
@@ -1247,10 +1248,7 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     ctx.restore();
   }
 
-  // ขณะยืนใช้กางเกงกับรองเท้าจากต้นฉบับ ขณะเดินงอเข่าเฉพาะขาที่กำลังก้าว
-  function trousers(job, walking, phase) {
-    const left = 'M77 278H127V360L125 432H50V355L80 328Z';
-    const right = 'M127 278H174L172 336L210 354V432H125L127 360Z';
+  function trousers(job) {
     const shoe = (side) => {
       if (job !== 1 && job !== 2) return;
       ctx.save();
@@ -1263,33 +1261,9 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       line([[12,10],[23,10]],'#ffda92',3);
       ctx.restore();
     };
-    if (!walking) {
-      layer('M77 278H174L172 336L210 354V432H50V355L80 328Z');
-      shoe(-1);
-      shoe(1);
-      return;
-    }
-    for (const [hip, mask, angle] of [[151, right, phase + PI], [104, left, phase]]) {
-      const lift = Math.max(0, -sin(angle));
-      const swing = -.34 * cos(angle) - .37 * lift;
-      ctx.save();
-      // Keep the supporting shoe on the pavement as the hips shift.
-      ctx.translate(0, (1 - cos(swing)) * 131 - 10 * lift);
-      turn(hip, 285, swing);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 260, 210, 102);
-      ctx.clip();
-      layer(mask);
-      ctx.restore();
-      turn(hip, 352, .82 * lift);
-      ctx.beginPath();
-      ctx.rect(0, 342, 210, 90);
-      ctx.clip();
-      layer(mask);
-      shoe(hip === 104 ? -1 : 1);
-      ctx.restore();
-    }
+    layer('M77 278H174L172 336L210 354V432H50V355L80 328Z');
+    shoe(-1);
+    shoe(1);
   }
   function uniform(job) {
     if (job === 3) {
@@ -1370,33 +1344,198 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     }
   }
 
-  function drawMakorn(p, pose, t) {
-    if (!guide?.art.naturalWidth) return;
-    const { job, walking, direction, age } = pose;
-    const size = wide ? .42 : .47;
-    const step = p.stride * direction;
-    const facing = walking ? (p.backwards ? -direction : direction) : 1;
-    const change = !walking && age < .52 ? sin(PI*age/.52) : 0;
-    const bounce = walking ? 7*abs(sin(step)) : 2.6*sin(t*3);
+  // มุมด้านข้างใช้เส้นผม แว่น และสีเดียวกับตัวโบกมือ หันตามแนวทางเดิน
+  // down คือส่วนของทิศเดินที่หันเข้าหาผู้ชม (-1 หันหลัง, +1 หันหน้า)
+  function walkingHead(job, down, time, pitch) {
+    if (down > .74) {
+      portrait(job, time, true);
+      return;
+    }
+    ctx.save();
+    turn(127, 161, pitch);
+    const hair = gradient(101, 8, 117, 142, '#343544', '#12131c', '#060914');
+    const skin = gradient(118, 51, 122, 174, '#dc8a58', '#ffcd96', '#ffcf9b', '#ee986c');
+    if (down < -.76) {
+      shape('M60 114C36 62 60 9 121 6C191 1 212 70 185 116L168 144Q126 169 80 142Z', hair);
+      shape('M62 91Q38 91 56 125Q62 133 75 132M185 87Q211 87 196 119Q190 130 181 130',skin,ink,3);
+      shape('M76 112Q87 143 103 146L106 137Q118 150 156 142Q161 137 176 116L165 150Q124 162 88 151Z','#090b16',null);
+      shape('M63 69Q68 18 122 19Q83 27 63 69M93 25Q165 4 183 64Q152 20 93 25','#484959',null);
+    } else {
+      // Profile: the ear and the temple of the glasses sit behind the near eye.
+      shape('M60 111Q34 53 69 29Q93 3 124 6Q186 1 198 64L184 107L109 151L80 139Z',hair);
+      shape('M107 151L99 95L120 39L184 56Q195 67 191 98L202 111Q204 116 192 119Q189 160 152 164Q126 166 107 151Z',skin,'#361e23',3.7);
+      shape('M56 93Q44 36 91 21Q132-14 178 25Q197 38 199 74Q177 69 159 52L165 63Q149 58 139 44Q143 56 148 61L134 53Q124 71 125 113L111 114L95 141L82 138L85 143Q60 128 56 93Z',hair,ink,3.5);
+      shape('M64 79Q65 37 110 26Q91 34 83 54L91 47Q82 58 81 68L79 61ZM96 22Q143 0 180 39L157 26L163 34Q137 17 96 22','#444553',null);
+      shape('M74 109Q77 122 90 127L90 115Q96 129 104 129L94 146Z','#0d101a',null);
+      const look = 10 * down;
+      ctx.save();
+      ctx.translate(-look, 0);
+      shape('M145 84Q160 72 177 81Q158 79 145 88Z','#1a1520',ink,1.4);
+      shape('M148 104Q160 91 174 102Q164 113 148 104Z','#fff9eb','#472121',2.1);
+      if (wrap(time,3.5) > 3.36) {
+        dot(160,103,15,7,'#ffcb94');
+        shape('M149 103Q160 111 174 102',null,'#472121',3);
+      } else {
+        dot(165,102,6.6,7.2,'#23191a');
+        dot(167,99,2,2,white);
+      }
+      shape('M138 96Q145 87 178 91Q186 94 179 112Q174 121 151 117Q137 114 138 96Z', '#fcffff12',ink,3.6);
+      shape('M180 98Q193 91 197 98L195 105',null,ink,3.2);
+      line([[140,99],[103,105]],ink,4);
+      dot(145,124,11,4,'#e779583c');
+      ctx.restore();
+      shape('M115 111Q106 88 93 103Q84 116 104 130L115 130',skin,'#39212a',3.5);
+      shape('M99 116Q97 102 109 116',null,'#bf603d',3);
+      shape('M152 131Q169 135 184 128Q174 152 159 141Z','#a73938','#6b2c25',2.3);
+      shape('M157 133L181 130Q172 138 159 136Z',white,null);
+    }
+    if (job === 1 || job === 2) hardHat(job === 1);
+    ctx.restore();
+  }
+
+  // Draw from the hip down to the ankle. The ankle follows the shoe, not a pendulum.
+  function walkingLeg(job, foot, near, side, down, hipY) {
+    const hipX = 127 - side * down * 19;
+    const ankleY = foot.y - 24, dx = foot.x - hipX, dy = ankleY - hipY;
+    const reach = Math.max(1, hypot(dx,dy));
+    const bend = Math.sqrt(Math.max(0, 66 * 66 - reach * reach / 4)) * near;
+    const kneeX = hipX + dx / 2 + bend * dy / reach;
+    const kneeY = hipY + dy / 2 - bend * dx / reach;
+    const leg = [[hipX,hipY],[kneeX,kneeY],[foot.x,ankleY]];
+    line(leg, ink, 41);
+    line(leg, side > 0 ? '#242b45' : '#15192c', 34);
+    line([[hipX-8,hipY],[kneeX-8,kneeY],[foot.x-7,ankleY]],'#ffffff12',5);
+
+    ctx.save();
+    ctx.translate(foot.x, foot.y);
+    ctx.rotate(foot.roll);
+    const boot = job === 1 || job === 2;
+    const leather = boot ? '#965a39' : white;
+    ctx.scale(.60 + .40*near, 1);
+    ctx.translate(-10*(1-near),0);
+    shape('M-21-31L14-33Q22-19 38-17Q48-14 47-3H-23Z',
+      gradient(0,-31,0,-2,leather,boot?'#603320':'#c5ccd8'));
+    shape('M-23-9H47V-3Q45 0 34 0H-23Z',boot?'#3e3947':'#f2f4fc',ink,3);
+    line([[10,-21],[22,-24]],boot?'#ffd493':'#888fa5',3);
+    line([[15,-15],[29,-18]],boot?'#ffd493':'#888fa5',3);
+    ctx.restore();
+  }
+
+  function walkingShirt(job, down) {
+    const polo = job === 0, suit = job === 3;
+    const colors = [
+      ['#5199ca','#a6dffa','#599ac8'], ['#c84716','#ff9f32','#f07524'],
+      ['#87b11d','#d7f147','#92c12b'], ['#12182f','#2d3759','#1a203b'],
+    ][job];
+    shape('M82 180Q116 151 161 168Q186 190 179 235L184 298Q122 312 72 298Z',
+      gradient(73,210,188,215,...colors));
+    if (down < -.65) {
+      shape('M96 170Q127 182 157 166L152 183Q124 193 99 182Z','#19263e');
+    } else if (polo || suit) {
+      shape('M116 164L157 174L173 167L168 193L157 182L142 197Z',suit?'#343e61':'#233855');
+      line([[158,181],[163,suit?281:214]],ink,3);
+      if (suit) shape('M151 210Q151 196 170 198Q168 212 151 210','#97e7ad',ink,2);
+    } else {
+      shape('M135 164L158 185L170 171L163 233Z','#191e37');
+    }
+    if (!polo && !suit) {
+      line([[99,176],[96,250],[163,250],[161,191]],'#fffae6',10);
+      line([[77,283],[180,283]],'#fffae6',11);
+    }
+  }
+  function walkingArm(job, side, down, swing) {
+    const shoulder = 127 - side * (51 * down + 4);
+    const profile = Math.sqrt(Math.max(0,1-down*down)) * (down < -.65 ? .28 : 1);
+    const elbow = shoulder + profile * 52 * sin(swing);
+    const y = 194 + 52 * cos(swing);
+    const wrist = elbow + profile * 52 * sin(swing + .42) - side * down * 7;
+    const end = y + 52 * cos(swing + .42);
+    sleeve(job, [[shoulder,193],[elbow,y],[wrist,end]]);
+    hand(wrist + 6*sin(swing+.42), end+9, 1.28-swing);
+  }
+
+  // Each contact is at a fixed point on the pavement. The other foot swings
+  // from the previous footprint to the next, lifting the heel first.
+  function walkCycle(at, distance, pose, t, size) {
+    const start = distance(pose.from), finish = distance(pose.to);
+    const steps = pose.steps;
+    const stride = (finish - start) / (steps - 1);
+    const u = Math.min(steps, pose.progress * steps);
+    const beat = Math.min(Math.floor(u), steps-1);
+    const f = u - beat;
+    const d = distance(pose.position);
+    const p = at(d);
+    function heading(s) {
+      const a = at(s - 28 * pose.direction), b = at(s + 28 * pose.direction);
+      return Math.atan2(b.x-a.x, b.y-a.y);
+    }
+    const turnIn = ease(Math.min(u,steps-u) / .7);
+    const yaw = heading(d) * turnIn;
+    const facing = sin(yaw) < 0 ? -1 : 1;
+    const near = abs(sin(yaw)), down = cos(yaw);
+    // Keep each planted foot in world coordinates even as the torso turns.
+    function footprint(n, leg) {
+      const index = Math.max(0,Math.min(steps-1,n));
+      const s = start + index*stride;
+      const angle = index === 0 || index === steps-1 ? 0 : heading(s);
+      const q = at(s);
+      return { x: q.x - leg*20*size*cos(angle), y: q.y + leg*4*size*sin(angle) };
+    }
+    function foot(side) {
+      const leg = side*facing;
+      const moving = (beat % 2 === 0) !== (leg === 1);
+      const prev = footprint(moving ? beat-1 : beat,leg);
+      const next = moving ? footprint(beat+1,leg) : prev;
+      const k = moving ? ease(f) : 0;
+      const lift = moving ? (22+10*near)*sin(PI*f)**2 : 0;
+      return {
+        x: 127 + facing*(mix(prev.x,next.x,k)-p.x)/size,
+        y: 424 + (mix(prev.y,next.y,k)-p.y)/size - lift,
+        roll: moving ? .32*near*sin(TAU*f) : 0,
+      };
+    }
+    const weight = 2*PI*f;
+    const rise = 4 - 4*cos(weight);
+    const hipY = 286 - rise;
+    const arm = -.67*cos(PI*u) * turnIn * facing;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.scale(size*facing,size);
+    dot(0,0,74,12,night?'#01142291':'#104b5f47');
+    ctx.translate(-127,-424);
+    ctx.imageSmoothingQuality = 'high';
+    walkingLeg(pose.job,foot(-1),near,-1,down,hipY);
+    walkingLeg(pose.job,foot(1),near,1,down,hipY);
+    ctx.translate(0,-rise);
+    turn(127,286,.045*turnIn+.022*sin(weight));
+    if (down < .74) walkingArm(pose.job,-1,down,-arm);
+    if (down < -.74) walkingArm(pose.job,1,down,arm);
+    ctx.save();
+    ctx.translate(127,0);
+    ctx.scale(1-.25*near,1);
+    ctx.translate(-127,0);
+    walkingShirt(pose.job,down);
+    ctx.restore();
+    if (down >= .74) walkingArm(pose.job,-1,down,-arm);
+    if (down >= -.74) walkingArm(pose.job,1,down,arm);
+    walkingHead(pose.job,down,t,.045*down+.012*sin(weight));
+    ctx.restore();
+  }
+
+  function drawMakorn(p, pose, t, size) {
+    const { job, age } = pose;
+    const change = age < .52 ? sin(PI*age/.52) : 0;
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.scale(facing*size, size);
+    ctx.scale(size, size);
     dot(0,0,79,13,night?'#01142291':'#104b5f47');
     ctx.translate(-127,-424-change*14);
     ctx.imageSmoothingQuality = 'high';
-    trousers(job, walking, step);
-    ctx.translate(0,-bounce);
-    const swing = 39*cos(step);
-    if (walking) {
-      sleeve(job, [[173,197],[186+swing*.4,247],[177+swing,279]]);
-      hand(177+swing,288,1.4);
-    }
+    trousers(job);
+    ctx.translate(0,-2.6*sin(t*3));
     uniform(job);
-    if (walking) {
-      sleeve(job, [[83,194],[67-swing*.4,242],[81-swing,274]]);
-      hand(81-swing,285,1.4);
-    } else arms(job,t);
-    portrait(job,t,walking);
+    arms(job,t);
+    portrait(job,t,false);
     if (change > 0) {
       ctx.globalAlpha = change;
       for (const [x,y,r] of [[14,154,22],[245,95,19],[51,11,14]]) {
@@ -1424,7 +1563,8 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       [776, 447, 865, 416, ...landing],
     ];
     const northBank = [
-      [812, 417, 683, 408, 612, 399],
+      [989, 391, 983, 352, 919, 360],
+      [811, 376, 697, 408, 612, 399],
     ];
     const reverse = (origin, curves) => curves.map(([x1,y1,x2,y2],i) =>
       [x2,y2,x1,y1,...(i ? curves[i-1].slice(-2) : origin)]).reverse();
@@ -1432,20 +1572,37 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       route([385,816], [[461,818,498,746,...ramp], ...bridge, ...northBank], 0, true),
       route([612,399], [[767,382,976,410,1163,377]], 0, true),
       route([1163,377], [[1060,372,998,379,...landing], ...reverse(ramp,bridge),
-        [552,797,699,764,829,756], [946,734,967,706,1030,743]], 0, true),
+        [525,797,699,764,829,756], [946,734,967,706,1030,743]], 0, true),
     ];
     return (part, fraction) => lanes[part](fraction);
   }
+  // Convert chapter numbers to continuous distances, including when a visitor
+  // selects a non-adjacent pin. Arc length is shared by the tour and the feet.
   function walker(road) {
-    const at = walkingPath(road);
+    const point = walkingPath(road);
+    const stops = [0];
+    for (let i=0; i<3; i++) {
+      stops.push(stops[i] + point(i,1).distance - point(i,0).distance);
+    }
+    function distance(position) {
+      const i = Math.min(2, Math.floor(position));
+      return mix(stops[i],stops[i+1],position-i);
+    }
+    function position(d) {
+      const i = d < stops[1] ? 0 : d < stops[2] ? 1 : 2;
+      return i + Math.max(0,Math.min(1,(d-stops[i])/(stops[i+1]-stops[i])));
+    }
+    function at(d) {
+      const s = position(d);
+      const part = Math.min(2,Math.floor(s));
+      return point(part,s-part);
+    }
+    const size = wide ? .42 : .47;
+    walkLengths = { distance, position, step: size * 114 };
     return (pose, seconds) => {
-      if (!pose) return;
-      const part = Math.min(2, Math.floor(pose.position));
-      const p = at(part, pose.position - part);
-      p.backwards = cos(p.yaw) < 0;
-      // Cap the cadence for a long jump requested by the visitor.
-      p.stride = pose.fast ? seconds * PI * 4.5 : p.distance * PI / (wide ? 41 : 59);
-      drawMakorn(p, pose, seconds);
+      if (!pose || !guide?.art.naturalWidth) return;
+      if (pose.walking && pose.steps) walkCycle(at,distance,pose,seconds,size);
+      else drawMakorn(at(distance(pose.position)),pose,seconds,size);
     };
   }
 
@@ -1504,10 +1661,9 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
       walk(pose, seconds);
     };
   }
-  if (wide) return riverfront();
-
-  const walk = walker();
-  return (seconds, pose) => {
+  let walkLengths;
+  const walk = wide ? null : walker();
+  const render = wide ? riverfront() : (seconds, pose) => {
     const t = wrap(seconds, cycle);
     ctx.clearRect(0, 0, 1536, 1024);
     water(t);
@@ -1520,30 +1676,28 @@ function islandScene(ctx, sky = '#f0fbff', wide = false, guide = null) {
     if (night) evening(t);
     walk(pose, seconds);
   };
+  render.walkLengths = walkLengths;
+  return render;
 }
 
 // Automatic tour, then stay with the chapter chosen by the visitor.
 // Closing the chapter resumes walking without reopening any text panels.
 function careerWalk(onArrival) {
   const state = { position: 0, job: 0, direction: 1, walking: false, age: .6 };
-  let pinned = false, target = 0, speed = 0;
+  let pinned = false, stepSize;
   function go(index, manual, instant) {
     pinned = manual;
-    target = index;
-    const gap = target - state.position;
-    if (!gap || instant) {
+    const gap = index - state.position;
+    if (instant || Math.abs(gap)<.0001) {
       Object.assign(state,{position: index, job: index, walking: false, age: .6});
       return;
     }
-    state.direction = Math.sign(gap);
-    state.walking = true;
-    const duration = manual
-      ? Math.min(4.2, 2.35 * Math.abs(gap))
-      : [4.2, 5.6, 4.2][Math.min(index, state.job)];
-    state.fast = manual;
-    speed = Math.abs(gap) / duration;
+    Object.assign(state,{
+      from: state.position, to: index, direction: Math.sign(gap),
+      walking: true, progress: 0, steps: 0, fast: manual,
+    });
   }
-  function advance(dt) {
+  function advance(dt, path) {
     if (!state.walking) {
       state.age += dt;
       if (pinned || state.age < 4) return;
@@ -1551,12 +1705,27 @@ function careerWalk(onArrival) {
       if (state.job === 0) state.direction = 1;
       go(state.job + state.direction, false, false);
     }
-    if (Math.abs(target - state.position) > dt * speed) {
-      state.position += dt * speed * state.direction;
-    } else {
-      Object.assign(state,{position: target, job: target, walking: false, age: 0});
-      if (!pinned) onArrival(target);
+    // Recalculate the remaining walk when the layout changes between island and panorama.
+    if (!state.steps || stepSize !== path.step) {
+      stepSize = path.step;
+      state.from = state.position;
+      state.progress = 0;
+      const length = Math.abs(path.distance(state.to) - path.distance(state.from));
+      state.steps = 1 + Math.max(1, Math.round(length / path.step));
     }
+    const cadence = state.fast ? 3.1 : Math.min(2.55, 1.95 + .03*state.steps);
+    state.progress = Math.min(1, state.progress + dt * cadence / state.steps);
+    if (state.progress === 1) {
+      Object.assign(state,{position: state.to, job: state.to, walking: false, age: 0});
+      if (!pinned) onArrival(state.to);
+      return;
+    }
+    // Start with both feet together and slow down into the final half step.
+    const u = state.steps*state.progress;
+    const last = state.steps - 1;
+    const along = u < 1 ? .5*u*u : u > last ? last - .5*(state.steps-u)**2 : u-.5;
+    const start = path.distance(state.from);
+    state.position = path.position(start + (path.distance(state.to)-start)*along/last);
   }
   return {
     state, advance,
@@ -1588,7 +1757,7 @@ function animateIsland(map, motion, signal, onArrival) {
     if (now - last >= 1000 / 30 - 1) {
       const dt = Math.min(100, now - last) * 0.001;
       elapsed += dt;
-      tour.advance(dt);
+      tour.advance(dt, renderFrame.walkLengths);
       renderFrame(elapsed, tour.state);
       last = now;
     }
